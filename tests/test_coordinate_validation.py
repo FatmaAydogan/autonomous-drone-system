@@ -39,3 +39,25 @@ class TestCoordinateValidation(unittest.TestCase):
         validate_coordinates(90.0,180.0)
         
 
+    def test_non_finite_coordinates(self):
+        # NaN and infinity should be reject in either coordinate.
+        for value in(float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value, field="latitude"):
+                with self.assertRaises(ValueError):
+                    validate_coordinates(value,29.0)
+
+            
+            with self.subTest(value=value, field="longitude"):
+                with self.assertRaises(ValueError):
+                    validate_coordinates(38.0, value)
+
+    def test_invalid_coordinate_types(self):
+        # Missing values, numeric strings, and booleans are rejected.
+        for value in (None, "38.0", True, False):
+            with self.subTest(value=value, field="latitude"):
+                with self.assertRaises(TypeError):
+                    validate_coordinates(value, 29.0)
+
+            with self.subTest(value=value, field="longitude"):
+                with self.assertRaises(TypeError):
+                    validate_coordinates(38.0, value)
