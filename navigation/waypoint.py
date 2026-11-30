@@ -1,0 +1,24 @@
+import math
+
+from navigation.coordinate_validation import validate_coordinates
+
+
+class Waypoint:
+    def __init__(self, latitude, longitude, relative_altitude_m):
+        # Validate latitude and longitude before storing the target.
+        validate_coordinates(latitude, longitude)
+
+        # Reject non-numeric altitude values and booleans.
+        if isinstance(relative_altitude_m, bool) or not isinstance(
+            relative_altitude_m, (int, float)
+        ):
+            raise TypeError("Relative altitude must be a number.")
+
+        # Require a finite altitude above home for this flight target.
+        if not math.isfinite(relative_altitude_m) or relative_altitude_m <= 0:
+            raise ValueError("Relative altitude must be finite and positive.")
+
+        # Store coordinates in degrees and altitude in meters above home.
+        self.latitude = latitude
+        self.longitude = longitude
+        self.relative_altitude_m = relative_altitude_m
