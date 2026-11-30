@@ -1,6 +1,6 @@
 import unittest
 
-from autonomy.coordinate_validation import validate_coordinates
+from navigation.coordinate_validation import validate_coordinates
 
 
 class TestCoordinateValidation(unittest.TestCase):
