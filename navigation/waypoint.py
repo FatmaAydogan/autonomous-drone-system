@@ -4,6 +4,17 @@ from navigation.coordinate_validation import validate_coordinates
 
 
 class Waypoint:
+    """Represents a flight target with latitude and longitude in degrees.
+
+    relative_altitude_m is the target altitude in meters relative to home,
+    not the distance above the terrain beneath the target.
+
+    This initial model accepts only finite, positive relative altitudes.
+    The positive-altitude restriction is specific to this initial model.
+
+    Creating a waypoint does not send a flight command.
+    """
+    
     def __init__(self, latitude, longitude, relative_altitude_m):
         # Validate latitude and longitude before storing the target.
         validate_coordinates(latitude, longitude)
