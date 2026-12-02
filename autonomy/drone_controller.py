@@ -562,7 +562,7 @@ class DroneController:
 
 
 
-    def wait_until_landed(self, timeout=60):
+    def wait_until_landed(self, timeout: float=60.0) ->bool:
 
         if self.connection is None:
             raise RuntimeError("Drone is not connected.")
@@ -629,6 +629,38 @@ class DroneController:
         raise TimeoutError(
             "Landing could not be confirmed."
         )
+
+    def recover_landing(self, timeout: float = 60.0) -> bool:
+        if self.connection is None:
+            raise RuntimeError("Drone is not connected.")
+
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int, float))
+            or not math.isfinite(timeout)
+            or timeout <= 0
+        ):
+            raise ValueError("Timeout must be a finite positive number.")
+
+        print("Checking drone state for landing recovery...")
+
+        if not self.is_armed():
+            raise RuntimeError(
+                "Landing state is not confirmed: drone is disarmed."
+            )
+
+        current_mode = self.get_flight_mode()
+
+        if current_mode != "LAND":
+            print("Requesting recovery landing...")
+            self.land()
+
+        print("Waiting for landing confirmation...")
+        self.wait_until_landed(timeout=timeout)
+
+        print("Landing recovery confirmed.")
+        return True
+
 
 
 
