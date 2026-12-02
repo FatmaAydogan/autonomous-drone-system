@@ -1,6 +1,6 @@
-import pytest
+from unittest.mock import MagicMock, call
 
-from unittest.mock import MagicMock
+import pytest
 
 from autonomy.drone_controller import DroneController
 
@@ -117,3 +117,24 @@ def test_recovery_propagates_landing_confirmation_timeout() -> None:
 
     drone.land.assert_not_called()
     drone.wait_until_landed.assert_called_once_with(timeout=60.0)
+
+def test_recovery_waits_for_landing_after_land_command() -> None:
+    drone = DroneController()
+    drone.connection = MagicMock()
+
+    drone.is_armed = MagicMock(return_value=True)
+    drone.get_flight_mode = MagicMock(return_value="GUIDED")
+    drone.land = MagicMock(return_value=True)
+    drone.wait_until_landed = MagicMock(return_value=True)
+
+    call_tracker = MagicMock()
+    call_tracker.attach_mock(drone.land, "land")
+    call_tracker.attach_mock(drone.wait_until_landed, "wait_until_landed")
+
+    result = drone.recover_landing()
+
+    assert result is True
+    assert call_tracker.mock_calls == [
+        call.land(),
+        call.wait_until_landed(timeout=60.0),
+    ]
