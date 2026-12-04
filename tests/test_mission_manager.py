@@ -46,7 +46,7 @@ def test_mission_can_fail_while_running() -> None:
 
     manager.prepare()
     manager.start()
-    manager.fail()
+    manager.fail("Simulated mission failure")
 
     assert manager.state is MissionState.FAILED
 
@@ -56,7 +56,7 @@ def test_failed_mission_cannot_be_completed() -> None:
 
     manager.prepare()
     manager.start()
-    manager.fail()
+    manager.fail("Simulated mission failure")
 
     with pytest.raises(RuntimeError):
         manager.complete()
@@ -114,7 +114,7 @@ def test_mission_cannot_be_cancelled_from_invalid_state(
         manager.complete()
     elif initial_state is MissionState.FAILED:
         manager.prepare()
-        manager.fail()
+        manager.fail("Simulated mission failure")
     elif initial_state is MissionState.CANCELLED:
         manager.prepare()
         manager.cancel()
@@ -123,3 +123,82 @@ def test_mission_cannot_be_cancelled_from_invalid_state(
         manager.cancel()
 
     assert manager.state is initial_state
+
+@pytest.mark.parametrize(
+    "final_state",
+    [
+        MissionState.COMPLETED,
+        MissionState.FAILED,
+        MissionState.CANCELLED,
+    ],
+)
+def test_terminal_mission_cannot_be_restarted(
+    #Ensures missions in terminal states cannot be reused.
+    final_state: MissionState,
+) -> None:
+    manager = MissionManager()
+    manager.prepare()
+    manager.start()
+
+    if final_state is MissionState.COMPLETED:
+        manager.complete()
+    elif final_state is MissionState.FAILED:
+        manager.fail("Simulated mission failure")
+    else:
+        manager.cancel()
+
+    with pytest.raises(RuntimeError):
+        manager.prepare()
+
+    with pytest.raises(RuntimeError):
+        manager.start()
+
+    assert manager.state is final_state
+
+@pytest.mark.parametrize(
+    ("operation", "expected_state"),
+    [
+        ("start", MissionState.IDLE),
+        ("complete", MissionState.IDLE),
+        ("cancel", MissionState.IDLE),
+        ("fail", MissionState.IDLE),
+    ],
+)
+def test_invalid_operation_preserves_mission_state(
+    operation: str,
+    expected_state: MissionState,
+) -> None:
+    manager = MissionManager()
+
+    with pytest.raises(RuntimeError):
+        if operation == "fail":
+            manager.fail("Simulated mission failure")
+        else:
+            getattr(manager, operation)()
+
+    assert manager.state is expected_state
+
+def test_failure_reason_is_recorded() -> None:
+    manager = MissionManager()
+    manager.prepare()
+    manager.start()
+
+    manager.fail("MAVLink connection lost")
+
+    assert manager.state is MissionState.FAILED
+    assert manager.failure_reason == "MAVLink connection lost"
+
+
+@pytest.mark.parametrize(
+    "reason",
+    ["", "   ", None, 123],
+)
+def test_invalid_failure_reason_is_rejected(reason: object) -> None:
+    manager = MissionManager()
+    manager.prepare()
+
+    with pytest.raises(ValueError):
+        manager.fail(reason)  # type: ignore[arg-type]
+
+    assert manager.state is MissionState.READY
+    assert manager.failure_reason is None
