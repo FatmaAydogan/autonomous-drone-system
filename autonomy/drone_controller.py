@@ -78,7 +78,7 @@ class DroneController:
 
 
 
-    def check_preflight_state(self, timeout=10):
+    def check_preflight_state(self, timeout: float=10.0) -> bool:
         import time
 
         if self.connection is None:
