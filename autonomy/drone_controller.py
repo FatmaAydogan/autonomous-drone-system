@@ -85,6 +85,16 @@ class DroneController:
             raise RuntimeError("Drone is not connected.")
 
         print("Checking preflight state...")
+        # Request EXTENDED_SYS_STATE telemetry at 2 Hz.
+        self.connection.mav.command_long_send(
+            self.connection.target_system,
+            self.connection.target_component,
+            mavutil.mavlink.MAV_CMD_SET_MESSAGE_INTERVAL,
+            0,
+            mavutil.mavlink.MAVLINK_MSG_ID_EXTENDED_SYS_STATE,
+            500000,
+            0, 0, 0, 0, 0,
+        )
 
         deadline = time.monotonic() + timeout
 
@@ -489,9 +499,6 @@ class DroneController:
 
         #%95 percent success level
         required_altitude = target_altitude * 0.95
-
-#print the altitude once per second
-        last_print_time = 0.0
 
         while time.monotonic() < deadline:
             message = self.connection.recv_match(
