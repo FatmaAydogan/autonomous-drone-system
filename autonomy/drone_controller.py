@@ -1,3 +1,4 @@
+import math
 import time
 
 from pymavlink import mavutil
@@ -75,7 +76,6 @@ class DroneController:
         raise RuntimeError(
             "SIMSTATE not received. SITL could not be verified."
         )
-
 
 
     def check_preflight_state(self, timeout: float=10.0) -> bool:
@@ -190,19 +190,29 @@ class DroneController:
 
 
 #read the arm status from the drone itself
-    def is_armed(self, timeout=5):
+    def is_armed(self, timeout: float =5.0) ->bool:
         
         if self.connection is None:
             raise RuntimeError("Drone is not connected.")
 
+        if not isinstance(timeout, (int, float)) or not math.isfinite(timeout):
+            raise ValueError("Timeout must be a finite positive number.")
+
+        if timeout <= 0:
+            raise ValueError("Timeout must be greater than zero.")
+
         deadline = time.monotonic() + timeout
 
-        while time.monotonic() < deadline:
+        while True:
+            remaining_time = deadline - time.monotonic()
+
+            if remaining_time <= 0:
+                break
+
             heartbeat = self.connection.recv_match(
-                type="HEARTBEAT",
-                blocking=True,
-                timeout=1
-            )
+            type="HEARTBEAT",
+            blocking=True,
+            timeout=min(1.0, remaining_time),)
 
             if heartbeat is None:
                 continue
@@ -213,18 +223,29 @@ class DroneController:
             if heartbeat.get_srcComponent() != self.connection.target_component:
                 continue
 
+            base_mode = getattr(heartbeat, "base_mode", None)
+
+            if (isinstance(base_mode, bool) or not isinstance(base_mode, int) or not 0 <= base_mode <= 255):
+                raise ValueError("Invalid HEARTBEAT base_mode.")
+
             return bool(
-                heartbeat.base_mode
-                & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED
-            )
+            base_mode & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED)
 
         raise TimeoutError("No heartbeat received.")
     
     
-    def set_flight_mode(self, mode, timeout=10):
+    def set_flight_mode(self, mode: str, timeout: float=10.0) -> bool:
         #max 10 sec for mode change confirmation
         if self.connection is None:
             raise RuntimeError("Drone is not connected.")
+
+
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int,float))
+            or not math.isfinite(timeout) or timeout <= 0
+        ):
+            raise ValueError("Timeout must be a finite positive number.")
 
         mode = mode.upper()
         #the ID of the relevant mode for MAVLink 
@@ -251,27 +272,31 @@ class DroneController:
 
         deadline = time.monotonic() + timeout
 
-        while time.monotonic() < deadline:
+        while True:
+            remaining_time = deadline - time.monotonic()
+
+            if remaining_time <= 0:
+                break
+
             heartbeat = self.connection.recv_match(
-                type="HEARTBEAT",
-                blocking=True,
-                timeout=1
-            )
+            type="HEARTBEAT",
+            blocking=True,
+            timeout=min(1.0, remaining_time),)
 
             if heartbeat is None:
-                continue
+                    continue
 
             if heartbeat.get_srcSystem() != self.connection.target_system:
-                continue
+                    continue
 
             if heartbeat.get_srcComponent() != self.connection.target_component:
-                continue
+                    continue
 
             current_mode = mavutil.mode_string_v10(heartbeat)
 
             if current_mode == mode:
-                print(f"Flight mode confirmed: {current_mode}")
-                return True
+                    print(f"Flight mode confirmed: {current_mode}")
+                    return True
 
         raise TimeoutError(
             f"Flight mode change to {mode} was not confirmed."
@@ -545,11 +570,17 @@ class DroneController:
 
 
 
-    def wait_until_landed(self, timeout=60):
-
+    def wait_until_landed(self, timeout: float=60.0) ->bool:
         if self.connection is None:
             raise RuntimeError("Drone is not connected.")
 
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int, float))
+            or not math.isfinite(timeout)
+            or timeout <= 0
+        ):
+            raise ValueError("Timeout must be a finite positive number.")
         print("Waiting for drone to land...")
 
         # Request EXTENDED_SYS_STATE at 2 Hz.
@@ -566,8 +597,10 @@ class DroneController:
         #calculates the end of the waiting
         deadline = time.monotonic() + timeout
 
-        on_ground = False
-        armed = True
+        freshness_limit = 3.0
+
+        ground_time: float | None = None
+        disarmed_time: float | None = None
 
         while time.monotonic() < deadline:
             message = self.connection.recv_match(
@@ -588,11 +621,14 @@ class DroneController:
             if message.get_srcComponent() != self.connection.target_component:
                 continue
 
-
+            now = time.monotonic()
             if message.get_type() == "EXTENDED_SYS_STATE":
-                on_ground = (
+                if (
                     message.landed_state == mavutil.mavlink.MAV_LANDED_STATE_ON_GROUND
-                )
+                ):
+                    ground_time = now
+                else:
+                    ground_time = None
 
             elif message.get_type() == "HEARTBEAT":
                 armed = bool(
@@ -600,12 +636,23 @@ class DroneController:
                     & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED
                 )
 
-            
+                if armed:
+                    disarmed_time = None
+                else:
+                    disarmed_time = now
 
-            if on_ground and not armed:
+            ground_recent = (
+                ground_time is not None
+                and now - ground_time <= freshness_limit
+            )
+
+            disarmed_recent = (
+                disarmed_time is not None
+                and now - disarmed_time <= freshness_limit
+            )
+            if ground_recent and disarmed_recent:
                 print("Landing confirmed!")
                 print("Drone is on the ground and disarmed")
-
                 return True
 
             
@@ -613,91 +660,137 @@ class DroneController:
             "Landing could not be confirmed."
         )
 
+    def recover_landing(self, timeout: float = 60.0) -> bool:
+        if self.connection is None:
+            raise RuntimeError("Drone is not connected.")
+
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int, float))
+            or not math.isfinite(timeout)
+            or timeout <= 0
+        ):
+            raise ValueError("Timeout must be a finite positive number.")
+
+        print("Checking drone state for landing recovery...")
+
+        if not self.is_armed():
+            raise RuntimeError(
+                "Landing state is not confirmed: drone is disarmed."
+            )
+
+        current_mode = self.get_flight_mode()
+
+        if current_mode != "LAND":
+            print("Requesting recovery landing...")
+            self.land()
+
+        print("Waiting for landing confirmation...")
+        self.wait_until_landed(timeout=timeout)
+
+        print("Landing recovery confirmed.")
+        return True
 
 
-def main():
+
+def main() -> None:
     drone = DroneController()
-    armed = False
-    landing_requested = False 
+
+    flight_attempted = False
+    landing_confirmed = False
 
     try:
-        #ArduPilot connects to SITL
         drone.connect()
         drone.verify_sitl()
-
-#verify the drone is on the ground and disarmed
         drone.check_preflight_state()
 
         current_mode = drone.get_flight_mode()
         print(f"Current flight mode: {current_mode}")
 
-       
+        confirmation = input(
+            "SITL ONLY - Type TAKEOFF to continue: "
+        )
 
-        # Confirm this is a SITL-only test
-        confirmation = input("SITL ONLY - Type TAKEOFF to continue: ")
         if confirmation != "TAKEOFF":
-            
             print("Flight test cancelled.")
             return
 
-        drone.set_flight_mode('GUIDED')
+        drone.set_flight_mode("GUIDED")
 
-        # Arm the drone
+        # Track the attempt before arming because the command may fail
+        # after changing the actual drone state.
+        flight_attempted = True
+
         drone.arm()
-        armed = True
 
         drone.takeoff(5)
 
         drone.wait_until_altitude(
             target_altitude=5,
-            timeout=30
+            timeout=30,
         )
 
         print("Takeoff altitude confirmed.")
 
-        landing_requested = True
         drone.land()
 
-        drone.wait_until_landed(timeout=60)
-        armed = False
+        drone.wait_until_landed(timeout=60.0)
+
+        landing_confirmed = True
 
         print("Autonomous flight test completed!")
 
     except KeyboardInterrupt:
-        print("Interrupted by user.")
+        print("Flight interrupted by user.")
 
-
-    except Exception as error:
-        print(f"Flight error: {error}")
-
+    # Catch unexpected errors at the flight safety boundary.
+    except Exception as flight_error:  # noqa: BLE001
+        print(f"Flight error: {flight_error}")
 
     finally:
-        if drone.connection is not None:
+        if flight_attempted and not landing_confirmed:
             try:
-                if drone.is_armed():
-                    armed = True
-                    if not landing_requested:
-                        print("Attempting controlled landing...")
-                        landing_requested = True
-                        drone.land()
+                print("Attempting flight recovery...")
 
-                    drone.wait_until_landed(timeout=60)
-                    armed = False
-                else:
-                    armed = False
+                recovery_result = drone.recover_landing(
+                    timeout=60.0
+                )
 
-            except Exception as landing_error:
-                print(f"Landing could not be confirmed: {landing_error}")
-                print("Manual intervention may be required.")
+                if recovery_result is not True:
+                    raise RuntimeError(
+                        "Flight recovery did not confirm landing."
+                    )
 
-        if armed or landing_requested:
-            print ("Flight sequence ended. Check SITL state.")
+                landing_confirmed = True
+                print("Flight recovery confirmed.")
+
+            # Recovery errors must not be mistaken for safe landing.
+            except Exception as recovery_error:  # noqa: BLE001
+                print(
+                    f"Flight recovery failed: {recovery_error}"
+                )
+                print(
+                    "Drone state may be unsafe or unknown."
+                )
+                print(
+                    "Manual intervention may be required."
+                )
+
+        if landing_confirmed:
+            print(
+                "Flight sequence ended with confirmed landing."
+            )
+
+        elif flight_attempted:
+            print(
+                "Flight sequence ended without confirmed landing."
+            )
+
         else:
-            print("Program finished.")
+            print(
+                "Flight sequence ended without an arming attempt."
+            )
 
 
 if __name__ == "__main__":
     main()
-
-
-
