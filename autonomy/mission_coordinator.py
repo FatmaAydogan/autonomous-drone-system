@@ -10,6 +10,12 @@ class PreflightController(Protocol):
 
     def check_preflight_state(self) -> object: ...
 
+    def set_flight_mode(
+        self,
+        mode: str,
+        timeout: float = 10.0,
+    ) -> bool: ...
+
 
 class MissionCoordinator:
     def __init__(
@@ -38,3 +44,12 @@ class MissionCoordinator:
             raise
 
         return self._manager.state
+
+    def start_mission(self) -> MissionState:
+        if self._manager.state is not MissionState.READY:
+            raise RuntimeError(
+                "Mission can only start from READY.")
+
+        reason = "Mission execution is not implemented yet."
+        self._manager.fail(reason)
+        raise NotImplementedError(reason)
