@@ -59,6 +59,8 @@ def test_mode_change_succeeds_after_confirmation() -> None:
     heartbeat = MagicMock()
     heartbeat.get_srcSystem.return_value = 1
     heartbeat.get_srcComponent.return_value = 1
+    heartbeat.base_mode = mavutil.mavlink.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED
+    heartbeat.custom_mode = 9
 
     drone.connection.recv_match.return_value = heartbeat
 

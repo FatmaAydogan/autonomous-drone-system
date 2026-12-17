@@ -64,6 +64,7 @@ class MissionManager:
         self._state = MissionState.FAILED
 
     def cancel(self) -> None:
+        """Record cancellation only; this does not control or recover the vehicle."""
         if self._state not in (
             MissionState.READY,
             MissionState.RUNNING,

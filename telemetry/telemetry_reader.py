@@ -1,5 +1,8 @@
+import logging
 
 from pymavlink import mavutil
+
+logger = logging.getLogger(__name__)
 
 
 # ArduPilot SITL connection settings
@@ -60,8 +63,10 @@ def main():
     except KeyboardInterrupt:
         print("\nTelemetry monitoring stopped.")
 
-    except Exception as error:
-        print(f"Error: {error}")
+    except Exception:
+        logger.exception(
+            "Telemetry monitoring failed.", extra={"event": "telemetry_reader_error"}
+        )
 
 
 if __name__ == "__main__":

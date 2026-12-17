@@ -1,7 +1,9 @@
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
 from pymavlink import mavutil
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -179,3 +181,55 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+def test_wait_until_landed_ignores_missing_landed_state() -> None:
+    controller = DroneController()
+
+    connection = MagicMock()
+    connection.target_system = 1
+    connection.target_component = 1
+
+    invalid_message = SimpleNamespace(
+        get_srcSystem=lambda: 1,
+        get_srcComponent=lambda: 1,
+        get_type=lambda: "EXTENDED_SYS_STATE",
+    )
+
+    connection.recv_match.side_effect = [invalid_message, None]
+    controller.connection = connection
+
+    with (
+        patch(
+            "autonomy.drone_controller.time.monotonic",
+            side_effect=[0.0,0.2, 0.5, 1.1],
+        ),
+        pytest.raises(TimeoutError, match="Landing could not be confirmed"),
+    ):
+        controller.wait_until_landed(timeout=1.0)
+
+def test_wait_until_landed_ignores_missing_base_mode() -> None:
+    controller = DroneController()
+
+    connection = MagicMock()
+    connection.target_system = 1
+    connection.target_component = 1
+
+    invalid_message = SimpleNamespace(
+        get_srcSystem=lambda: 1,
+        get_srcComponent=lambda: 1,
+        get_type=lambda: "HEARTBEAT",
+    )
+
+    connection.recv_match.side_effect = [invalid_message, None]
+    controller.connection = connection
+
+    with (
+        patch(
+            "autonomy.drone_controller.time.monotonic",
+            side_effect=[0.0, 0.2, 0.5, 1.1],
+        ),
+        pytest.raises(TimeoutError, match="Landing could not be confirmed"),
+    ):
+        controller.wait_until_landed(timeout=1.0)
+
+    connection.recv_match.assert_called()
