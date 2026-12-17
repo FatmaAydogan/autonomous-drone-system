@@ -1,0 +1,3 @@
+$ /opt/anaconda3/envs/ardupilot-dev/bin/python -m compileall -q autonomy telemetry tests
+
+Exit code: 0

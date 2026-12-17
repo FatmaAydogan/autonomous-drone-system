@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-17T00:09:12.435431+03:00",
+  "scope": "Step 9.157 cooperative runtime observation only; no flight execution",
+  "previous_evidence": "../supervision/results.json",
+  "branch": "feature/mission-flight-integration",
+  "base_commit": "2fd8a37c0e3e45ed6752cd57b00d9369dc607e8a",
+  "unchanged_against_previous_evidence": [
+    "autonomy/drone_controller.py",
+    "telemetry/ownership.py",
+    "autonomy/mission_manager.py",
+    "tests/test_mission_coordinator.py"
+  ],
+  "commands": [
+    {
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "pytest",
+        "tests/",
+        "-q",
+        "--tb=short",
+        "--junitxml=docs/step9-evidence/runtime-supervision/pytest.xml"
+      ],
+      "exit_code": 1,
+      "output_file": "01-pytest.txt"
+    },
+    {
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "autonomy/",
+        "tests/"
+      ],
+      "exit_code": 0,
+      "output_file": "02-ruff.txt"
+    },
+    {
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "autonomy/",
+        "telemetry/",
+        "tests/"
+      ],
+      "exit_code": 0,
+      "output_file": "03-ruff-telemetry.txt"
+    },
+    {
+      "command": [
+        "/opt/anaconda3/bin/python",
+        "-m",
+        "mypy",
+        "--ignore-missing-imports",
+        "--explicit-package-bases",
+        "autonomy/",
+        "telemetry/",
+        "tests/"
+      ],
+      "exit_code": 0,
+      "output_file": "04-mypy.txt"
+    },
+    {
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "compileall",
+        "-q",
+        "autonomy",
+        "telemetry",
+        "tests"
+      ],
+      "exit_code": 0,
+      "output_file": "05-compileall.txt"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output_file": "06-git-diff-check.txt"
+    }
+  ],
+  "source_sha256": {
+    "autonomy/drone_controller.py": "e800316a3f691b618d94fe486f6e376637c01522aac27e33d167c9dfd38ecdbd",
+    "autonomy/flight_supervisor.py": "6f9325d1f2587232b50ae05605a04c8fb4775c8a6946cdd9f452ef8fe39dd570",
+    "autonomy/mission_coordinator.py": "118b33e9982eece2c8d6c952d3c6901c107496bccabc582a2804054c8f97e0f1",
+    "autonomy/mission_manager.py": "848e176ad859fa74e41f0f946d8d5127a39d32428e259f03b0d9c70df85fed28",
+    "telemetry/flight_observation.py": "5f30a54b6b962a5178262b15c175fba93be691f87026875e52a61615651fccf5",
+    "telemetry/ownership.py": "dee6b3942281a610ff49f5f0d8d7ba55e32d41bf40542495390249da0fcd848a",
+    "telemetry/telemetry_reader.py": "47590bea5e1d148ddff2e8000335a2df067776471649cf20bd65b6e8756fddbe",
+    "tests/check_landing_telemetry.py": "23120bafd4168e676f7c9f94dcfbb9e964a9cec8fe0929bde400700bdc69d709",
+    "tests/conftest.py": "d47c7ce74dfd9359e2eb9c07a138df1c12daac198be0dffe7606c0946540becb",
+    "tests/test_flight_recovery.py": "a21300cd9e98f737949ef8aa1ddf204a6ab477b1dc3123c74550b9658e897944",
+    "tests/test_flight_supervisor.py": "8f75fec86866c981599434dc51115a3033224d4bef6c10a5da470aae160ab9fc",
+    "tests/test_is_armed.py": "4cb5f05c04b23130e72ecf69159437ba7fe11473bbe65f3902b0aae77c362e6f",
+    "tests/test_main_recovery.py": "eca4ee93c1d0dced6a114d8e8edba8a769fd59bc1e766ade9237ff7c48181cde",
+    "tests/test_mission_coordinator.py": "54d2c18c94239225f2f747f5ae3fdc2412341e597a7c9c9001172a58a4da3a07",
+    "tests/test_mission_lifecycle_supervision.py": "4da0c6c78282bfead90bd80c1cebb385449587bc32edeb8ecdead8b254334231",
+    "tests/test_mission_manager.py": "21cfe65b0671637ce6ea50e648d70c627613a067696abccfa15704ec983db4a8",
+    "tests/test_mission_runtime_supervision.py": "00e59d12376eee59c9e58c59f1ca9217cf0c68fbec5b83b75860c8c520875778",
+    "tests/test_preflight_telemetry.py": "c7d47fed5b3f6115bc9b39905dd65a9edfcad9c065a5d86af9dd5ec844e8f74a",
+    "tests/test_set_flight_mode.py": "6ef63c6866125e51dc9a5d1d5d2957dd5fdd279b064e730fa25451ab08c531d0",
+    "tests/test_step9_safety.py": "a21c72277bfb46b31c32d92f031783285cb6bdd330b358429aa8b4799448e3b0",
+    "tests/test_telemetry_ownership.py": "afbfe33ae06d5224278db3fe375561fc6a5f7d732a8ae0a7209f13e46ece2c54",
+    "tests/test_wait_until_altitude.py": "34317e6acd66cc3863a724657ece7dcab4e7ea15e7bd97e4a0e5000ef83b9bff",
+    "tests/test_wait_until_landed_sitl.py": "83d8c527dc5cad48e6c9907fc1d7bdb88e33a23a49f115caf54658bd4edd96bc"
+  }
+}
