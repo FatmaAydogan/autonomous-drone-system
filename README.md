@@ -1,8 +1,9 @@
 # Autonomous Drone System
 
-ArduPilot, MAVLink ve Python tabanlı görev yönetimi projesi. Geliştirme Step 9
-inceleme kapısında; görev yürütme koruması aktiftir. Step 9 tamamlanmadı ve
-Step 10 başlatılmadı. Gerçek donanım kullanımı bu çalışmanın kapsamında değildir.
+ArduPilot, MAVLink ve Python tabanlı görev yönetimi projesi. Step 9 tamamlanmadı;
+görev yürütme koruması aktiftir. İzole `feature/navigation-integration` dalında
+Step 10 pasif navigasyon yazılımı kabul incelemesine hazırdır. Operasyonel uçuş
+ve gerçek donanım kullanımı bu çalışmanın kapsamında değildir.
 
 Güvenli otomatik kontroller için mevcut Conda ortamı:
 
@@ -62,3 +63,81 @@ görevi sürdürmez ve uçuş yetkisi vermez. Ayrıntılı sözleşme rapordadı
 ve kaynak hash'leri [runtime kanıtlarında](docs/step9-evidence/runtime-supervision/results.json).
 Önceki 463/1 sonucu [önceki gözetim kanıtlarında](docs/step9-evidence/supervision/results.json)
 korunur. Bu sonuçlar SITL uçuş doğrulaması değildir.
+
+## Step 10.4 — Pasif navigasyon entegrasyonu
+
+`DroneController.observe_flight()` mevcut TelemetryOwnership altında tek okuma
+penceresinde ham lat/lon/relative_alt alanlarını doğrular ve değişmez
+`PositionSnapshot` üretir. `FlightObservation.position` opsiyonel ek alandır;
+eski positional constructor çağrıları korunur. Konumu olmayan legacy gözlem,
+navigasyon adaptörüne veri sağlayamaz.
+
+`navigation.observation_adapter.position_from_report()` başarılı rapordaki
+kaynak kimliği ve yerel alım yaşını yeniden doğrular. Tuğçe'nin Position nesnesine
+özgün alım zamanı aktarılır; yeni kaynak zamanı üretilmez.
+`has_reached_waypoint_from_report()` yalnız tek örneğin yakınlığını değerlendirir.
+İkinci okuyucu, background thread, uçuş komutu veya görev geçişi yoktur.
+
+Son kontrol: **709 geçti, 1 bilinen başarısız, 72 subtest geçti**; hedefli koşu
+341 geçti. Ruff, sınırlı mypy ve compileall temiz. Bu sonuçlar uçuş güvenliği,
+GPS kalitesi veya kaynak ölçüm güncelliği kanıtı değildir.
+
+- [Step 10.4 entegrasyon sözleşmesi ve sonuçlar](docs/step10-4-passive-navigation-report.md)
+- [Uygulanmamış konsolide Space taslağı](docs/step10-space-update-draft.md)
+
+Çağıran uygulama, güncel runtime durumunu ve operatör müdahalesi kayıtlarını
+ayrıca dikkate almalıdır. Önbellekteki bir rapor iptal/shutdown durumunu kendi
+başına taşımaz; yakınlık sonucu görev devamı, tamamlanması veya iniş kanıtı değildir.
+
+## Step 10.5 — Runtime navigasyon kullanılabilirliği
+
+`navigation.runtime_availability.navigation_availability(coordinator, max_age_s,
+expected_system=..., expected_component=...)` canlı monitoring durumundan değişmez
+bir sonuç türetir. Okuma/tick başlatmaz ve görev/araç komutu göndermez. Kullanılabilir
+sonuç yalnız kontrol anında geçerlidir; `valid_until` bir önbellek kullanım izni değildir.
+Her kullanım öncesinde yeniden değerlendirin.
+
+Monitoring durduğunda, iptal/shutdown sonrasında veya müdahale beklenirken sonuç
+konum içermez. Sağlıklı yeni rapor eski müdahale gereksinimini atlayamaz. Mevcut
+coordinator onay sözleşmesi dışında olay temizleme veya otomatik görev devamı yoktur.
+Eski `position_from_report`/varış yardımcıları düşük seviyeli geometrik API'lerdir;
+runtime kullanılabilirlik veya operasyonel kontrol yetkisi sağlamazlar.
+
+Son kontrol: **751 geçti, 1 bilinen başarısız; 72 subtest geçti**. Hedefli koşu:
+383 geçti. Ruff, sınırlı mypy ve compileall temiz. 42 yeni kullanılabilirlik testi.
+[Step 10.5 sözleşmesi, sonuçlar ve açık sınırlar](docs/step10-5-runtime-compatibility-report.md).
+Step 9 tamamlanmadı; Step 10 resmen tamamlandı olarak işaretlenmedi.
+
+## Step 10.8 — Sayısal taşma düzeltmesi
+
+19.12.2026 — `numeric_validation.is_finite_number()` yalnız sayısal sonluluk
+kontrolündeki OverflowError'ı geçersiz değer olarak ele alır. Waypoint/Position
+irtifası, varış toleransları, yaş sınırları ve snapshot/rapor zamanları mevcut
+exception sözleşmeleriyle reddedilir. Girdiler kırpılmaz veya dönüştürülmez.
+Runtime yaş parametresinde taşma yerine INVALID ve position=None döner.
+
+221 yeni regresyon testi geçti. Hedefli koşu **604 geçti**, tam regresyon
+**972 geçti, 1 bilinen başarısız; 72 subtest geçti**. Ruff, sınırlı mypy ve
+compileall temiz. Rota mutasyonu ve uçuş politikası bu adımda değiştirilmedi.
+[Ayrıntılı Step 10.8 düzeltme raporu](docs/step10-8-numeric-overflow-report.md).
+
+## Step 10 — Güncel kabul incelemesi (19.12.2026)
+
+Waypoint değerleri constructor ve tüketim noktalarında aynı kurallarla doğrulanır.
+Route ekleme/okuma ve arrival, sonradan bozulmuş hedefi reddeder; identity ve sıra
+korunur. Eski tuple'daki hedef de arrival öncesi doğrulanır. Concurrent mutation
+atomikliği sağlanmaz. Legacy Position'ın bozuk alım zamanı güncel sayılmaz.
+
+Son doğrulama: **1044 geçti, 1 bilinen Step 9 hatası; 72 subtest geçti**.
+Hedefli koşu 676 geçti. Ruff, mevcut mypy (43 dosya), compileall, hedefli format
+ve whitespace temiz. Coverage/Bandit kurulu/yapılandırılmış olmadığından ölçülmedi.
+Yeni uçuş komutu, reader, thread veya görev geçişi eklenmedi.
+
+- [Development Completion Report ve kabul kontrol listesi](docs/step10-completion-report.md)
+- [Teknik mimari ve veri sözleşmeleri](docs/step10-architecture.md)
+- [NAV10 kabul/test matrisi](docs/step10-requirements-traceability.md)
+- [Güncel doğrulama kanıtı](docs/step10-evidence/completion/results.json)
+- [Koşullu Step 11 hazırlık planı](docs/step11-readiness-plan.md)
+
+Yukarıdaki önceki bölüm sonuçları ilgili tarihsel koşulara aittir. Resmî Step 10
+tamamlanması ve Step 11 geçişi kullanıcı onayı bekler. Step 9 açık kalır.
