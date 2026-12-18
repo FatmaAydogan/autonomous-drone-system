@@ -4,7 +4,7 @@ from dataclasses import replace
 
 from pymavlink import mavutil
 
-from telemetry.flight_observation import FlightObservation
+from telemetry.flight_observation import FlightObservation, PositionSnapshot
 from telemetry.ownership import TelemetryOwnership, telemetry_operation
 
 SITL_CONNECTION_STRING = "udpin:127.0.0.1:14551"
@@ -954,10 +954,34 @@ class DroneController:
                             or not -(2**31) <= altitude < 2**31
                         ):
                             raise ValueError("Invalid relative altitude.")
+                        latitude = getattr(message, "lat", None)
+                        longitude = getattr(message, "lon", None)
+                        coordinates: list[int] = []
+                        for name, value, limit in (
+                            ("latitude", latitude, 900_000_000),
+                            ("longitude", longitude, 1_800_000_000),
+                        ):
+                            if (
+                                isinstance(value, bool)
+                                or not isinstance(value, int)
+                                or not -limit <= value <= limit
+                            ):
+                                raise ValueError(f"Invalid raw {name}.")
+                            coordinates.append(value)
+                        latitude, longitude = coordinates
+                        position = PositionSnapshot(
+                            latitude=latitude / 1e7,
+                            longitude=longitude / 1e7,
+                            relative_altitude_m=altitude / 1000.0,
+                            system_id=system,
+                            component_id=component,
+                            received_at=received,
+                        )
                         observation = replace(
                             observation,
                             position_received_at=received,
-                            relative_altitude=altitude / 1000.0,
+                            relative_altitude=position.relative_altitude_m,
+                            position=position,
                         )
                     elif kind == "EXTENDED_SYS_STATE":
                         landed = getattr(message, "landed_state", None)
@@ -990,6 +1014,7 @@ class DroneController:
                             observation,
                             position_received_at=None,
                             relative_altitude=None,
+                            position=None,
                         )
                     elif kind == "EXTENDED_SYS_STATE":
                         observation = replace(

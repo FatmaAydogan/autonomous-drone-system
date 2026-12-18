@@ -73,7 +73,7 @@ def test_healthy_receive_observation_sends_no_commands(
     messages.extend(
         [
             heartbeat(),
-            mav_message("GLOBAL_POSITION_INT", relative_alt=5_000),
+            mav_message("GLOBAL_POSITION_INT", lat=0, lon=0, relative_alt=5_000),
             mav_message("EXTENDED_SYS_STATE", landed_state=2),
         ]
     )
@@ -102,7 +102,9 @@ def test_missing_heartbeat_is_not_connection_health(
     observation_source: ObservationFixture,
 ) -> None:
     drone, _, clock, messages = observation_source
-    messages.append(mav_message("GLOBAL_POSITION_INT", relative_alt=5_000))
+    messages.append(
+        mav_message("GLOBAL_POSITION_INT", lat=0, lon=0, relative_alt=5_000)
+    )
     report = FlightSupervisor(drone, clock=clock).observe()
     assert SafetyEvent.HEARTBEAT_MISSING in report.events
     assert SafetyEvent.ARM_STATE_UNKNOWN in report.events
@@ -114,7 +116,10 @@ def test_empty_window_does_not_reuse_previous_heartbeat(
 ) -> None:
     drone, _, clock, messages = observation_source
     messages.extend(
-        [heartbeat(), mav_message("GLOBAL_POSITION_INT", relative_alt=5_000)]
+        [
+            heartbeat(),
+            mav_message("GLOBAL_POSITION_INT", lat=0, lon=0, relative_alt=5_000),
+        ]
     )
     supervisor = FlightSupervisor(drone, clock=clock)
     assert supervisor.observe().events == (SafetyEvent.RECEIPT_HEALTHY,)
@@ -132,7 +137,10 @@ def test_supervision_reports_and_preserves_safety_modes(
 ) -> None:
     drone, connection, clock, messages = observation_source
     messages.extend(
-        [heartbeat(mode_id), mav_message("GLOBAL_POSITION_INT", relative_alt=5_000)]
+        [
+            heartbeat(mode_id),
+            mav_message("GLOBAL_POSITION_INT", lat=0, lon=0, relative_alt=5_000),
+        ]
     )
     report = FlightSupervisor(drone, clock=clock).observe()
     assert SafetyEvent.UNEXPECTED_MODE in report.events
@@ -160,7 +168,7 @@ def test_invalid_heartbeat_removes_previous_state(
         [
             heartbeat(),
             invalid_heartbeat,
-            mav_message("GLOBAL_POSITION_INT", relative_alt=5_000),
+            mav_message("GLOBAL_POSITION_INT", lat=0, lon=0, relative_alt=5_000),
         ]
     )
     report = FlightSupervisor(drone, clock=clock).observe()
@@ -173,8 +181,8 @@ def test_invalid_heartbeat_removes_previous_state(
 @pytest.mark.parametrize(
     "payload",
     [
-        mav_message("GLOBAL_POSITION_INT", relative_alt=True),
-        mav_message("GLOBAL_POSITION_INT", relative_alt=float("inf")),
+        mav_message("GLOBAL_POSITION_INT", lat=0, lon=0, relative_alt=True),
+        mav_message("GLOBAL_POSITION_INT", lat=0, lon=0, relative_alt=float("inf")),
         mav_message("EXTENDED_SYS_STATE", landed_state=True),
         mav_message("EXTENDED_SYS_STATE", landed_state=5),
         mav_message("STATUSTEXT", base_mode=129),
@@ -211,7 +219,10 @@ def test_disarmed_and_unknown_are_distinct(
 ) -> None:
     drone, _, clock, messages = observation_source
     messages.extend(
-        [heartbeat(base_mode=1), mav_message("GLOBAL_POSITION_INT", relative_alt=0)]
+        [
+            heartbeat(base_mode=1),
+            mav_message("GLOBAL_POSITION_INT", lat=0, lon=0, relative_alt=0),
+        ]
     )
     report = FlightSupervisor(drone, clock=clock).observe()
     assert report.observation is not None
@@ -385,7 +396,9 @@ def test_recent_receipt_does_not_verify_old_source_data(
     messages.extend(
         [
             heartbeat(),
-            mav_message("GLOBAL_POSITION_INT", relative_alt=5_000, time_boot_ms=0),
+            mav_message(
+                "GLOBAL_POSITION_INT", lat=0, lon=0, relative_alt=5_000, time_boot_ms=0
+            ),
         ]
     )
     report = FlightSupervisor(drone, clock=clock).observe()

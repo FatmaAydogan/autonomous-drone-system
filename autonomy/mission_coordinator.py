@@ -119,6 +119,8 @@ class MonitoringStatus:
     pending_safety_events: frozenset[SafetyEvent]
     pending_incidents: tuple[MonitoringIncident, ...]
     last_acknowledgment: MonitoringAcknowledgment | None
+    shutdown_requested: bool = False
+    cancellation_requested: bool = False
 
 
 @dataclass
@@ -408,6 +410,9 @@ class MissionCoordinator:
                 )
             ),
             session.last_acknowledgment,
+            self._closed,
+            self._stop_requested.is_set()
+            or self._manager.state is MissionState.CANCELLED,
         )
 
     @property
