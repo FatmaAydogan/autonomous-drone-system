@@ -1,0 +1,4 @@
+$ /opt/anaconda3/bin/python -m mypy --ignore-missing-imports --explicit-package-bases '--cache-dir=<EVIDENCE>/mypy-cache' numeric_validation.py autonomy/ telemetry/ navigation/ tests/
+Success: no issues found in 43 source files
+
+Exit code: 0

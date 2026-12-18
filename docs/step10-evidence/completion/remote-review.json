@@ -1,0 +1,36 @@
+{
+  "reviewed_source": "6730f084f583e0f80bfe58dc04aad02ab10ffade",
+  "inspection_date": "2026-12-19",
+  "remote_tracking_refs": {
+    "origin/tugce/arrival-boundary-tests": "32b9710fe0bacc10778cfdfde7a90ac84abdb5ed",
+    "origin/tugce/arrival-monitor": "6730f084f583e0f80bfe58dc04aad02ab10ffade",
+    "origin/tugce/arrival-monitor-docs": "ea5a8dd4dd5c878c7b4dcf56f413590fa4a9b5a4",
+    "origin/tugce/coordinate-validation": "137135e9f434d3d781201e7768431f39a5d55921",
+    "origin/tugce/fresh-position-arrival": "4636119072e6c14fae31aadb331b051dea9fa658",
+    "origin/tugce/handle-missing-position-fields": "dbe15508ccd45b40334f16a704c421f981299778",
+    "origin/tugce/navigation-distance": "a598db8679ebd989205942b291a88b0708ed5f4d",
+    "origin/tugce/position-data": "10e99fca9d86113a2dcfeaccf921ad342e94e609",
+    "origin/tugce/position-reader": "a643c6117cd74d14199183352d342615279075c2",
+    "origin/tugce/routes": "e8d166032a65fff4774cdca5a357b62db7f41610",
+    "origin/tugce/sitl-position-check": "544f691d49060c2c7a57e43a8c581da85d079f01",
+    "origin/tugce/telemetry-position": "97dae69fd61e7f1d7d1ba704ebd6935f29491734",
+    "origin/tugce/validate-raw-position-fields": "8f9f203d4cae5ea22f5a8af3f7e9fd0f9597816b",
+    "origin/tugce/waypoint-arrival": "97da0f3078d422fbce4b2a9ac0813ab2153b1e90",
+    "origin/tugce/waypoints": "2e57e327dfb201940f80fb83f358459ae755812e"
+  },
+  "new_branches_reviewed": {
+    "origin/tugce/arrival-boundary-tests": "Pure tolerance test reused; raw monitor integration test stays outside active runtime",
+    "origin/tugce/arrival-monitor-docs": "Post-read deadline fix inspected in legacy reader; not imported",
+    "origin/tugce/validate-raw-position-fields": "Integer/bool raw checks inspected; existing observer remains transport owner",
+    "origin/tugce/handle-missing-position-fields": "Missing-field handling inspected; existing observer already rejects malformed data",
+    "origin/tugce/sitl-position-check": "Manual SITL connection script read, never run/imported"
+  },
+  "selective_reuse": {
+    "commit": "2491f605b0fa667f50d6c572ab36ea24c4db83b3",
+    "file": "tests/test_arrival.py",
+    "method": "TestArrival.test_horizontal_distance_at_tolerance_is_reached",
+    "ast_identical": true
+  },
+  "remote_writes": false,
+  "merged_or_cherry_picked": false
+}

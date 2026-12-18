@@ -1,0 +1,4 @@
+$ /opt/anaconda3/envs/ardupilot-dev/bin/python -m compileall -q numeric_validation.py autonomy telemetry navigation tests
+
+
+Exit code: 0

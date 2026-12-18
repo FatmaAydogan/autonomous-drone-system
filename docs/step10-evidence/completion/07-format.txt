@@ -1,0 +1,4 @@
+$ /opt/anaconda3/envs/ardupilot-dev/bin/python -m ruff format --check --no-cache numeric_validation.py navigation/ tests/test_navigation_completion.py tests/test_passive_navigation.py
+11 files already formatted
+
+Exit code: 0

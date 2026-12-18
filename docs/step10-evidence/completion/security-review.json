@@ -1,0 +1,11 @@
+{
+  "scope": "All proposed changed files; generated evidence metadata",
+  "credential_pattern_findings": [],
+  "xml_hostname_redacted": true,
+  "temporary_evidence_path_redacted": true,
+  "source_outcomes_timestamps_unchanged": true,
+  "coverage_measured": false,
+  "bandit_run": false,
+  "manual_passive_contract_review": true,
+  "limitation": "Pattern/manual review is not a comprehensive security certification."
+}

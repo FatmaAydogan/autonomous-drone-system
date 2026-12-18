@@ -1,0 +1,4 @@
+$ /opt/anaconda3/envs/ardupilot-dev/bin/python -m ruff check --no-cache numeric_validation.py autonomy/ telemetry/ navigation/ tests/
+All checks passed!
+
+Exit code: 0
