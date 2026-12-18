@@ -113,4 +113,20 @@ class TestPositionDecoder(unittest.TestCase):
                     position.relative_altitude_m,
                     expected_altitude,
                 )
+    def test_boolean_raw_latitude_is_rejected(self):
+        # Use the expected message type and source so the decoder
+        # reaches the field validation instead of ignoring the message.
+        message = Mock()
+        message.get_type.return_value = "GLOBAL_POSITION_INT"
+        message.get_srcSystem.return_value = 1
+        message.get_srcComponent.return_value = 1
+
+        # Keep longitude and altitude valid to isolate the invalid latitude.
+        message.lat = True
+        message.lon = 290_000_000
+        message.relative_alt = 10_000
+
+        # Reject the boolean before division converts True into a number.
+        with self.assertRaises(TypeError):
+            decode_position(message, expected_system=1, expected_component=1)
 
