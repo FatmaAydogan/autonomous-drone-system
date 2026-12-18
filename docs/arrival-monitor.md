@@ -14,3 +14,18 @@ advance through a route.
 The monitor returns `True` when one sufficiently recent position is
 within both tolerances. If no such position is confirmed in time, it
 raises `TimeoutError`. The caller decides how to handle that outcome.
+
+## Check position telemetry in SITL
+
+With ArduPilot SITL running and MAVProxy forwarding telemetry to
+`127.0.0.1:14551`, run this command from the repository root using a
+Python environment that has `pymavlink` installed:
+
+```bash
+python3 -m simulation.check_sitl_position
+```
+
+If the check succeeds, it prints `Position type: Position` followed by
+latitude, longitude, and relative altitude, then exits. This checks that
+the application can read one position from SITL. It does not send flight
+commands or verify waypoint arrival.
