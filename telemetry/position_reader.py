@@ -35,6 +35,12 @@ def read_position(connection, timeout=5.0):
             timeout=min(1.0, remaining_time),
         )
 
+        # Reject a read that returns at or after the deadline.
+        if time.monotonic() >= deadline:
+            raise TimeoutError(
+                "No position message from the target was received in time."
+            )
+
         # Decode only messages from the expected system and component.
         position = decode_position(
             message,
