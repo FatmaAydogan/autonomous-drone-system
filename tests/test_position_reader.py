@@ -164,4 +164,25 @@ class TestPositionReader(unittest.TestCase):
             with self.assertRaises(ValueError):
                 read_position(connection, timeout=5.0)
 
+    def test_message_received_after_deadline_is_rejected(self):
+        # Build a valid message from the expected source.
+        message = Mock()
+        message.get_type.return_value = "GLOBAL_POSITION_INT"
+        message.get_srcSystem.return_value = 1
+        message.get_srcComponent.return_value = 1
+        message.lat = 380000000
+        message.lon = 290000000
+        message.relative_alt = 10000
 
+        connection = Mock()
+        connection.target_system = 1
+        connection.target_component = 1
+        connection.recv_match.return_value = message
+
+        # Simulate a read returning after the deadline.
+        with patch(
+            "telemetry.position_reader.time.monotonic",
+            side_effect=[100.0, 100.0, 101.1],
+        ):
+            with self.assertRaises(TimeoutError):
+                read_position(connection, timeout=1.0)
