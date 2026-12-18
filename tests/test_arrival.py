@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from navigation.arrival import has_reached_waypoint
 from navigation.waypoint import Waypoint
@@ -167,6 +168,22 @@ class TestArrival(unittest.TestCase):
             horizontal_tolerance_m=2.0,
             altitude_tolerance_m=1.0,
         )
+
+        self.assertIs(reached, True)
+
+    def test_horizontal_distance_at_tolerance_is_reached(self):
+        target = Waypoint(38.0, 29.0, 10.0)
+
+        # Set the horizontal distance to exactly the tolerance.
+        with patch("navigation.arrival.horizontal_distance_m", return_value=2.0):
+            reached = has_reached_waypoint(
+                latitude=38.0,
+                longitude=29.0,
+                relative_altitude_m=10.0,
+                target=target,
+                horizontal_tolerance_m=2.0,
+                altitude_tolerance_m=1.0,
+            )
 
         self.assertIs(reached, True)
         
