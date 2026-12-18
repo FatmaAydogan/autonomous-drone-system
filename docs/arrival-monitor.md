@@ -15,6 +15,28 @@ The monitor returns `True` when one sufficiently recent position is
 within both tolerances. If no such position is confirmed in time, it
 raises `TimeoutError`. The caller decides how to handle that outcome.
 
+## Check arrival at one waypoint
+
+Pass an existing telemetry connection and the `Waypoint` to check:
+
+```python
+from navigation.arrival_monitor import wait_until_waypoint_reached
+
+reached = wait_until_waypoint_reached(
+    connection=connection,
+    target=waypoint,
+    horizontal_tolerance_m=2.0,
+    altitude_tolerance_m=1.0,
+    max_age_s=2.0,
+    timeout=10.0,
+)
+```
+
+The values above are examples. The function returns `True` if it confirms
+arrival before the deadline, or raises `TimeoutError` if it cannot confirm
+arrival in time. The caller decides what to do next in either case.
+
+
 ## Check position telemetry in SITL
 
 With ArduPilot SITL running and MAVProxy forwarding telemetry to
