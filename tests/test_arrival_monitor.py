@@ -256,3 +256,32 @@ class TestArrivalMonitor(unittest.TestCase):
                     )
 
         reader.assert_called_once_with(connection, timeout=1.0)
+
+    def test_raw_position_message_at_target_confirms_arrival(self):
+        message = Mock()
+        message.get_type.return_value = "GLOBAL_POSITION_INT"
+        message.get_srcSystem.return_value = 1
+        message.get_srcComponent.return_value = 1
+        message.lat = 380_000_000
+        message.lon = 290_000_000
+        message.relative_alt = 10_000
+
+        connection = Mock()
+        connection.target_system = 1
+        connection.target_component = 1
+        connection.recv_match.side_effect = [message]
+
+        target = Waypoint(38.0, 29.0, 10.0)
+
+        with patch("navigation.arrival_monitor.time.monotonic", return_value=100.0):
+            reached = wait_until_waypoint_reached(
+                connection=connection,
+                target=target,
+                horizontal_tolerance_m=2.0,
+                altitude_tolerance_m=1.0,
+                max_age_s=2.0,
+                timeout=5.0,
+            )
+
+        self.assertIs(reached, True)
+        connection.recv_match.assert_called_once()
