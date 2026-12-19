@@ -14,3 +14,18 @@ advance through a route.
 The monitor returns `True` when one sufficiently recent position is
 within both tolerances. If no such position is confirmed in time, it
 raises `TimeoutError`. The caller decides how to handle that outcome.
+
+## Shared-runtime integration boundary
+
+This legacy blocking helper requires an exclusively owned connection. Do not pass
+MissionCoordinator's shared transport to it: it does not enforce TelemetryOwnership.
+Cooperative runtime navigation instead consumes DroneController observations via
+FlightSupervisor and the passive navigation adapters. The helper is not imported
+by that active runtime path and does not implement a recovery policy.
+
+Numeric conversion overflow, invalid wire ranges, missing fields and nonfinite
+clock/deadline values are rejected explicitly. Invalid target mutation is rejected
+before reading. Existing supported input types and public parameter defaults are
+preserved. A late read still raises TimeoutError. Local object-creation/receipt
+freshness cannot establish sensor source age, GPS/EKF quality or home identity.
+See the [Step 10.9 report](step10-9-main-reconciliation-report.md).

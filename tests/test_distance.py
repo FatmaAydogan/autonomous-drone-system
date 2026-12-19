@@ -21,7 +21,7 @@ class TestDistance(unittest.TestCase):
         distance = horizontal_distance_m(0.0, 179.9, 0.0, -179.9)
 
         self.assertAlmostEqual(distance, 22_238.985, delta=0.01)
-    
+
     def test_invalid_coordinates_are_rejected(self):
         # Both starting and target positions must be valid.
         invalid_positions = (
@@ -32,7 +32,8 @@ class TestDistance(unittest.TestCase):
         )
 
         for coordinates in invalid_positions:
-            with self.subTest(coordinates=coordinates):
-                with self.assertRaises(ValueError):
-                    horizontal_distance_m(*coordinates)
-                    
+            with (
+                self.subTest(coordinates=coordinates),
+                self.assertRaises(ValueError),
+            ):
+                horizontal_distance_m(*coordinates)

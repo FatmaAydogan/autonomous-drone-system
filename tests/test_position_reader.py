@@ -45,12 +45,14 @@ class TestPositionReader(unittest.TestCase):
         connection.recv_match.return_value = None
 
         # Advance the clock without making the test actually wait.
-        with patch(
-            "telemetry.position_reader.time.monotonic",
-            side_effect=[100.0, 100.0, 101.0],
+        with (
+            patch(
+                "telemetry.position_reader.time.monotonic",
+                side_effect=[100.0, 100.0, 101.0],
+            ),
+            self.assertRaises(TimeoutError),
         ):
-            with self.assertRaises(TimeoutError):
-                read_position(connection, timeout=1.0)
+            read_position(connection, timeout=1.0)
 
         connection.recv_match.assert_called_once_with(
             type="GLOBAL_POSITION_INT",
@@ -58,7 +60,6 @@ class TestPositionReader(unittest.TestCase):
             timeout=1.0,
         )
 
-    
     def test_other_source_is_skipped_before_target_message(self):
         # The first message comes from another system.
         other_message = Mock()
@@ -100,12 +101,14 @@ class TestPositionReader(unittest.TestCase):
         connection.recv_match.return_value = None
 
         # Only a quarter of a second remains before receiving.
-        with patch(
-            "telemetry.position_reader.time.monotonic",
-            side_effect=[100.0, 100.75, 101.0],
+        with (
+            patch(
+                "telemetry.position_reader.time.monotonic",
+                side_effect=[100.0, 100.75, 101.0],
+            ),
+            self.assertRaises(TimeoutError),
         ):
-            with self.assertRaises(TimeoutError):
-                read_position(connection, timeout=1.0)
+            read_position(connection, timeout=1.0)
 
         connection.recv_match.assert_called_once_with(
             type="GLOBAL_POSITION_INT",
@@ -123,9 +126,8 @@ class TestPositionReader(unittest.TestCase):
 
         # Reject non-numeric timeout values and booleans.
         for value in (None, "5.0", True, False):
-            with self.subTest(value=value):
-                with self.assertRaises(TypeError):
-                    read_position(connection, timeout=value)
+            with self.subTest(value=value), self.assertRaises(TypeError):
+                read_position(connection, timeout=value)
 
         # Reject non-positive and non-finite timeout values.
         for value in (
@@ -135,9 +137,8 @@ class TestPositionReader(unittest.TestCase):
             float("inf"),
             float("-inf"),
         ):
-            with self.subTest(value=value):
-                with self.assertRaises(ValueError):
-                    read_position(connection, timeout=value)
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                read_position(connection, timeout=value)
 
         # Invalid inputs should be rejected before receiving messages.
         connection.recv_match.assert_not_called()
@@ -157,12 +158,14 @@ class TestPositionReader(unittest.TestCase):
         connection.target_component = 1
         connection.recv_match.return_value = message
 
-        with patch(
-            "telemetry.position_reader.time.monotonic",
-            return_value=100.0,
+        with (
+            patch(
+                "telemetry.position_reader.time.monotonic",
+                return_value=100.0,
+            ),
+            self.assertRaises(ValueError),
         ):
-            with self.assertRaises(ValueError):
-                read_position(connection, timeout=5.0)
+            read_position(connection, timeout=5.0)
 
     def test_message_received_after_deadline_is_rejected(self):
         # Build a valid message from the expected source.
@@ -180,9 +183,11 @@ class TestPositionReader(unittest.TestCase):
         connection.recv_match.return_value = message
 
         # Simulate a read returning after the deadline.
-        with patch(
-            "telemetry.position_reader.time.monotonic",
-            side_effect=[100.0, 100.0, 101.1],
+        with (
+            patch(
+                "telemetry.position_reader.time.monotonic",
+                side_effect=[100.0, 100.0, 101.1],
+            ),
+            self.assertRaises(TimeoutError),
         ):
-            with self.assertRaises(TimeoutError):
-                read_position(connection, timeout=1.0)
+            read_position(connection, timeout=1.0)

@@ -2,6 +2,7 @@ import unittest
 
 from navigation.waypoint import Waypoint
 
+
 class TestWaypoint(unittest.TestCase):
     def test_valid_waypoint_stores_values(self):
         # A valid waypoint should store all three values correctly.
@@ -10,7 +11,7 @@ class TestWaypoint(unittest.TestCase):
         self.assertEqual(target.latitude, 38.0)
         self.assertEqual(target.longitude, 29.0)
         self.assertEqual(target.relative_altitude_m, 10.0)
-    
+
     def test_negative_altitude(self):
         # Negative altitude should be rejected.
         with self.assertRaises(ValueError):
@@ -25,7 +26,7 @@ class TestWaypoint(unittest.TestCase):
         # Text should be rejected as an altitude.
         with self.assertRaises(TypeError):
             Waypoint(38.0, 29.0, "hello")
-    
+
     def test_infinite_altitude(self):
         # Infinite altitude should be rejected.
         with self.assertRaises(ValueError):
@@ -45,5 +46,3 @@ class TestWaypoint(unittest.TestCase):
         # Boolean values should be rejected as an altitude.
         with self.assertRaises(TypeError):
             Waypoint(38.0, 29.0, True)
-    
-    

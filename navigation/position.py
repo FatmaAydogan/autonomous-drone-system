@@ -1,7 +1,8 @@
-import math
 import time
 
 from navigation.coordinate_validation import validate_coordinates
+from numeric_validation import is_finite_number
+
 
 class Position:
     """Stores a position and its local reception time.
@@ -10,7 +11,9 @@ class Position:
     Reception time uses the local monotonic clock.
     """
 
-    def __init__(self, latitude, longitude, relative_altitude_m):
+    def __init__(
+        self, latitude: float, longitude: float, relative_altitude_m: float
+    ) -> None:
         # Validate coordinates before storing the position.
         validate_coordinates(latitude, longitude)
 
@@ -21,7 +24,7 @@ class Position:
             raise TypeError("Relative altitude must be a number.")
 
         # Measured altitude may be zero or negative but must be finite.
-        if not math.isfinite(relative_altitude_m):
+        if not is_finite_number(relative_altitude_m):
             raise ValueError("Relative altitude must be finite.")
 
         self.latitude = latitude
@@ -31,18 +34,23 @@ class Position:
         # Record when this position object is created.
         self.received_at = time.monotonic()
 
-    def is_fresh(self, max_age_s):
+    def is_fresh(self, max_age_s: float) -> bool:
         """Checks whether the local reception age is within the limit."""
         # Require a finite, positive age limit in seconds.
-        if isinstance(max_age_s, bool) or not isinstance(
-            max_age_s, (int, float)
-        ):
+        if isinstance(max_age_s, bool) or not isinstance(max_age_s, (int, float)):
             raise TypeError("Maximum age must be a number.")
 
-        if not math.isfinite(max_age_s) or max_age_s <= 0:
+        if not is_finite_number(max_age_s) or max_age_s <= 0:
             raise ValueError("Maximum age must be finite and positive.")
 
         # Include positions whose age equals the limit.
-        age_s = time.monotonic() - self.received_at
+        now = time.monotonic()
+        received_at = getattr(self, "received_at", None)
+        if (
+            received_at is None
+            or not is_finite_number(now)
+            or not is_finite_number(received_at)
+        ):
+            return False
+        age_s = now - received_at
         return 0.0 <= age_s <= max_age_s
-    

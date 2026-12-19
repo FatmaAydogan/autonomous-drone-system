@@ -85,15 +85,17 @@ class TestFreshPositionArrival(unittest.TestCase):
             position = Position(38.0, 29.0, 10.0)
 
         # Invalid tolerance should raise an error despite stale data.
-        with patch("navigation.position.time.monotonic", return_value=103.0):
-            with self.assertRaises(ValueError):
-                has_reached_waypoint_with_fresh_position(
-                    position=position,
-                    target=target,
-                    horizontal_tolerance_m=-1.0,
-                    altitude_tolerance_m=1.0,
-                    max_age_s=2.0,
-                )
+        with (
+            patch("navigation.position.time.monotonic", return_value=103.0),
+            self.assertRaises(ValueError),
+        ):
+            has_reached_waypoint_with_fresh_position(
+                position=position,
+                target=target,
+                horizontal_tolerance_m=-1.0,
+                altitude_tolerance_m=1.0,
+                max_age_s=2.0,
+            )
 
     def test_position_at_age_limit_is_reached(self):
         target = Waypoint(38.0, 29.0, 10.0)
@@ -113,4 +115,3 @@ class TestFreshPositionArrival(unittest.TestCase):
             )
 
         self.assertIs(reached, True)
-        

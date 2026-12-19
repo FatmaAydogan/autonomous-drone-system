@@ -1,0 +1,69 @@
+{
+  "executed": false,
+  "requires_separate_authorization": true,
+  "groups": [
+    {
+      "message": "feat: integrate passive navigation and validate waypoint lifetime",
+      "files": [
+        "autonomy/drone_controller.py",
+        "autonomy/mission_coordinator.py",
+        "navigation/arrival.py",
+        "navigation/coordinate_validation.py",
+        "navigation/distance.py",
+        "navigation/observation_adapter.py",
+        "navigation/position.py",
+        "navigation/route.py",
+        "navigation/runtime_availability.py",
+        "navigation/waypoint.py",
+        "numeric_validation.py",
+        "telemetry/flight_observation.py",
+        "tests/test_arrival.py",
+        "tests/test_coordinate_validation.py",
+        "tests/test_distance.py",
+        "tests/test_flight_supervisor.py",
+        "tests/test_fresh_position_arrival.py",
+        "tests/test_navigation_completion.py",
+        "tests/test_navigation_numeric_overflow.py",
+        "tests/test_navigation_runtime_availability.py",
+        "tests/test_passive_navigation.py",
+        "tests/test_position.py",
+        "tests/test_route.py",
+        "tests/test_waypoint.py"
+      ]
+    },
+    {
+      "message": "docs: record Step 10 acceptance review and Step 11 readiness",
+      "files": [
+        "README.md",
+        "docs/step10-4-passive-navigation-report.md",
+        "docs/step10-5-runtime-compatibility-report.md",
+        "docs/step10-8-numeric-overflow-report.md",
+        "docs/step10-architecture.md",
+        "docs/step10-completion-report.md",
+        "docs/step10-requirements-traceability.md",
+        "docs/step10-space-update-draft.md",
+        "docs/step11-readiness-plan.md"
+      ]
+    },
+    {
+      "message": "test: record sanitized Step 10 completion evidence",
+      "files": [
+        "docs/step10-evidence/completion/01-targeted.txt",
+        "docs/step10-evidence/completion/02-regression.txt",
+        "docs/step10-evidence/completion/03-ruff.txt",
+        "docs/step10-evidence/completion/04-mypy.txt",
+        "docs/step10-evidence/completion/05-compileall.txt",
+        "docs/step10-evidence/completion/06-git-diff-check.txt",
+        "docs/step10-evidence/completion/07-format.txt",
+        "docs/step10-evidence/completion/08-untracked-whitespace.txt",
+        "docs/step10-evidence/completion/commit-plan.json",
+        "docs/step10-evidence/completion/pytest.xml",
+        "docs/step10-evidence/completion/remote-review.json",
+        "docs/step10-evidence/completion/results.json",
+        "docs/step10-evidence/completion/review-verification.json",
+        "docs/step10-evidence/completion/security-review.json",
+        "docs/step10-evidence/completion/targeted.xml"
+      ]
+    }
+  ]
+}

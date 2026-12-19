@@ -1,0 +1,4 @@
+$ /opt/anaconda3/envs/ardupilot-dev/bin/python -m ruff check autonomy/ telemetry/ tests/
+All checks passed!
+
+Exit code: 0

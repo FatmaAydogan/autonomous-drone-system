@@ -113,6 +113,7 @@ class TestPositionDecoder(unittest.TestCase):
                     position.relative_altitude_m,
                     expected_altitude,
                 )
+
     def test_boolean_raw_latitude_is_rejected(self):
         # Use the expected message type and source so the decoder
         # reaches the field validation instead of ignoring the message.
@@ -129,4 +130,3 @@ class TestPositionDecoder(unittest.TestCase):
         # Reject the boolean before division converts True into a number.
         with self.assertRaises(TypeError):
             decode_position(message, expected_system=1, expected_component=1)
-

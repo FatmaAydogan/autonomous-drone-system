@@ -1,0 +1,4 @@
+$ /opt/anaconda3/bin/python -m mypy --ignore-missing-imports --explicit-package-bases autonomy/ telemetry/ tests/
+Success: no issues found in 23 source files
+
+Exit code: 0

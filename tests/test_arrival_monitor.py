@@ -99,23 +99,25 @@ class TestArrivalMonitor(unittest.TestCase):
         target = Waypoint(38.0, 29.0, 10.0)
 
         # Reach the overall deadline after one unsuccessful read.
-        with patch(
-            "navigation.arrival_monitor.time.monotonic",
-            side_effect=[100.0, 100.0, 101.0],
-        ):
-            with patch(
+        with (
+            patch(
+                "navigation.arrival_monitor.time.monotonic",
+                side_effect=[100.0, 100.0, 101.0],
+            ),
+            patch(
                 "navigation.arrival_monitor.read_position",
                 side_effect=TimeoutError("No position yet."),
-            ) as reader:
-                with self.assertRaises(TimeoutError):
-                    wait_until_waypoint_reached(
-                        connection=connection,
-                        target=target,
-                        horizontal_tolerance_m=2.0,
-                        altitude_tolerance_m=1.0,
-                        max_age_s=2.0,
-                        timeout=1.0,
-                    )
+            ) as reader,
+            self.assertRaises(TimeoutError),
+        ):
+            wait_until_waypoint_reached(
+                connection=connection,
+                target=target,
+                horizontal_tolerance_m=2.0,
+                altitude_tolerance_m=1.0,
+                max_age_s=2.0,
+                timeout=1.0,
+            )
 
         reader.assert_called_once_with(connection, timeout=1.0)
 
@@ -130,23 +132,25 @@ class TestArrivalMonitor(unittest.TestCase):
             position = Position(38.0, 29.0, 10.0)
 
         # The reader returns a position after the overall deadline.
-        with patch(
-            "navigation.arrival_monitor.time.monotonic",
-            side_effect=[100.0, 100.0, 101.1],
-        ):
-            with patch(
+        with (
+            patch(
+                "navigation.arrival_monitor.time.monotonic",
+                side_effect=[100.0, 100.0, 101.1],
+            ),
+            patch(
                 "navigation.arrival_monitor.read_position",
                 return_value=position,
-            ):
-                with self.assertRaises(TimeoutError):
-                    wait_until_waypoint_reached(
-                        connection=connection,
-                        target=target,
-                        horizontal_tolerance_m=2.0,
-                        altitude_tolerance_m=1.0,
-                        max_age_s=2.0,
-                        timeout=1.0,
-                    )
+            ),
+            self.assertRaises(TimeoutError),
+        ):
+            wait_until_waypoint_reached(
+                connection=connection,
+                target=target,
+                horizontal_tolerance_m=2.0,
+                altitude_tolerance_m=1.0,
+                max_age_s=2.0,
+                timeout=1.0,
+            )
 
     def test_stale_position_is_skipped_before_fresh_arrival(self):
         connection = Mock()
@@ -233,27 +237,23 @@ class TestArrivalMonitor(unittest.TestCase):
         connection = Mock()
         target = Waypoint(38.0, 29.0, 10.0)
 
-        with patch(
-            "navigation.arrival_monitor.time.monotonic",
-            return_value=100.0,
-        ):
-            # Simulate invalid data detected by the position reader.
-            with patch(
+        # Preserve context entry order: clock, reader, expected exception.
+        with (
+            patch("navigation.arrival_monitor.time.monotonic", return_value=100.0),
+            patch(
                 "navigation.arrival_monitor.read_position",
                 side_effect=ValueError("Invalid position data."),
-            ) as reader:
-                with self.assertRaisesRegex(
-                    ValueError,
-                    "Invalid position data.",
-                ):
-                    wait_until_waypoint_reached(
-                        connection=connection,
-                        target=target,
-                        horizontal_tolerance_m=2.0,
-                        altitude_tolerance_m=1.0,
-                        max_age_s=2.0,
-                        timeout=30.0,
-                    )
+            ) as reader,
+            self.assertRaisesRegex(ValueError, "Invalid position data."),
+        ):
+            wait_until_waypoint_reached(
+                connection=connection,
+                target=target,
+                horizontal_tolerance_m=2.0,
+                altitude_tolerance_m=1.0,
+                max_age_s=2.0,
+                timeout=30.0,
+            )
 
         reader.assert_called_once_with(connection, timeout=1.0)
 

@@ -1,0 +1,15 @@
+$ /opt/anaconda3/envs/ardupilot-dev/bin/python -m pytest tests/test_coordinate_validation.py tests/test_waypoint.py tests/test_route.py tests/test_distance.py tests/test_position.py tests/test_arrival.py tests/test_fresh_position_arrival.py tests/test_passive_navigation.py tests/test_navigation_runtime_availability.py tests/test_navigation_numeric_overflow.py tests/test_navigation_completion.py tests/test_flight_supervisor.py tests/test_telemetry_ownership.py tests/test_mission_runtime_supervision.py tests/test_mission_lifecycle_supervision.py -q --tb=short -p no:cacheprovider '--junitxml=<EVIDENCE>/targeted.xml'
+............................... [  4%]
+......................................... [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 31%]
+........................................................................ [ 42%]
+........................................................................ [ 53%]
+........................................................................ [ 63%]
+........................................................................ [ 74%]
+........................................................................ [ 85%]
+........................................................................ [ 95%]
+............................                                             [100%]
+676 passed, 72 subtests passed in 0.51s
+
+Exit code: 0

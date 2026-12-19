@@ -1,0 +1,30 @@
+{
+  "baseline_commit": "6d813fada729113dd4b9cf6cfcad2dbd18a0a05d",
+  "branch": "feature/navigation-integration",
+  "tested_tree_committed": false,
+  "original_worktree_clean": true,
+  "original_tracked_contents_match_baseline": true,
+  "protected_files_unchanged_this_session": [
+    "autonomy/drone_controller.py",
+    "autonomy/mission_coordinator.py",
+    "autonomy/flight_supervisor.py",
+    "autonomy/mission_manager.py",
+    "telemetry/ownership.py",
+    "telemetry/flight_observation.py",
+    "navigation/observation_adapter.py",
+    "navigation/runtime_availability.py",
+    "numeric_validation.py",
+    "tests/test_mission_coordinator.py",
+    "tests/conftest.py",
+    "tests/test_flight_supervisor.py"
+  ],
+  "public_parameter_names_order_kinds_and_defaults_preserved": true,
+  "type_annotations_added": true,
+  "borrowed_original_test_methods_preserved": 46,
+  "additional_tugce_test_ast_identical": true,
+  "legacy_reader_and_blocking_monitor_absent": true,
+  "known_execution_guard_preserved": true,
+  "new_step11_production_code": false,
+  "stage_commit_push_merge_rebase": false,
+  "step10_acceptance": "User review pending"
+}

@@ -3,6 +3,7 @@ import unittest
 from navigation.route import Route
 from navigation.waypoint import Waypoint
 
+
 class TestRoute(unittest.TestCase):
     def test_waypoints_preserve_order(self):
         # Create a route and two flight targets.
@@ -26,7 +27,7 @@ class TestRoute(unittest.TestCase):
 
          # A rejected target should leave the route empty.
         self.assertEqual(route.get_waypoints(), ())
-        
+
     def test_routers_keep_separate_targets(self):
         # Each route should keep its own targets.
         first_route = Route()
@@ -52,4 +53,3 @@ class TestRoute(unittest.TestCase):
 
         self.assertEqual(saved_targets, (first, ))
         self.assertEqual(route.get_waypoints(), (first, second))
-                      
