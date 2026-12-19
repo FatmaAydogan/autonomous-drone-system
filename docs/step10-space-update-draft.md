@@ -89,3 +89,22 @@ runtime'a alınmadı veya çalıştırılmadı. Yeni remote branch/PR değişikl
 Step 11'in yol haritasındaki ayrıntılı bağımlılık/kabul alanları doldurulmamış;
 readiness planı öneridir. Kullanıcı bu Step 10 raporunu kabul edip geçişi açıkça
 onaylamadan Step 11 üretim kodu veya durum geçişi başlatılmayacak.
+
+## Step 10.9 — Konsolide ek öneri (uygulanmadı)
+
+- Technical Decisions / Architecture: main normal merge ile ayrı yerel uzlaştırma
+  dalına alındı; 13 add/add çatışması API/test korumasıyla çözüldü. Legacy
+  decoder/reader/blocking monitor korunur, shared runtime'a bağlanmaz. Wire
+  sınırları ve overflow/deadline reddi operasyonel geofence politikası değildir.
+- Test & Validation: tam 1125 geçti, 1 bilinen Step 9 guard hatası, 127 subtest;
+  hedefli 757 geçti. Ruff/mypy(50 dosya)/compileall temiz. 58 yeni vaka.
+- Risk & Safety: kaynak veri yaşı/GPS/EKF/home, mutable çok alanlı atomiklik ve
+  legacy exclusive connection önkoşulu açık sınırlar olarak kalır.
+- Progress Tracker: yalnız yerel Step 10.9 non-flight uzlaştırma kanıtı kaydedilmesi
+  önerilir. Step 9/10 resmî tamamlanma veya Step 11 geçişi işaretlenmez.
+- Requirements: FR-001 ve SR-001–SR-004 Proposed kalır; kaynak gereksinim
+  onayları veya operasyonel uçuş izni bu çalışma ile değiştirilmez.
+
+PR #21 taslak, push/Space yazma uygulanmadı. Önceki tarihsel öneriler korunur;
+bu ek birlikte değerlendirilmek üzere güncel rapora referans verir.
+[Step 10.9 raporu](step10-9-main-reconciliation-report.md).

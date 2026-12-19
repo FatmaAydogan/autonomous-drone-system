@@ -1,0 +1,211 @@
+{
+  "step": "10.9",
+  "date": "2026-12-19",
+  "feature_base": "63d571d63201be21a1d52b71432d72775cef3baa",
+  "main_parent": "050258f95f5786ba5e5ed18d8aead67ba8118e46",
+  "regression": {
+    "passed": 1125,
+    "failed": 1,
+    "subtests_passed": 127
+  },
+  "targeted": {
+    "passed": 757,
+    "failed": 0,
+    "subtests_passed": 127
+  },
+  "new_regressions": 0,
+  "new_tests": 58,
+  "legacy_main_tests": 23,
+  "known_failure": [
+    [
+      "tests.test_mission_coordinator",
+      "test_start_mission_succeeds_after_flight_verification",
+      "NotImplementedError: Mission execution is not implemented yet."
+    ]
+  ],
+  "checks": [
+    {
+      "check": "targeted",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_coordinate_validation.py",
+        "tests/test_waypoint.py",
+        "tests/test_route.py",
+        "tests/test_distance.py",
+        "tests/test_position.py",
+        "tests/test_arrival.py",
+        "tests/test_fresh_position_arrival.py",
+        "tests/test_passive_navigation.py",
+        "tests/test_navigation_runtime_availability.py",
+        "tests/test_navigation_numeric_overflow.py",
+        "tests/test_navigation_completion.py",
+        "tests/test_flight_supervisor.py",
+        "tests/test_telemetry_ownership.py",
+        "tests/test_mission_runtime_supervision.py",
+        "tests/test_mission_lifecycle_supervision.py",
+        "tests/test_position_decoder.py",
+        "tests/test_position_reader.py",
+        "tests/test_arrival_monitor.py",
+        "tests/test_main_navigation_reconciliation.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "regression",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "pytest",
+        "tests/",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/tmp/step10-9-validation/pytest.xml"
+      ],
+      "exit_code": 1
+    },
+    {
+      "check": "ruff",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "numeric_validation.py",
+        "autonomy/",
+        "telemetry/",
+        "navigation/",
+        "tests/"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "mypy",
+      "command": [
+        "/opt/anaconda3/bin/python",
+        "-m",
+        "mypy",
+        "--ignore-missing-imports",
+        "--explicit-package-bases",
+        "--cache-dir=/tmp/step10-9-validation/mypy-cache",
+        "numeric_validation.py",
+        "autonomy/",
+        "telemetry/",
+        "navigation/",
+        "tests/"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "compileall",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "compileall",
+        "-q",
+        "numeric_validation.py",
+        "autonomy",
+        "telemetry",
+        "navigation",
+        "tests"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "git-diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "staged-diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "limitations": [
+    "Non-flight software evidence only",
+    "Historical Mission Execution guard failure retained",
+    "Standalone reader does not enforce shared TelemetryOwnership and is not imported by active runtime",
+    "Source sample age, GPS/EKF and home-reference quality not verified"
+  ],
+  "review": {
+    "conflict_files": 13,
+    "public_api_parameter_default_checks": "passed: 9 modules",
+    "step9_protected_files_unchanged": 8,
+    "existing_worktrees_integrity": "passed, including original README deletion",
+    "security_scan": "no sensitive finding; no new JUnit machine metadata committed",
+    "whitespace": "13 touched files clean; historical unchanged whitespace not rewritten",
+    "legacy_tests_normalized_ast": "all 10 existing main test modules preserve logic/context order",
+    "runtime_import_graph": "standalone reader/decoder/monitor unreachable from active roots",
+    "unresolved_index_entries": 0
+  },
+  "source_sha256": {
+    "autonomy/mission_coordinator.py": "2f8024713cb66ddf2f229562c75ac74218c193d8df5b53081fd96bef232fd27b",
+    "autonomy/mission_manager.py": "848e176ad859fa74e41f0f946d8d5127a39d32428e259f03b0d9c70df85fed28",
+    "autonomy/drone_controller.py": "14c573b52e52c4a2a814cccc54c472781b38979b0db03b2bc17ae78f6a9be555",
+    "autonomy/flight_supervisor.py": "6f9325d1f2587232b50ae05605a04c8fb4775c8a6946cdd9f452ef8fe39dd570",
+    "telemetry/ownership.py": "dee6b3942281a610ff49f5f0d8d7ba55e32d41bf40542495390249da0fcd848a",
+    "telemetry/telemetry_reader.py": "47590bea5e1d148ddff2e8000335a2df067776471649cf20bd65b6e8756fddbe",
+    "telemetry/position_reader.py": "487c1bcbc888adf3413cfef289a79d9783dfd44b67b0b3f9b7b1bc09632a7d07",
+    "telemetry/position_decoder.py": "57f1526fcda43ff5ac713a90699511e7fcb5c3f86edc745455fc64e3a0bf96ec",
+    "telemetry/flight_observation.py": "f7ed9a739729c359dcd8c4ad18873742312da8f0d8bf722054fc88c87420cf9b",
+    "navigation/waypoint.py": "109f57cc2816a0d2879fab52e50441366a5a89f3d92df32ac036bf7c8c775663",
+    "navigation/runtime_availability.py": "116843240d0bc5257ac6031b7c2f0827941e521d39ddd83cef44efc296430f80",
+    "navigation/coordinate_validation.py": "14bf424132b9ea519976717f4aa9b17d574550da2040afca95b65dcfd2d78a99",
+    "navigation/observation_adapter.py": "511d8894781e75d0cab43daa6c4a29e06c7abe1ed8529ebfbc8871c460879222",
+    "navigation/route.py": "e755d12a669d27dd864d4ce51c096a38562728212f2ded38ed4bbf242120cd29",
+    "navigation/distance.py": "7cff0a6bd67fe998e37bcebb2a7bb4eebbdee93a8b5128968994216c4bcc9239",
+    "navigation/position.py": "bf588a96fa7e801395a66d0a6cf9ee19770a4cdd178941a9169afb1a10919dbf",
+    "navigation/arrival_monitor.py": "dd5af1476132ee40f2a81320f398f79d972f269fc16d80b99ba81486385fdd53",
+    "navigation/arrival.py": "bf4da67334f311dc92917f1828d3a3b18ac1f961b7e4c32feaef1b981c501ef9",
+    "tests/test_navigation_runtime_availability.py": "39786729f2679c0343d5a71813fc3865b558e9cf7a432808bdc5186583f54db3",
+    "tests/test_telemetry_ownership.py": "afbfe33ae06d5224278db3fe375561fc6a5f7d732a8ae0a7209f13e46ece2c54",
+    "tests/test_main_recovery.py": "eca4ee93c1d0dced6a114d8e8edba8a769fd59bc1e766ade9237ff7c48181cde",
+    "tests/conftest.py": "d47c7ce74dfd9359e2eb9c07a138df1c12daac198be0dffe7606c0946540becb",
+    "tests/test_mission_lifecycle_supervision.py": "4da0c6c78282bfead90bd80c1cebb385449587bc32edeb8ecdead8b254334231",
+    "tests/test_mission_manager.py": "21cfe65b0671637ce6ea50e648d70c627613a067696abccfa15704ec983db4a8",
+    "tests/test_preflight_telemetry.py": "c7d47fed5b3f6115bc9b39905dd65a9edfcad9c065a5d86af9dd5ec844e8f74a",
+    "tests/test_navigation_completion.py": "22b6fdd7d85b0168f68e67a2801f92a87d9b68b6dbe14b9640923e43efc2e665",
+    "tests/test_distance.py": "d0ba76b1e3b0647dafcca7a026b7db5e45c3a093771285817cf837e8d8ea7f85",
+    "tests/test_waypoint.py": "0abf385a2a88df3733992f3539302867030ea7c9d30c9c2df16a1bda388e62f5",
+    "tests/test_wait_until_landed_sitl.py": "83d8c527dc5cad48e6c9907fc1d7bdb88e33a23a49f115caf54658bd4edd96bc",
+    "tests/check_landing_telemetry.py": "23120bafd4168e676f7c9f94dcfbb9e964a9cec8fe0929bde400700bdc69d709",
+    "tests/test_flight_supervisor.py": "a31b9728527adcebbfdd98f02e2bf4ab2af2e2e326aaea2271964c9b0b667701",
+    "tests/test_arrival_monitor.py": "ffd5a8b16b7859a100cf2950350f87d163f427c8a274aed67bba62dbb1ec3616",
+    "tests/test_mission_coordinator.py": "54d2c18c94239225f2f747f5ae3fdc2412341e597a7c9c9001172a58a4da3a07",
+    "tests/test_is_armed.py": "4cb5f05c04b23130e72ecf69159437ba7fe11473bbe65f3902b0aae77c362e6f",
+    "tests/test_mission_runtime_supervision.py": "00e59d12376eee59c9e58c59f1ca9217cf0c68fbec5b83b75860c8c520875778",
+    "tests/test_passive_navigation.py": "b861820aa604898066381b05061bf77da2893621e04ac2b394c01cb9c2c44832",
+    "tests/test_wait_until_altitude.py": "34317e6acd66cc3863a724657ece7dcab4e7ea15e7bd97e4a0e5000ef83b9bff",
+    "tests/test_coordinate_validation.py": "52beb07fd79023a776dcadddd6dc274adf08924862e99ef164cc6f0c0bdfe010",
+    "tests/test_position_reader.py": "66c048a125076633282a3859c682b748625682d85249805c7f85c32fd440e2d5",
+    "tests/test_flight_recovery.py": "a21300cd9e98f737949ef8aa1ddf204a6ab477b1dc3123c74550b9658e897944",
+    "tests/test_step9_safety.py": "a21c72277bfb46b31c32d92f031783285cb6bdd330b358429aa8b4799448e3b0",
+    "tests/test_set_flight_mode.py": "6ef63c6866125e51dc9a5d1d5d2957dd5fdd279b064e730fa25451ab08c531d0",
+    "tests/test_position_decoder.py": "91de3b206a8bcdc491a7fceea4480ec970c339976e48fc5f97f0e9ff20d8b518",
+    "tests/test_fresh_position_arrival.py": "28948934d096140791977c49ee44b79d4be9384a9522fc58ebdb0731eca146a7",
+    "tests/test_route.py": "3ebe5e21a0933c72b319316cb188be1882f8b10435371748e8737e2564bc03c9",
+    "tests/test_main_navigation_reconciliation.py": "c3bee7a5ad4c42a871e8741266e930b7ac2a73dec16e4a41171f19ef8c8c517b",
+    "tests/test_arrival.py": "37ac9aab5f72a7e35bdc898978c54a8c07bdd3f6e6c85bee34a4a7d1a6c0d8ee",
+    "tests/test_position.py": "ab869f7a5aa1c6903d52a15a51ac856147bab435ee38fc78c8fb67c1b14628f3",
+    "tests/test_navigation_numeric_overflow.py": "1d418f32a8d77dc92371a9d9e0e09dc42b299fa6bbcbabdbd7a399c98aaff240",
+    "numeric_validation.py": "cf5058fde5ce276a5a151be183ead5c183139c211dc7c0b3caf7fa369c29f8a9"
+  }
+}

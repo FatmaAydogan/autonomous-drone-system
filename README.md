@@ -141,3 +141,12 @@ Yeni uçuş komutu, reader, thread veya görev geçişi eklenmedi.
 
 Yukarıdaki önceki bölüm sonuçları ilgili tarihsel koşulara aittir. Resmî Step 10
 tamamlanması ve Step 11 geçişi kullanıcı onayı bekler. Step 9 açık kalır.
+
+## Step 10.9 — Main uzlaştırması (yerel)
+
+Güncel main ayrı `feature/navigation-main-reconciliation` dalında uzlaştırıldı.
+Tuğçe'nin standalone decoder/reader/arrival-monitor bileşenleri korunur; shared
+runtime transport'una bağlanmaz. 58 yeni regresyon vakası eklendi. Tam koşu
+1125 geçti, 1 bilinen Step 9 hatası; 127 subtest geçti. Hedefli 757 geçti.
+Ruff, mevcut mypy (50 dosya), compileall temiz. Main/PR güncellenmedi ve push yok.
+[Ayrıntılı uzlaştırma raporu](docs/step10-9-main-reconciliation-report.md).

@@ -125,3 +125,13 @@ yapılandırılmış değildir; yüzde/statik güvenlik PASS iddiası üretilmez
 - [Önceki pasif entegrasyon](step10-4-passive-navigation-report.md)
 - [Önceki runtime sözleşmesi](step10-5-runtime-compatibility-report.md)
 - [Sayısal taşma düzeltmesi](step10-8-numeric-overflow-report.md)
+
+## Step 10.9 — Main ile ortak ağaç
+
+Main'deki standalone position_decoder, position_reader ve arrival_monitor korunur.
+Decoder raw wire sınırlarını dönüşüm öncesi doğrular. Reader/monitor overflow-safe
+limit ve nonfinite clock/deadline kontrollerini paylaşır; imzaların parametre/default
+sözleşmeleri korunur. Legacy reader doğrudan recv_match kullanır, shared ownership
+uygulamaz; yalnız exclusive bağlantı içindir. Aktif runtime bunları import etmez
+ve cooperative monitoring blocking monitor'ı çağırmaz. İkinci aktif okuyucu yoktur.
+[Uzlaştırma kararları ve ortak testler](step10-9-main-reconciliation-report.md).
