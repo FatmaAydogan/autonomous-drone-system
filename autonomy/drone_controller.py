@@ -2,12 +2,13 @@ import math
 import time
 from dataclasses import replace
 
+from sitl_config import SITL_CONNECTION_STRING
 from pymavlink import mavutil
 
 from telemetry.flight_observation import FlightObservation, PositionSnapshot
 from telemetry.ownership import TelemetryOwnership, telemetry_operation
 
-SITL_CONNECTION_STRING = "udpin:127.0.0.1:14551"
+
 
 
 def validate_positive_number(value: float, name: str) -> None:

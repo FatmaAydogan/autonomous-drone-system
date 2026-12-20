@@ -1,14 +1,12 @@
 import time
-
+from sitl_config import SITL_CONNECTION_STRING
 from pymavlink import mavutil
 
 
 def main():
     print("Connecting to ArduPilot SITL...")
 
-    connection = mavutil.mavlink_connection(
-        "udpin:127.0.0.1:14551"
-    )
+    connection = mavutil.mavlink_connection(SITL_CONNECTION_STRING)
 
     if not isinstance(connection, mavutil.mavfile):
         raise TypeError("Expected a live MAVLink connection.")

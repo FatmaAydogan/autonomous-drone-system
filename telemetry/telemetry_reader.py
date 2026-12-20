@@ -1,13 +1,14 @@
 import logging
 from typing import NoReturn
 
+from sitl_config import SITL_CONNECTION_STRING
 from pymavlink import mavutil
 
 logger = logging.getLogger(__name__)
 
 
 # ArduPilot SITL connection settings
-CONNECTION_STRING = "udpin:127.0.0.1:14551"
+CONNECTION_STRING = SITL_CONNECTION_STRING
 
 
 def connect_to_drone() -> mavutil.mavfile:
