@@ -9,7 +9,7 @@ import time
 from typing import Any
 
 from navigation.position import Position
-from numeric_validation import is_finite_number
+from numeric_validation import is_finite_number, require_positive_finite_number
 from telemetry.position_decoder import decode_position
 
 
@@ -19,13 +19,8 @@ def read_position(connection: Any, timeout: float = 5.0) -> Position:
     if connection is None:
         raise RuntimeError("Drone is not connected.")
 
-    # Reject non-numeric timeout values and booleans.
-    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
-        raise TypeError("Timeout must be a number.")
-
     # Require a finite, positive timeout in seconds.
-    if not is_finite_number(timeout) or timeout <= 0:
-        raise ValueError("Timeout must be finite and positive.")
+    require_positive_finite_number(timeout, "Timeout")
 
     started_at = time.monotonic()
     if not is_finite_number(started_at):

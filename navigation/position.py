@@ -1,7 +1,7 @@
 import time
 
 from navigation.coordinate_validation import validate_coordinates
-from numeric_validation import is_finite_number
+from numeric_validation import is_finite_number, require_positive_finite_number
 
 
 class Position:
@@ -37,11 +37,7 @@ class Position:
     def is_fresh(self, max_age_s: float) -> bool:
         """Checks whether the local reception age is within the limit."""
         # Require a finite, positive age limit in seconds.
-        if isinstance(max_age_s, bool) or not isinstance(max_age_s, (int, float)):
-            raise TypeError("Maximum age must be a number.")
-
-        if not is_finite_number(max_age_s) or max_age_s <= 0:
-            raise ValueError("Maximum age must be finite and positive.")
+        require_positive_finite_number(max_age_s, "Maximum age")
 
         # Include positions whose age equals the limit.
         now = time.monotonic()
