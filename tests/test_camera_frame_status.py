@@ -18,3 +18,14 @@ def test_classify_frame_receipt(received_at, now, expected):
         now=now,
         max_age_s=2.0,
     ) == expected
+
+def test_rechecking_same_frame_uses_original_receipt_time():
+    received_at = 10.0
+
+    assert classify_frame_receipt(
+        received_at=received_at, now=11.0, max_age_s=2.0
+    ) == "available"
+
+    assert classify_frame_receipt(
+        received_at=received_at, now=13.0, max_age_s=2.0
+    ) == "stale"
