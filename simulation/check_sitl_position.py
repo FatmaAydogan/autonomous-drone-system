@@ -3,6 +3,7 @@
 Open a connection, wait for a heartbeat, then read and print one position.
 Close the connection even if an error occurs. No flight commands are sent.
 """
+import sys
 from pymavlink import mavutil
 
 from telemetry.position_reader import read_position
@@ -34,4 +35,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except TimeoutError as error:
+        # Report expected timeouts and signal failure to the shell.
+        print(f"SITL position check failed: {error}", file=sys.stderr)
+        sys.exit(1)
