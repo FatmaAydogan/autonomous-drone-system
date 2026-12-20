@@ -35,7 +35,7 @@ def validate_flight_mode_fields(heartbeat: object) -> None:
 
 
 #Converting numerical error codes from ArduPilot into human-readable text
-def result_name(result):
+def result_name(result: int) -> str:
    
     entry = mavutil.mavlink.enums["MAV_RESULT"].get(result)
     return entry.name if entry is not None else str(result)
@@ -59,7 +59,7 @@ class DroneController:
         self._recovering = False
 
     @telemetry_operation
-    def connect(self):
+    def connect(self) -> None:
         print("Connecting to ArduPilot...")
 
         connection = mavutil.mavlink_connection(
@@ -86,7 +86,7 @@ class DroneController:
 
 
     @telemetry_operation
-    def verify_sitl(self, timeout=10):
+    def verify_sitl(self, timeout: float = 10) -> bool:
 
         if self.connection is None:
             raise RuntimeError("Drone is not connected.")

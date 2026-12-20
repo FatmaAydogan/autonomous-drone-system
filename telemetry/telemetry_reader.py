@@ -1,4 +1,5 @@
 import logging
+from typing import NoReturn
 
 from pymavlink import mavutil
 
@@ -9,7 +10,7 @@ logger = logging.getLogger(__name__)
 CONNECTION_STRING = "udpin:127.0.0.1:14551"
 
 
-def connect_to_drone():
+def connect_to_drone() -> mavutil.mavfile:
     print("Connecting to ArduPilot SITL...")
 
     connection = mavutil.mavlink_connection(
@@ -30,7 +31,7 @@ def connect_to_drone():
     return connection
 
 
-def read_telemetry(connection: mavutil.mavfile):
+def read_telemetry(connection: mavutil.mavfile) -> NoReturn:
     print("Reading drone telemetry...")
 
     while True:
@@ -55,7 +56,7 @@ def read_telemetry(connection: mavutil.mavfile):
         )
 
 
-def main():
+def main() -> None:
     try:
         connection = connect_to_drone()
         read_telemetry(connection)
