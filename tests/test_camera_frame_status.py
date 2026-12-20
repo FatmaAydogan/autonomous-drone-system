@@ -1,0 +1,20 @@
+import pytest
+
+from camera_frame_status import classify_frame_receipt
+
+
+@pytest.mark.parametrize(
+    ("received_at", "now", "expected"),
+    [
+        pytest.param(10.0, 11.0, "available", id="recent-frame"),
+        pytest.param(10.0, 12.0, "available", id="exact-age-limit"),
+        pytest.param(10.0, 12.1, "stale", id="past-age-limit"),
+        pytest.param(None, 12.0, "missing", id="no-frame-received"),
+    ],
+)
+def test_classify_frame_receipt(received_at, now, expected):
+    assert classify_frame_receipt(
+        received_at=received_at,
+        now=now,
+        max_age_s=2.0,
+    ) == expected
