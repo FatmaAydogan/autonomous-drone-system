@@ -2,13 +2,11 @@ import math
 import time
 from dataclasses import replace
 
-from sitl_config import SITL_CONNECTION_STRING
 from pymavlink import mavutil
 
+from sitl_config import SITL_CONNECTION_STRING
 from telemetry.flight_observation import FlightObservation, PositionSnapshot
 from telemetry.ownership import TelemetryOwnership, telemetry_operation
-
-
 
 
 def validate_positive_number(value: float, name: str) -> None:
@@ -35,9 +33,8 @@ def validate_flight_mode_fields(heartbeat: object) -> None:
         raise ValueError("Invalid HEARTBEAT flight mode fields.")
 
 
-#Converting numerical error codes from ArduPilot into human-readable text
 def result_name(result: int) -> str:
-   
+    """Return the MAVLink result name or the numeric code as text."""
     entry = mavutil.mavlink.enums["MAV_RESULT"].get(result)
     return entry.name if entry is not None else str(result)
 
@@ -61,6 +58,7 @@ class DroneController:
 
     @telemetry_operation
     def connect(self) -> None:
+        """Open the connection and store it after receiving a heartbeat."""
         print("Connecting to ArduPilot...")
 
         connection = mavutil.mavlink_connection(
@@ -88,7 +86,7 @@ class DroneController:
 
     @telemetry_operation
     def verify_sitl(self, timeout: float = 10) -> bool:
-
+        """Confirm SITL by waiting for a SIMSTATE message from the target."""
         if self.connection is None:
             raise RuntimeError("Drone is not connected.")
 

@@ -12,6 +12,7 @@ CONNECTION_STRING = SITL_CONNECTION_STRING
 
 
 def connect_to_drone() -> mavutil.mavfile:
+    """Open a SITL connection and wait for its first heartbeat."""
     print("Connecting to ArduPilot SITL...")
 
     connection = mavutil.mavlink_connection(
@@ -33,13 +34,14 @@ def connect_to_drone() -> mavutil.mavfile:
 
 
 def read_telemetry(connection: mavutil.mavfile) -> NoReturn:
+    """Continuously print position telemetry from an existing connection."""
     print("Reading drone telemetry...")
 
     while True:
         message = connection.recv_match(
             type="GLOBAL_POSITION_INT",
             blocking=True,
-            timeout=5
+            timeout=5,
         )
 
         if message is None:
@@ -58,6 +60,7 @@ def read_telemetry(connection: mavutil.mavfile) -> NoReturn:
 
 
 def main() -> None:
+    """Open a connection and run the telemetry monitor."""
     try:
         connection = connect_to_drone()
         read_telemetry(connection)
