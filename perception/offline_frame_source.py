@@ -12,7 +12,10 @@ def read_frame_from_file(
     image_data = image_path.read_bytes()
     received_at = time.monotonic()
 
-    if validate_ppm:
-        validate_demo_ppm(image_data)
+    dimensions = validate_demo_ppm(image_data) if validate_ppm else None
 
-    return ExampleFrame(image_data=image_data, received_at=received_at)
+    return ExampleFrame(
+        image_data=image_data,
+        received_at=received_at,
+        dimensions=dimensions,
+    )

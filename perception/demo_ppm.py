@@ -1,5 +1,5 @@
-def validate_demo_ppm(data: bytes) -> None:
-    """Accept the demo's plain RGB PPM format, without comments."""
+def validate_demo_ppm(data: bytes) -> tuple[int, int]:
+    """Validate a plain RGB PPM image and return its width and height."""
     fields = data.split()
 
     if len(fields) < 4 or fields[0] != b"P3":
@@ -20,3 +20,4 @@ def validate_demo_ppm(data: bytes) -> None:
     for color in colors:
         if not color.isdigit() or int(color) > max_value:
             raise ValueError("Color values must be integers from 0 to 255.")
+    return width, height

@@ -36,6 +36,7 @@ class ExampleFrame:
 
     image_data: bytes
     received_at: float
+    dimensions: tuple[int, int] | None = None
 
     def status(
         self, *, now: float, max_age_s: float

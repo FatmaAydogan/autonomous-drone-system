@@ -74,5 +74,9 @@ def main() -> None:
     if fresh_frame is not None:
         print(f"Fresh frame bytes: {len(fresh_frame.image_data)}")
 
+    if fresh_frame.dimensions is not None:
+            width, height = fresh_frame.dimensions
+            print(f"Fresh frame dimensions: {width} x {height}")
+
 if __name__ == "__main__":
     main()

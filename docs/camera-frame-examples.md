@@ -54,6 +54,10 @@ This option supports plain RGB P3 PPM images with a maximum color value
 of 255 and no comments. Invalid input prints an error and exits with
 status `1`. Without this option, the demo reads the file as bytes.
 
+With validation enabled, the demo also prints the image width and
+height in pixels. The built-in example is `2 x 1`. Without validation,
+the demo reports the byte count but does not report image dimensions.
+
 The demo then reads the image again and stores it with a new receipt
 time, so the status returns to `available`. This demonstrates a new
 file read, not a new camera capture.

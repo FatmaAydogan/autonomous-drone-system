@@ -4,7 +4,7 @@ from perception.demo_ppm import validate_demo_ppm
 
 
 def test_accepts_complete_two_pixel_image():
-    validate_demo_ppm(b"P3\n2 1\n255\n255 0 0  0 255 0\n")
+        assert validate_demo_ppm(b"P3\n2 1\n255\n255 0 0  0 255 0\n") == (2, 1)
 
 
 @pytest.mark.parametrize(

@@ -45,3 +45,19 @@ def test_receipt_time_is_recorded_before_validation(tmp_path, monkeypatch):
 
     assert clock["now"] == 43.0
     assert frame.received_at == 42.0
+
+@pytest.mark.parametrize(
+    ("validate_ppm", "expected_dimensions"),
+    [(True, (2, 1)), (False, None)],
+)
+def test_frame_dimensions_are_stored_only_when_validated(
+    tmp_path, validate_ppm, expected_dimensions
+):
+    image_path = tmp_path / "example.ppm"
+    image_path.write_bytes(b"P3\n2 1\n255\n255 0 0  0 255 0\n")
+
+    frame = offline_frame_source.read_frame_from_file(
+        image_path, validate_ppm=validate_ppm
+    )
+
+    assert frame.dimensions == expected_dimensions
