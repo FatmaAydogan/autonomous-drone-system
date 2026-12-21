@@ -93,6 +93,8 @@ def main(argv: list[str] | None = None) -> None:
             )
             current = latest.get_fresh_frame(now=now, max_age_s=max_age_s)
             print("Fresh frame available:", current is not None)
+            if not args.missing_second:
+                parser.exit(1)
             return
 
         latest.update(second)
