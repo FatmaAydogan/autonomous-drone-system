@@ -1,10 +1,10 @@
 import pytest
 
-from camera_frame_status import ExampleFrame, classify_frame_receipt
+from perception.camera_frame_status import ExampleFrame, classify_frame_receipt
 
-from camera_frame_status import ExampleFrame, classify_frame_receipt
+from perception.camera_frame_status import ExampleFrame, classify_frame_receipt
 
-from camera_frame_status import classify_frame_receipt
+from perception.camera_frame_status import classify_frame_receipt
 
 
 @pytest.mark.parametrize(

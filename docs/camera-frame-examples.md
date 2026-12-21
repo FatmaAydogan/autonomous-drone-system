@@ -25,7 +25,7 @@ Neither `stale` nor `missing` provides evidence that the scene is clear.
 From the repository root, run:
 
 ```bash
-python3 demo_camera_frame_status.py
+python3 -m simulation.demo_camera_frame_status
 ```
 
 The demo creates a temporary two-pixel image and checks the same frame
@@ -38,7 +38,7 @@ removed when the demo finishes.
 To use your own image, pass its path:
 
 ```bash
-python3 demo_camera_frame_status.py "/path/to/image.png"
+python3 -m simulation.demo_camera_frame_status "/path/to/image.png"
 ```
 
 The demo reads the file as bytes without decoding the image. If the file
@@ -47,7 +47,7 @@ cannot be read, it prints an error and exits with status `1`.
 To validate a plain P3 PPM image before checking frame age, run:
 
 ```bash
-python3 demo_camera_frame_status.py --validate-ppm /path/to/image.ppm
+python3 -m simulation.demo_camera_frame_status --validate-ppm /path/to/image.ppm
 ```
 
 This option supports plain RGB P3 PPM images with a maximum color value

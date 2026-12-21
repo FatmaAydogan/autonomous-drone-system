@@ -3,7 +3,7 @@ import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from camera_frame_status import ExampleFrame, classify_frame_receipt
+from perception.camera_frame_status import ExampleFrame, classify_frame_receipt
 from perception.offline_frame_source import read_frame_from_file
 
 def read_demo_frame(

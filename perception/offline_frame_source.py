@@ -1,8 +1,8 @@
 import time
 from pathlib import Path
 
-from camera_frame_status import ExampleFrame
-from demo_ppm import validate_demo_ppm
+from perception.camera_frame_status import ExampleFrame
+from perception.demo_ppm import validate_demo_ppm
 
 
 def read_frame_from_file(

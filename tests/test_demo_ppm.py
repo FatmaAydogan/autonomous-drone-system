@@ -1,6 +1,6 @@
 import pytest
 
-from demo_ppm import validate_demo_ppm
+from perception.demo_ppm import validate_demo_ppm
 
 
 def test_accepts_complete_two_pixel_image():
