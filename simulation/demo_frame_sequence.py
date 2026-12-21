@@ -39,9 +39,14 @@ def main(argv: list[str] | None = None) -> None:
             if not args.missing_second:
                 second_path.write_bytes(b"P3\n2 1\n255\n0 255 0  0 0 255\n")
 
-        first = read_frame_from_file(first_path, validate_ppm=True)
-        latest.update(first)
+        try:
+            first = read_frame_from_file(first_path, validate_ppm=True)
+        except OSError as error:
+            parser.exit(1, f"Could not read first image: {error.strerror}\n")
+        except ValueError as error:
+            parser.exit(1, f"Invalid first image: {error}\n")
 
+        latest.update(first)
         print(f"First frame: {first.dimensions}")
         time.sleep(max_age_s + 0.1)
         print(
@@ -51,10 +56,16 @@ def main(argv: list[str] | None = None) -> None:
 
         try:
             second = read_frame_from_file(second_path, validate_ppm=True)
-        except FileNotFoundError:
+        except (OSError, ValueError) as error:
             now = time.monotonic()
-            print("Second frame: file not found")
-            print("Stored frame status:", latest.status(now=now, max_age_s=max_age_s))
+            if isinstance(error, FileNotFoundError):
+                print("Second frame: file not found")
+            else:
+                print(f"Second frame: could not load image ({error})")
+            print(
+                "Stored frame status:",
+                latest.status(now=now, max_age_s=max_age_s),
+            )
             current = latest.get_fresh_frame(now=now, max_age_s=max_age_s)
             print("Fresh frame available:", current is not None)
             return

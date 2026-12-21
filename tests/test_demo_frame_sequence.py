@@ -68,3 +68,37 @@ def test_sequence_requires_both_image_paths(option, capsys):
 
     assert error.value.code == 2
     assert "--first and --second must be supplied together." in capsys.readouterr().err
+
+def test_sequence_reports_unreadable_first_image(tmp_path, capsys):
+    first_path = tmp_path / "missing.ppm"
+    second_path = tmp_path / "second.ppm"
+
+    with pytest.raises(SystemExit) as error:
+        demo.main(["--first", str(first_path), "--second", str(second_path)])
+
+    output = capsys.readouterr()
+    assert error.value.code == 1
+    assert output.out == ""
+    assert "Could not read first image:" in output.err
+
+def test_sequence_keeps_first_frame_stale_when_second_image_is_invalid(
+    tmp_path, monkeypatch, capsys
+):
+    first_path = tmp_path / "first.ppm"
+    second_path = tmp_path / "second.ppm"
+    first_path.write_bytes(b"P3\n1 1\n255\n255 0 0\n")
+    second_path.write_bytes(b"This is not an image.")
+
+    clock = {"now": 10.0}
+
+    def advance_time(seconds):
+        clock["now"] += seconds
+
+    monkeypatch.setattr(demo.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(demo.time, "sleep", advance_time)
+
+    demo.main(["--first", str(first_path), "--second", str(second_path)])
+
+    lines = capsys.readouterr().out.splitlines()
+    assert "Second frame: could not load image (Expected a P3 PPM image.)" in lines
+    assert lines[-2:] == ["Stored frame status: stale", "Fresh frame available: False"]
