@@ -34,3 +34,12 @@ and `missing` for a separate case where no frame was received.
 
 No camera or extra Python packages are required. The temporary image is
 removed when the demo finishes.
+
+To use your own image, pass its path:
+
+```bash
+python3 demo_camera_frame_status.py "/path/to/image.png"
+```
+
+The demo reads the file as bytes without decoding the image. If the file
+cannot be read, it prints an error and exits with status `1`.
