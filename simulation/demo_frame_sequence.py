@@ -16,18 +16,28 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="Simulate a missing second image.",
     )
+    parser.add_argument("--first", type=Path, help="Path to the first P3 PPM image.")
+    parser.add_argument("--second", type=Path, help="Path to the second P3 PPM image.")
     args = parser.parse_args(argv)
+
+    if (args.first is None) != (args.second is None):
+        parser.error("--first and --second must be supplied together.")
+    if args.missing_second and args.second is not None:
+        parser.error("--missing-second is only for the built-in example.")
 
     latest = LatestFrame()
     max_age_s = 2.0
 
     with TemporaryDirectory() as folder:
-        first_path = Path(folder) / "first.ppm"
-        second_path = Path(folder) / "second.ppm"
-
-        first_path.write_bytes(b"P3\n1 1\n255\n255 0 0\n")
-        if not args.missing_second:
-            second_path.write_bytes(b"P3\n2 1\n255\n0 255 0  0 0 255\n")
+        if args.first is not None and args.second is not None:
+            first_path = args.first
+            second_path = args.second
+        else:
+            first_path = Path(folder) / "first.ppm"
+            second_path = Path(folder) / "second.ppm"
+            first_path.write_bytes(b"P3\n1 1\n255\n255 0 0\n")
+            if not args.missing_second:
+                second_path.write_bytes(b"P3\n2 1\n255\n0 255 0  0 0 255\n")
 
         first = read_frame_from_file(first_path, validate_ppm=True)
         latest.update(first)

@@ -121,3 +121,12 @@ python3 -m simulation.demo_frame_sequence --missing-second
 
 The demo reports the missing file, keeps the first frame marked `stale`,
 and prints `Fresh frame available: False`.
+To run the sequence with your own P3 PPM images, supply both paths:
+
+```bash
+python3 -m simulation.demo_frame_sequence \
+  --first "/path/to/first.ppm" --second "/path/to/second.ppm"
+```
+
+Both paths are required when using your own images. The
+`--missing-second` option applies only to the built-in example.

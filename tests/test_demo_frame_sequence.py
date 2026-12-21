@@ -1,3 +1,4 @@
+import pytest
 from simulation import demo_frame_sequence as demo
 
 
@@ -38,3 +39,32 @@ def test_sequence_keeps_first_frame_stale_when_second_file_is_missing(
         "Stored frame status: stale",
         "Fresh frame available: False",
     ]
+def test_sequence_reads_both_supplied_files(tmp_path, monkeypatch, capsys):
+    first_path = tmp_path / "first.ppm"
+    second_path = tmp_path / "second.ppm"
+    first_path.write_bytes(b"P3\n3 1\n255\n255 0 0  0 255 0  0 0 255\n")
+    second_path.write_bytes(b"P3\n1 2\n255\n255 0 0  0 0 255\n")
+
+    clock = {"now": 10.0}
+
+    def advance_time(seconds):
+        clock["now"] += seconds
+
+    monkeypatch.setattr(demo.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(demo.time, "sleep", advance_time)
+
+    demo.main(["--first", str(first_path), "--second", str(second_path)])
+
+    assert capsys.readouterr().out.splitlines() == [
+        "First frame: (3, 1)",
+        "First frame after waiting: stale",
+        "Current frame after second read: (1, 2)",
+    ]
+
+@pytest.mark.parametrize("option", ["--first", "--second"])
+def test_sequence_requires_both_image_paths(option, capsys):
+    with pytest.raises(SystemExit) as error:
+        demo.main([option, "example.ppm"])
+
+    assert error.value.code == 2
+    assert "--first and --second must be supplied together." in capsys.readouterr().err
