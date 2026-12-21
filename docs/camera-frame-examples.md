@@ -164,3 +164,6 @@ python3 -m simulation.demo_frame_replay first.ppm second.ppm third.ppm
 The replay reads P3 PPM files in the order supplied. It skips unreadable
 or invalid files and continues with the next file. It exits with status
 `0` if every file was read and validated, or `1` if any file was skipped.
+
+When a file is skipped, the replay also reports the status of the last
+stored frame without changing its receipt time.

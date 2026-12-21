@@ -23,6 +23,8 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError) as error:
             had_error = True
             print(f"{path.name}: skipped ({error})", file=sys.stderr)
+            status = latest.status(now=time.monotonic(), max_age_s=2.0)
+            print(f"Stored frame status: {status}", file=sys.stderr)
             continue
 
         latest.update(frame)

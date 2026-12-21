@@ -30,3 +30,28 @@ def test_replay_succeeds_when_all_images_are_valid(tmp_path, capsys):
     assert exit_code == 0
     assert output.out.splitlines() == ["valid.ppm: current frame (1, 1)"]
     assert output.err == ""
+
+def test_replay_reports_stale_frame_after_skipping_invalid_image(
+    tmp_path, monkeypatch, capsys
+):
+    first = tmp_path / "first.ppm"
+    broken = tmp_path / "broken.ppm"
+    first.write_bytes(b"P3\n1 1\n255\n255 0 0\n")
+    broken.write_bytes(b"This is not an image.")
+
+    clock = {"now": 10.0}
+    original_read = demo.read_frame_from_file
+
+    def read_with_test_clock(path, **kwargs):
+        if path == broken:
+            clock["now"] = 13.0
+        return original_read(path, **kwargs)
+
+    monkeypatch.setattr(demo.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(demo, "read_frame_from_file", read_with_test_clock)
+
+    assert demo.main([str(first), str(broken)]) == 1
+
+    output = capsys.readouterr()
+    assert output.out.splitlines() == ["first.ppm: current frame (1, 1)"]
+    assert "Stored frame status: stale" in output.err
