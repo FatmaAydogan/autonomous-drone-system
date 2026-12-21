@@ -84,6 +84,8 @@ python3 -m simulation.demo_camera_frame_status --validate-png-jpeg "/path/to/ima
 Provide an image path when using `--validate-png-jpeg`. The demo
 checks the file contents and reports the dimensions in pixels.
 Raw file reads and PPM validation do not require Pillow.
+PNG and JPEG images are limited to 16 million pixels, independently
+of the 5 MiB file size limit.
 
 ## Get the current frame
 
