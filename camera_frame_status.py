@@ -1,3 +1,4 @@
+import math
 from dataclasses import dataclass
 from typing import Literal
 
@@ -11,6 +12,9 @@ def classify_frame_receipt(
     """Classify an example frame using its local receipt time."""
     if received_at is None:
         return "missing"
+
+    if not math.isfinite(received_at):
+        raise ValueError("Receipt time must be finite")
 
     age_s = now - received_at
     if age_s < 0:

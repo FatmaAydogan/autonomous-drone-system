@@ -44,3 +44,8 @@ def test_frame_keeps_its_receipt_time_across_checks():
 def test_future_receipt_time_is_rejected():
     with pytest.raises(ValueError, match="Receipt time cannot be in the future"):
         classify_frame_receipt(received_at=13.0, now=12.0, max_age_s=2.0)
+
+@pytest.mark.parametrize("received_at", [float("nan"), float("inf")])
+def test_non_finite_receipt_time_is_rejected(received_at):
+    with pytest.raises(ValueError, match="Receipt time must be finite"):
+        classify_frame_receipt(received_at=received_at, now=12.0, max_age_s=2.0)
