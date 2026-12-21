@@ -15,3 +15,7 @@ tell us when the camera captured it. Unknown capture time stays unknown.
 
 `available` means the image can be passed to an image processor.
 Neither `stale` nor `missing` provides evidence that the scene is clear.
+
+| The frame appears to have arrived after the check | 13.0 s | 12.0 s | Raises `ValueError` |
+Receipt time and check time must use the same clock. If the receipt time
+is later than the check time, the frame age is negative and the input is rejected.
