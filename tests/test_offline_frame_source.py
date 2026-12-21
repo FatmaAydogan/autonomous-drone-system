@@ -61,3 +61,19 @@ def test_frame_dimensions_are_stored_only_when_validated(
     )
 
     assert frame.dimensions == expected_dimensions
+
+def test_file_at_byte_limit_is_accepted(tmp_path):
+    image_path = tmp_path / "example.bin"
+    image_path.write_bytes(b"1234")
+
+    frame = offline_frame_source.read_frame_from_file(image_path, max_bytes=4)
+
+    assert frame.image_data == b"1234"
+
+
+def test_file_over_byte_limit_is_rejected(tmp_path):
+    image_path = tmp_path / "example.bin"
+    image_path.write_bytes(b"12345")
+
+    with pytest.raises(ValueError, match="Image exceeds the 4-byte limit"):
+        offline_frame_source.read_frame_from_file(image_path, max_bytes=4)
