@@ -47,3 +47,14 @@ def test_successful_refresh_reports_bytes_from_the_new_frame(monkeypatch, capsys
     assert lines[-2].startswith("After reading again")
     assert lines[-2].endswith("Status: available")
     assert lines[-1] == "Fresh frame bytes: 8"
+
+def test_directory_input_exits_with_read_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["demo_camera_frame_status.py", str(tmp_path)])
+
+    with pytest.raises(SystemExit) as exit_info:
+        demo.main()
+
+    output = capsys.readouterr()
+    assert exit_info.value.code == 1
+    assert output.out == ""
+    assert f"Could not read {tmp_path}:" in output.err
