@@ -1,5 +1,5 @@
 from typing import Literal
-
+from numeric_validation import is_finite_number
 from perception.camera_frame_status import ExampleFrame, classify_frame_receipt
 
 
@@ -10,8 +10,12 @@ class LatestFrame:
         self._frame: ExampleFrame | None = None
 
     def update(self, frame: ExampleFrame) -> None:
+        if not is_finite_number(frame.received_at):
+            raise ValueError("Receipt time must be finite")
+
         if self._frame is not None and frame.received_at < self._frame.received_at:
             return
+
         self._frame = frame
 
     def status(
