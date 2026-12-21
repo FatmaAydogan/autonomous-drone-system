@@ -4,16 +4,18 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from camera_frame_status import ExampleFrame, classify_frame_receipt
-from demo_ppm import validate_demo_ppm
+from perception.offline_frame_source import read_frame_from_file
 
-def read_demo_image(image_path: Path | None) -> bytes:
+def read_demo_frame(
+    image_path: Path | None, *, validate_ppm: bool
+) -> ExampleFrame:
     if image_path is not None:
-        return image_path.read_bytes()
+        return read_frame_from_file(image_path, validate_ppm=validate_ppm)
 
     with TemporaryDirectory() as folder:
         sample_path = Path(folder) / "example.ppm"
         sample_path.write_bytes(b"P3\n2 1\n255\n255 0 0  0 255 0\n")
-        return sample_path.read_bytes()
+        return read_frame_from_file(sample_path, validate_ppm=validate_ppm)
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Show frame age using an offline image.")
@@ -31,17 +33,12 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        image_data = read_demo_image(args.image_path)
+        frame = read_demo_frame(args.image_path, validate_ppm=args.validate_ppm)
     except OSError as error:
         parser.exit(1, f"Could not read {args.image_path}: {error.strerror}\n")
+    except ValueError as error:
+        parser.exit(1, f"Invalid image: {error}\n")
 
-    if args.validate_ppm:
-        try:
-            validate_demo_ppm(image_data)
-        except ValueError as error:
-            parser.exit(1, f"Invalid image: {error}\n")
-
-    frame = ExampleFrame(image_data=image_data, received_at=time.monotonic())
     max_age_s = 2.0
 
     for wait_s in (0.0, max_age_s + 0.1):

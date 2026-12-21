@@ -1,0 +1,18 @@
+import time
+from pathlib import Path
+
+from camera_frame_status import ExampleFrame
+from demo_ppm import validate_demo_ppm
+
+
+def read_frame_from_file(
+    image_path: Path, *, validate_ppm: bool = False
+) -> ExampleFrame:
+    """Read a local file and record when its bytes became available."""
+    image_data = image_path.read_bytes()
+    received_at = time.monotonic()
+
+    if validate_ppm:
+        validate_demo_ppm(image_data)
+
+    return ExampleFrame(image_data=image_data, received_at=received_at)
