@@ -1,0 +1,30 @@
+import pytest
+
+from perception.camera_frame_status import ExampleFrame
+from simulation import demo_camera_frame_status as demo
+
+
+def test_failed_refresh_does_not_report_an_available_frame(monkeypatch, capsys):
+    first_frame = ExampleFrame(image_data=b"first", received_at=10.0)
+    reads = iter([first_frame, FileNotFoundError("image disappeared")])
+    check_times = iter([10.0, 11.0, 13.0])
+
+    def read_frame(*args, **kwargs):
+        result = next(reads)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    monkeypatch.setattr(demo, "read_demo_frame", read_frame)
+    monkeypatch.setattr(demo.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(demo.time, "monotonic", lambda: next(check_times))
+    monkeypatch.setattr("sys.argv", ["demo_camera_frame_status.py"])
+
+    with pytest.raises(SystemExit) as exit_info:
+        demo.main()
+
+    output = capsys.readouterr()
+    assert exit_info.value.code == 1
+    statuses = [line.rsplit(": ", 1)[-1] for line in output.out.splitlines()]
+    assert statuses == ["missing", "available", "stale"]
+    assert "Could not refresh frame: image disappeared" in output.err
