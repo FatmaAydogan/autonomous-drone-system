@@ -27,3 +27,21 @@ def test_invalid_ppm_raises_validation_error(tmp_path):
 
     with pytest.raises(ValueError, match="Expected a P3 PPM image"):
         offline_frame_source.read_frame_from_file(image_path, validate_ppm=True)
+
+def test_receipt_time_is_recorded_before_validation(tmp_path, monkeypatch):
+    image_data = b"P3\n2 1\n255\n255 0 0 0 255 0\n"
+    image_path = tmp_path / "example.ppm"
+    image_path.write_bytes(image_data)
+    clock = {"now": 42.0}
+
+    def validate_and_advance_time(data):
+        assert data == image_data
+        clock["now"] = 43.0
+
+    monkeypatch.setattr(offline_frame_source.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(offline_frame_source, "validate_demo_ppm", validate_and_advance_time)
+
+    frame = offline_frame_source.read_frame_from_file(image_path, validate_ppm=True)
+
+    assert clock["now"] == 43.0
+    assert frame.received_at == 42.0
