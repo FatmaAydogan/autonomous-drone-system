@@ -103,3 +103,13 @@ if frame is not None:
 
 Here, `latest` is a `LatestFrame` instance. The check time and the frame's
 receipt time must come from the same clock.
+
+## Run the two-frame sequence demo
+
+```bash
+python3 -m simulation.demo_frame_sequence
+```
+
+The demo reads a temporary `1 x 1` PPM image and waits about 2.1 seconds
+for it to become stale. It then reads a different `2 x 1` image and
+prints the dimensions of the current frame. No camera is required.
