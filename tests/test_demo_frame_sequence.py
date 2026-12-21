@@ -102,3 +102,34 @@ def test_sequence_keeps_first_frame_stale_when_second_image_is_invalid(
     lines = capsys.readouterr().out.splitlines()
     assert "Second frame: could not load image (Expected a P3 PPM image.)" in lines
     assert lines[-2:] == ["Stored frame status: stale", "Fresh frame available: False"]
+
+def test_sequence_reads_png_then_jpeg(tmp_path, monkeypatch, capsys):
+    image_module = pytest.importorskip("PIL.Image")
+
+    first_path = tmp_path / "first.png"
+    second_path = tmp_path / "second.jpg"
+    with image_module.new("RGB", (3, 2), "red") as image:
+        image.save(first_path, format="PNG")
+    with image_module.new("RGB", (2, 4), "blue") as image:
+        image.save(second_path, format="JPEG")
+
+    now = 10.0
+
+    def advance_time(seconds):
+        nonlocal now
+        now += seconds
+
+    monkeypatch.setattr(demo.time, "monotonic", lambda: now)
+    monkeypatch.setattr(demo.time, "sleep", advance_time)
+
+    demo.main([
+        "--first", str(first_path),
+        "--second", str(second_path),
+        "--validate-png-jpeg",
+    ])
+
+    assert capsys.readouterr().out.splitlines() == [
+        "First frame: (3, 2)",
+        "First frame after waiting: stale",
+        "Current frame after second read: (2, 4)",
+    ]

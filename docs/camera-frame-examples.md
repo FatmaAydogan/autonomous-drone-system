@@ -134,3 +134,13 @@ If the first image cannot be read or validated, the demo prints an
 error and exits with status `1`. If the second image cannot be loaded
 after the first has expired, the demo reports the failure and shows
 that no fresh frame is available.
+To run the sequence with PNG or JPEG images, install Pillow in your Python
+environment and supply both paths with `--validate-png-jpeg`:
+
+```bash
+python3 -m simulation.demo_frame_sequence --validate-png-jpeg \
+  --first "/path/to/first.png" --second "/path/to/second.jpg"
+```
+
+The two files can use different formats. Without `--validate-png-jpeg`,
+the sequence expects P3 PPM images.

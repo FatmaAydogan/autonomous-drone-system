@@ -16,14 +16,21 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="Simulate a missing second image.",
     )
-    parser.add_argument("--first", type=Path, help="Path to the first P3 PPM image.")
-    parser.add_argument("--second", type=Path, help="Path to the second P3 PPM image.")
+    parser.add_argument("--first", type=Path, help="Path to the first image.")
+    parser.add_argument("--second", type=Path, help="Path to the second image.")
+    parser.add_argument(
+        "--validate-png-jpeg",
+        action="store_true",
+        help="Validate both supplied images as PNG or JPEG instead of P3 PPM.",
+    )
     args = parser.parse_args(argv)
 
     if (args.first is None) != (args.second is None):
         parser.error("--first and --second must be supplied together.")
     if args.missing_second and args.second is not None:
         parser.error("--missing-second is only for the built-in example.")
+    if args.validate_png_jpeg and args.first is None:
+        parser.error("--validate-png-jpeg requires --first and --second.")
 
     latest = LatestFrame()
     max_age_s = 2.0
@@ -40,7 +47,11 @@ def main(argv: list[str] | None = None) -> None:
                 second_path.write_bytes(b"P3\n2 1\n255\n0 255 0  0 0 255\n")
 
         try:
-            first = read_frame_from_file(first_path, validate_ppm=True)
+            first = read_frame_from_file(
+                first_path,
+                validate_ppm=not args.validate_png_jpeg,
+                validate_png_jpeg=args.validate_png_jpeg,
+            )
         except OSError as error:
             parser.exit(1, f"Could not read first image: {error.strerror}\n")
         except ValueError as error:
@@ -55,13 +66,18 @@ def main(argv: list[str] | None = None) -> None:
         )
 
         try:
-            second = read_frame_from_file(second_path, validate_ppm=True)
+            second = read_frame_from_file(
+                second_path,
+                validate_ppm=not args.validate_png_jpeg,
+                validate_png_jpeg=args.validate_png_jpeg,
+            )
         except (OSError, ValueError) as error:
             now = time.monotonic()
             if isinstance(error, FileNotFoundError):
                 print("Second frame: file not found")
             else:
                 print(f"Second frame: could not load image ({error})")
+
             print(
                 "Stored frame status:",
                 latest.status(now=now, max_age_s=max_age_s),
