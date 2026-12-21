@@ -57,6 +57,11 @@ status `1`. Without this option, the demo reads the file as bytes.
 The demo then reads the image again and stores it with a new receipt
 time, so the status returns to `available`. This demonstrates a new
 file read, not a new camera capture.
+The demo then reads the image again and stores it with a new receipt
+time, so the status returns to `available`. This demonstrates a new
+file read, not a new camera capture.
+After a successful refresh, the demo also prints `Fresh frame bytes`
+to show how many bytes it can read from the current frame.
 
 ## Get the current frame
 

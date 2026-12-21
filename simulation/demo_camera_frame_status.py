@@ -70,6 +70,9 @@ def main() -> None:
     age_s = now - refreshed_frame.received_at
     status = latest.status(now=now, max_age_s=max_age_s)
     print(f"After reading again | Age: {age_s:.3f} s | Status: {status}")
+    fresh_frame = latest.get_fresh_frame(now=now, max_age_s=max_age_s)
+    if fresh_frame is not None:
+        print(f"Fresh frame bytes: {len(fresh_frame.image_data)}")
 
 if __name__ == "__main__":
     main()
