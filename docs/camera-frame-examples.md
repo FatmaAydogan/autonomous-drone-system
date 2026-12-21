@@ -53,3 +53,7 @@ python3 -m simulation.demo_camera_frame_status --validate-ppm /path/to/image.ppm
 This option supports plain RGB P3 PPM images with a maximum color value
 of 255 and no comments. Invalid input prints an error and exits with
 status `1`. Without this option, the demo reads the file as bytes.
+
+The demo then reads the image again and stores it with a new receipt
+time, so the status returns to `available`. This demonstrates a new
+file read, not a new camera capture.

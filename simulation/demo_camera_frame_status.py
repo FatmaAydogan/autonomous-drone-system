@@ -58,5 +58,18 @@ def main() -> None:
         status = latest.status(now=now, max_age_s=max_age_s)
         print(f"Age: {age_s:.3f} s | Status: {status}")
 
+    try:
+        refreshed_frame = read_demo_frame(
+            args.image_path, validate_ppm=args.validate_ppm
+        )
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"Could not refresh frame: {error}\n")
+
+    latest.update(refreshed_frame)
+    now = time.monotonic()
+    age_s = now - refreshed_frame.received_at
+    status = latest.status(now=now, max_age_s=max_age_s)
+    print(f"After reading again | Age: {age_s:.3f} s | Status: {status}")
+
 if __name__ == "__main__":
     main()
