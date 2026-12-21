@@ -46,6 +46,7 @@ cannot be read, it prints an error and exits with status `1`.
 
 The offline demo accepts files up to 5 MiB. If a file exceeds that
 limit, the demo rejects it without reading the rest of the file.
+Empty files are rejected even when PPM validation is disabled.
 
 To validate a plain P3 PPM image before checking frame age, run:
 

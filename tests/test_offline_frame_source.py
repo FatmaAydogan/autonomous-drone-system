@@ -77,3 +77,10 @@ def test_file_over_byte_limit_is_rejected(tmp_path):
 
     with pytest.raises(ValueError, match="Image exceeds the 4-byte limit"):
         offline_frame_source.read_frame_from_file(image_path, max_bytes=4)
+
+def test_empty_file_is_rejected_without_ppm_validation(tmp_path):
+    image_path = tmp_path / "empty.bin"
+    image_path.write_bytes(b"")
+
+    with pytest.raises(ValueError, match="Image file is empty"):
+        offline_frame_source.read_frame_from_file(image_path, validate_ppm=False)

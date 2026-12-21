@@ -18,7 +18,8 @@ def read_frame_from_file(
     with image_path.open("rb") as image_file:
         image_data = image_file.read(max_bytes + 1)
         received_at = time.monotonic()
-
+    if not image_data:
+        raise ValueError("Image file is empty.")
     if len(image_data) > max_bytes:
         raise ValueError(f"Image exceeds the {max_bytes}-byte limit.")
 
