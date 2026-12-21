@@ -71,6 +71,20 @@ file read, not a new camera capture.
 After a successful refresh, the demo also prints `Fresh frame bytes`
 to show how many bytes it can read from the current frame.
 
+### Validate a PNG or JPEG file
+
+PNG and JPEG validation requires Pillow in the active Python environment.
+This demo was tested with Pillow 12.3.0.
+
+```bash
+python3 -m pip install Pillow==12.3.0
+python3 -m simulation.demo_camera_frame_status --validate-png-jpeg "/path/to/image.png"
+```
+
+Provide an image path when using `--validate-png-jpeg`. The demo
+checks the file contents and reports the dimensions in pixels.
+Raw file reads and PPM validation do not require Pillow.
+
 ## Get the current frame
 
 Use `get_fresh_frame()` when you need the frame itself. It returns `None`

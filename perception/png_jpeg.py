@@ -1,0 +1,20 @@
+from io import BytesIO
+
+from PIL import Image, UnidentifiedImageError
+
+
+MAX_IMAGE_PIXELS = 16_000_000
+
+
+def read_png_jpeg_dimensions(data: bytes) -> tuple[int, int]:
+    """Decode a PNG or JPEG image and return its width and height."""
+    try:
+        with Image.open(BytesIO(data), formats=("PNG", "JPEG")) as image:
+            width, height = image.size
+            if width * height > MAX_IMAGE_PIXELS:
+                raise ValueError("Image exceeds the 16000000-pixel limit.")
+
+            image.load()
+            return width, height
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
+        raise ValueError("Expected a valid PNG or JPEG image.") from error
