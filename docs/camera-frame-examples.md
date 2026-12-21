@@ -19,3 +19,18 @@ tell us when the camera captured it. Unknown capture time stays unknown.
 
 `available` means the image can be passed to an image processor.
 Neither `stale` nor `missing` provides evidence that the scene is clear.
+
+## Run the offline demo
+
+From the repository root, run:
+
+```bash
+python3 demo_camera_frame_status.py
+```
+
+The demo creates a temporary two-pixel image and checks the same frame
+twice. It prints `available` immediately, `stale` after about 2.1 seconds,
+and `missing` for a separate case where no frame was received.
+
+No camera or extra Python packages are required. The temporary image is
+removed when the demo finishes.
