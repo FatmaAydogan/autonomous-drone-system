@@ -28,9 +28,9 @@ From the repository root, run:
 python3 -m simulation.demo_camera_frame_status
 ```
 
-The demo creates a temporary two-pixel image and checks the same frame
-twice. It prints `available` immediately, `stale` after about 2.1 seconds,
-and `missing` for a separate case where no frame was received.
+The demo first prints `missing` because no frame has been stored yet.
+It then stores a frame and prints `available`. After about 2.1 seconds,
+it checks the same frame again and prints `stale`.
 
 No camera or extra Python packages are required. The temporary image is
 removed when the demo finishes.
