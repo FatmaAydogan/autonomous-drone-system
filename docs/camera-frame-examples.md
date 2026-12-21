@@ -113,3 +113,11 @@ python3 -m simulation.demo_frame_sequence
 The demo reads a temporary `1 x 1` PPM image and waits about 2.1 seconds
 for it to become stale. It then reads a different `2 x 1` image and
 prints the dimensions of the current frame. No camera is required.
+To simulate a missing second image, run:
+
+```bash
+python3 -m simulation.demo_frame_sequence --missing-second
+```
+
+The demo reports the missing file, keeps the first frame marked `stale`,
+and prints `Fresh frame available: False`.

@@ -1,3 +1,4 @@
+import argparse
 import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -6,15 +7,27 @@ from perception.latest_frame import LatestFrame
 from perception.offline_frame_source import read_frame_from_file
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(
+        description="Demonstrate an offline frame sequence."
+    )
+    parser.add_argument(
+        "--missing-second",
+        action="store_true",
+        help="Simulate a missing second image.",
+    )
+    args = parser.parse_args(argv)
+
     latest = LatestFrame()
     max_age_s = 2.0
 
     with TemporaryDirectory() as folder:
         first_path = Path(folder) / "first.ppm"
         second_path = Path(folder) / "second.ppm"
+
         first_path.write_bytes(b"P3\n1 1\n255\n255 0 0\n")
-        second_path.write_bytes(b"P3\n2 1\n255\n0 255 0  0 0 255\n")
+        if not args.missing_second:
+            second_path.write_bytes(b"P3\n2 1\n255\n0 255 0  0 0 255\n")
 
         first = read_frame_from_file(first_path, validate_ppm=True)
         latest.update(first)
@@ -26,8 +39,16 @@ def main() -> None:
             latest.status(now=time.monotonic(), max_age_s=max_age_s),
         )
 
+        try:
+            second = read_frame_from_file(second_path, validate_ppm=True)
+        except FileNotFoundError:
+            now = time.monotonic()
+            print("Second frame: file not found")
+            print("Stored frame status:", latest.status(now=now, max_age_s=max_age_s))
+            current = latest.get_fresh_frame(now=now, max_age_s=max_age_s)
+            print("Fresh frame available:", current is not None)
+            return
 
-        second = read_frame_from_file(second_path, validate_ppm=True)
         latest.update(second)
         current = latest.get_fresh_frame(
             now=second.received_at, max_age_s=max_age_s
