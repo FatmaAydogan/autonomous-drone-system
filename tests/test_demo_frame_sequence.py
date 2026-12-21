@@ -133,3 +133,11 @@ def test_sequence_reads_png_then_jpeg(tmp_path, monkeypatch, capsys):
         "First frame after waiting: stale",
         "Current frame after second read: (2, 4)",
     ]
+def test_png_jpeg_mode_requires_image_paths(capsys):
+    with pytest.raises(SystemExit) as error:
+        demo.main(["--validate-png-jpeg"])
+
+    output = capsys.readouterr()
+    assert error.value.code == 2
+    assert output.out == ""
+    assert "--validate-png-jpeg requires --first and --second." in output.err
