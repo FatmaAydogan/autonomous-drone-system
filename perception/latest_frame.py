@@ -10,6 +10,8 @@ class LatestFrame:
         self._frame: ExampleFrame | None = None
 
     def update(self, frame: ExampleFrame) -> None:
+        if self._frame is not None and frame.received_at < self._frame.received_at:
+            return
         self._frame = frame
 
     def status(
