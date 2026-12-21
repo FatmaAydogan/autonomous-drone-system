@@ -1,3 +1,4 @@
+import math
 import argparse
 import sys
 import time
@@ -12,12 +13,22 @@ def main(argv: list[str] | None = None) -> int:
         description="Replay local P3 PPM images in the supplied order."
     )
     parser.add_argument("images", nargs="+", type=Path, help="P3 PPM image paths.")
+    parser.add_argument(
+        "--interval-s",
+        type=float,
+        default=0.0,
+        help="Seconds to wait between files, from 0 to 60 (default: 0).",
+    )
     args = parser.parse_args(argv)
+    if not math.isfinite(args.interval_s) or not 0 <= args.interval_s <= 60:
+        parser.error("--interval-s must be between 0 and 60 seconds.")
 
     latest = LatestFrame()
     had_error = False
 
-    for path in args.images:
+    for index, path in enumerate(args.images):
+        if index > 0 and args.interval_s > 0:
+            time.sleep(args.interval_s)
         try:
             frame = read_frame_from_file(path, validate_ppm=True)
         except (OSError, ValueError) as error:

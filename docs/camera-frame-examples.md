@@ -167,3 +167,11 @@ or invalid files and continues with the next file. It exits with status
 
 When a file is skipped, the replay also reports the status of the last
 stored frame without changing its receipt time.
+To wait three seconds between files, run:
+
+```bash
+python3 -m simulation.demo_frame_replay --interval-s 3 first.ppm second.ppm
+```
+
+The first file is read immediately. The interval accepts values from
+0 to 60 seconds, inclusive. The default is 0 seconds.
