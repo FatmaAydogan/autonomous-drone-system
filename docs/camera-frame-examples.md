@@ -155,3 +155,12 @@ python3 -m simulation.demo_frame_sequence --max-age-s 0.1
 ```
 
 The limit must be a finite, positive number of seconds.
+## Replay a list of images
+
+```bash
+python3 -m simulation.demo_frame_replay first.ppm second.ppm third.ppm
+```
+
+The replay reads P3 PPM files in the order supplied. It skips unreadable
+or invalid files and continues with the next file. It exits with status
+`0` if every file was read and validated, or `1` if any file was skipped.
