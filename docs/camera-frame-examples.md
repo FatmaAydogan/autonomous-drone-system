@@ -130,3 +130,7 @@ python3 -m simulation.demo_frame_sequence \
 
 Both paths are required when using your own images. The
 `--missing-second` option applies only to the built-in example.
+If the first image cannot be read or validated, the demo prints an
+error and exits with status `1`. If the second image cannot be loaded
+after the first has expired, the demo reports the failure and shows
+that no fresh frame is available.
