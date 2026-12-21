@@ -57,8 +57,12 @@ def test_replay_reports_stale_frame_after_skipping_invalid_image(
     assert output.out.splitlines() == ["first.ppm: current frame (1, 1)"]
     assert "Stored frame status: stale" in output.err
 
-def test_replay_waits_between_files_and_reports_stale_frame(
-    tmp_path, monkeypatch, capsys
+@pytest.mark.parametrize(
+    ("max_age_s", "expected_status"),
+    [("2", "stale"), ("5", "available")],
+)
+def test_replay_waits_between_files_and_checks_frame_age(
+    tmp_path, monkeypatch, capsys, max_age_s, expected_status
 ):
     first = tmp_path / "first.ppm"
     broken = tmp_path / "broken.ppm"
@@ -79,12 +83,14 @@ def test_replay_waits_between_files_and_reports_stale_frame(
     monkeypatch.setattr(demo.time, "sleep", advance_time)
 
     assert demo.main([
-        "--interval-s", "3", str(first), str(broken), str(last)
+        "--interval-s", "3",
+        "--max-age-s", max_age_s,
+        str(first), str(broken), str(last),
     ]) == 1
 
     output = capsys.readouterr()
     assert waits == [3.0, 3.0]
-    assert "Stored frame status: stale" in output.err
+    assert f"Stored frame status: {expected_status}" in output.err
     assert output.out.splitlines()[-1] == "last.ppm: current frame (2, 1)"
 
 @pytest.mark.parametrize("value", ["-1", "61", "nan"])

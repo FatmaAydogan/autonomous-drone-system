@@ -19,9 +19,17 @@ def main(argv: list[str] | None = None) -> int:
         default=0.0,
         help="Seconds to wait between files, from 0 to 60 (default: 0).",
     )
+    parser.add_argument(
+        "--max-age-s",
+        type=float,
+        default=2.0,
+        help="Maximum frame age in seconds (default: 2.0).",
+    )
     args = parser.parse_args(argv)
     if not math.isfinite(args.interval_s) or not 0 <= args.interval_s <= 60:
         parser.error("--interval-s must be between 0 and 60 seconds.")
+    if not math.isfinite(args.max_age_s) or args.max_age_s <= 0:
+        parser.error("--max-age-s must be finite and positive.")
 
     latest = LatestFrame()
     had_error = False
@@ -34,13 +42,13 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError) as error:
             had_error = True
             print(f"{path.name}: skipped ({error})", file=sys.stderr)
-            status = latest.status(now=time.monotonic(), max_age_s=2.0)
+            status = latest.status(now=time.monotonic(), max_age_s=args.max_age_s)
             print(f"Stored frame status: {status}", file=sys.stderr)
             continue
 
         latest.update(frame)
         now = time.monotonic()
-        current = latest.get_fresh_frame(now=now, max_age_s=2.0)
+        current = latest.get_fresh_frame(now=now, max_age_s=args.max_age_s)
         if current is None:
             print(f"{path.name}: no fresh frame")
         else:

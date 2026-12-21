@@ -175,3 +175,14 @@ python3 -m simulation.demo_frame_replay --interval-s 3 first.ppm second.ppm
 
 The first file is read immediately. The interval accepts values from
 0 to 60 seconds, inclusive. The default is 0 seconds.
+
+To set the frame age limit independently of the replay interval, run:
+
+```bash
+python3 -m simulation.demo_frame_replay \
+  --interval-s 3 --max-age-s 5 first.ppm second.ppm
+```
+
+The frame age limit defaults to 2 seconds and must be finite and positive.
+If a file is skipped after a three-second wait, the previous frame can
+still be available with a five-second age limit.
