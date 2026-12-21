@@ -27,3 +27,8 @@ class LatestFrame:
             now=now,
             max_age_s=max_age_s,
         )
+    def get_fresh_frame(self, *, now: float, max_age_s: float) -> ExampleFrame | None:
+        """Return the stored frame only while its receipt time is fresh."""
+        if self.status(now=now, max_age_s=max_age_s) == "available":
+            return self._frame
+        return None

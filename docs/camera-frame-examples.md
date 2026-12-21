@@ -57,3 +57,20 @@ status `1`. Without this option, the demo reads the file as bytes.
 The demo then reads the image again and stores it with a new receipt
 time, so the status returns to `available`. This demonstrates a new
 file read, not a new camera capture.
+
+## Get the current frame
+
+Use `get_fresh_frame()` when you need the frame itself. It returns `None`
+when no frame is stored or the stored frame has expired. If you need to
+distinguish those cases, call `status()`.
+
+```python
+import time
+
+frame = latest.get_fresh_frame(now=time.monotonic(), max_age_s=2.0)
+if frame is not None:
+    image_data = frame.image_data
+```
+
+Here, `latest` is a `LatestFrame` instance. The check time and the frame's
+receipt time must come from the same clock.

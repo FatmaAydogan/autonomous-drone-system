@@ -30,3 +30,13 @@ def test_invalid_receipt_time_does_not_replace_stored_frame(received_at):
         latest.update(ExampleFrame(image_data=b"invalid", received_at=received_at))
 
     assert latest.status(now=14.0, max_age_s=2.0) == "available"
+
+def test_get_fresh_frame_returns_only_a_current_frame():
+    latest = LatestFrame()
+    assert latest.get_fresh_frame(now=10.0, max_age_s=2.0) is None
+
+    frame = ExampleFrame(image_data=b"example", received_at=10.0)
+    latest.update(frame)
+
+    assert latest.get_fresh_frame(now=12.0, max_age_s=2.0) is frame
+    assert latest.get_fresh_frame(now=13.0, max_age_s=2.0) is None
