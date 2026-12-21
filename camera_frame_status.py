@@ -13,6 +13,9 @@ def classify_frame_receipt(
         return "missing"
 
     age_s = now - received_at
+    if age_s < 0:
+        raise ValueError("Receipt time cannot be in the future")
+
     if age_s > max_age_s:
         return "stale"
 
