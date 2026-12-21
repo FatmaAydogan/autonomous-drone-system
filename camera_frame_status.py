@@ -10,6 +10,11 @@ def classify_frame_receipt(
     max_age_s: float,
 ) -> Literal["available", "stale", "missing"]:
     """Classify an example frame using its local receipt time."""
+    if not math.isfinite(now):
+        raise ValueError("Check time must be finite")
+
+    if not math.isfinite(max_age_s) or max_age_s <= 0:
+        raise ValueError("Maximum age must be finite and positive")
     if received_at is None:
         return "missing"
 
