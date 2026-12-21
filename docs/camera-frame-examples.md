@@ -144,3 +144,11 @@ python3 -m simulation.demo_frame_sequence --validate-png-jpeg \
 
 The two files can use different formats. Without `--validate-png-jpeg`,
 the sequence expects P3 PPM images.
+
+The default frame age limit is 2 seconds. To run a shorter demo, use:
+
+```bash
+python3 -m simulation.demo_frame_sequence --max-age-s 0.1
+```
+
+The limit must be a finite, positive number of seconds.

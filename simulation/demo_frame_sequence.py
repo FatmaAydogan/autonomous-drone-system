@@ -1,3 +1,4 @@
+import math
 import argparse
 import time
 from pathlib import Path
@@ -23,7 +24,15 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="Validate both supplied images as PNG or JPEG instead of P3 PPM.",
     )
+    parser.add_argument(
+        "--max-age-s",
+        type=float,
+        default=2.0,
+        help="Maximum frame age in seconds (default: 2.0).",
+    )
     args = parser.parse_args(argv)
+    if not math.isfinite(args.max_age_s) or args.max_age_s <= 0:
+        parser.error("--max-age-s must be finite and positive.")
 
     if (args.first is None) != (args.second is None):
         parser.error("--first and --second must be supplied together.")
@@ -33,7 +42,7 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--validate-png-jpeg requires --first and --second.")
 
     latest = LatestFrame()
-    max_age_s = 2.0
+    max_age_s = args.max_age_s
 
     with TemporaryDirectory() as folder:
         if args.first is not None and args.second is not None:

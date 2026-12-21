@@ -141,3 +141,31 @@ def test_png_jpeg_mode_requires_image_paths(capsys):
     assert error.value.code == 2
     assert output.out == ""
     assert "--validate-png-jpeg requires --first and --second." in output.err
+
+def test_sequence_uses_custom_age_limit(monkeypatch, capsys):
+    now = 10.0
+    waits = []
+
+    def advance_time(seconds):
+        nonlocal now
+        waits.append(seconds)
+        now += seconds
+
+    monkeypatch.setattr(demo.time, "monotonic", lambda: now)
+    monkeypatch.setattr(demo.time, "sleep", advance_time)
+
+    demo.main(["--max-age-s", "0.1"])
+
+    assert waits == pytest.approx([0.2])
+    assert "First frame after waiting: stale" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("value", ["0", "nan", "inf"])
+def test_sequence_rejects_invalid_age_limit(value, capsys):
+    with pytest.raises(SystemExit) as error:
+        demo.main(["--max-age-s", value])
+
+    output = capsys.readouterr()
+    assert error.value.code == 2
+    assert output.out == ""
+    assert "--max-age-s must be finite and positive." in output.err
