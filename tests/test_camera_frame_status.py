@@ -1,5 +1,9 @@
 import pytest
 
+from camera_frame_status import ExampleFrame, classify_frame_receipt
+
+from camera_frame_status import ExampleFrame, classify_frame_receipt
+
 from camera_frame_status import classify_frame_receipt
 
 
@@ -29,3 +33,10 @@ def test_rechecking_same_frame_uses_original_receipt_time():
     assert classify_frame_receipt(
         received_at=received_at, now=13.0, max_age_s=2.0
     ) == "stale"
+
+def test_frame_keeps_its_receipt_time_across_checks():
+    frame = ExampleFrame(image_data=b"example image", received_at=10.0)
+
+    assert frame.status(now=11.0, max_age_s=2.0) == "available"
+    assert frame.status(now=13.0, max_age_s=2.0) == "stale"
+    assert frame.received_at == 10.0

@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from typing import Literal
 
 
@@ -16,3 +17,19 @@ def classify_frame_receipt(
         return "stale"
 
     return "available"
+
+@dataclass(frozen=True)
+class ExampleFrame:
+    """Keep synthetic image data together with its local receipt time."""
+
+    image_data: bytes
+    received_at: float
+
+    def status(
+        self, *, now: float, max_age_s: float
+    ) -> Literal["available", "stale", "missing"]:
+        return classify_frame_receipt(
+            received_at=self.received_at,
+            now=now,
+            max_age_s=max_age_s,
+        )
