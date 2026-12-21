@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from camera_frame_status import ExampleFrame, classify_frame_receipt
+from demo_ppm import validate_demo_ppm
 
 def read_demo_image(image_path: Path | None) -> bytes:
     if image_path is not None:
@@ -22,12 +23,23 @@ def main() -> None:
         type=Path,
         help="Path to an image file. Omit it to use the built-in example.",
     )
+    parser.add_argument(
+        "--validate-ppm",
+        action="store_true",
+        help="Validate the input as a plain P3 PPM image.",
+    )
     args = parser.parse_args()
 
     try:
         image_data = read_demo_image(args.image_path)
     except OSError as error:
         parser.exit(1, f"Could not read {args.image_path}: {error.strerror}\n")
+
+    if args.validate_ppm:
+        try:
+            validate_demo_ppm(image_data)
+        except ValueError as error:
+            parser.exit(1, f"Invalid image: {error}\n")
 
     frame = ExampleFrame(image_data=image_data, received_at=time.monotonic())
     max_age_s = 2.0
