@@ -1,0 +1,25 @@
+$ /opt/anaconda3/envs/ardupilot-dev/bin/python -m pytest tests/ -q --tb=short --junitxml=docs/step9-evidence/runtime-supervision/pytest.xml
+........................................................................ [ 12%]
+.....................................................F.................. [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 51%]
+........................................................................ [ 64%]
+........................................................................ [ 77%]
+........................................................................ [ 90%]
+...................................................                      [100%]
+=================================== FAILURES ===================================
+____________ test_start_mission_succeeds_after_flight_verification _____________
+tests/test_mission_coordinator.py:285: in test_start_mission_succeeds_after_flight_verification
+    result = coordinator.start_mission(altitude=10.0)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+autonomy/mission_coordinator.py:923: in start_mission
+    return self._start_mission(altitude)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+autonomy/mission_coordinator.py:1043: in _start_mission
+    raise NotImplementedError(reason)
+E   NotImplementedError: Mission execution is not implemented yet.
+=========================== short test summary info ============================
+FAILED tests/test_mission_coordinator.py::test_start_mission_succeeds_after_flight_verification
+1 failed, 554 passed in 1.01s
+
+Exit code: 1
