@@ -1,0 +1,1174 @@
+{
+  "repository": "FatmaAydogan/autonomous-drone-system",
+  "baseline": "b2dcd1d38a81748765ff4fc6f66de621d7d26ebe",
+  "dependency_graph": "PR21 -> A -> B -> C -> D",
+  "branches": {
+    "A": "feature/step9-safety-lifecycle",
+    "B": "feature/step11-sensor-perception",
+    "C": "feature/step12-passive-landing-dock",
+    "D": "feature/step13-passive-integration"
+  },
+  "bases": {
+    "A": "feature/navigation-integration",
+    "B": "feature/step9-safety-lifecycle",
+    "C": "feature/step11-sensor-perception",
+    "D": "feature/step12-passive-landing-dock"
+  },
+  "groups": {
+    "A": [
+      "autonomy/drone_controller.py",
+      "autonomy/execution_lifecycle.py",
+      "autonomy/execution_review.py",
+      "autonomy/flight_supervisor.py",
+      "autonomy/mission_coordinator.py",
+      "docs/publication/step9-review.md",
+      "docs/publication/step9-validation.json",
+      "docs/step9-evidence/lifecycle-contract/checks.json",
+      "docs/step9-evidence/mission-start-boundary/checks.json",
+      "docs/step9-evidence/mission-start-boundary/test-migration.json",
+      "docs/step9-lifecycle-requirements-traceability.md",
+      "docs/step9-lifecycle-safety-contract-report.md",
+      "docs/step9-mission-execution-lifecycle-contract.md",
+      "docs/step9-mission-start-safety-boundary-report.md",
+      "docs/step9-proposed-safety-policy-register.md",
+      "docs/step9-review.md",
+      "docs/step9-space-update-draft.md",
+      "telemetry/observation_validation.py",
+      "tests/test_execution_lifecycle.py",
+      "tests/test_execution_review.py",
+      "tests/test_mission_coordinator.py",
+      "tests/test_mission_lifecycle_supervision.py",
+      "tests/test_mission_runtime_supervision.py",
+      "tests/test_mission_start_boundary.py",
+      "tests/test_observation_consistency.py",
+      "tests/test_step9_safety.py",
+      "tests/test_step9_validation_regressions.py"
+    ],
+    "B": [
+      "docs/publication/step11-review.md",
+      "docs/publication/step11-validation.json",
+      "docs/step10-completion-report.md",
+      "docs/step10-requirements-traceability.md",
+      "docs/step11-1-sensor-contracts-report.md",
+      "docs/step11-completion-report-2026-12-19.md",
+      "docs/step11-completion-report.md",
+      "docs/step11-evidence/completion/results.json",
+      "docs/step11-evidence/contracts/results.json",
+      "docs/step11-evidence/revalidation-2026-12-22/results.json",
+      "docs/step11-readiness-plan.md",
+      "docs/step11-requirements-traceability.md",
+      "perception/__init__.py",
+      "perception/contracts.py",
+      "sensors/__init__.py",
+      "sensors/adapters.py",
+      "sensors/contracts.py",
+      "tests/test_perception_contracts.py",
+      "tests/test_perception_integration.py",
+      "tests/test_sensor_adapters.py",
+      "tests/test_sensor_contracts.py",
+      "tests/test_sensor_contracts_integration.py"
+    ],
+    "C": [
+      "docs/publication/step12-review.md",
+      "docs/publication/step12-validation.json",
+      "docs/step10-space-update-draft.md",
+      "docs/step12-architecture.md",
+      "docs/step12-completion-report-initial-2026-12-22.md",
+      "docs/step12-completion-report.md",
+      "docs/step12-evidence/interface-gaps-2026-12-22/results.json",
+      "docs/step12-evidence/local-2026-12-22/performance.json",
+      "docs/step12-evidence/local-2026-12-22/results.json",
+      "docs/step12-requirements-traceability.md",
+      "landing_interfaces/__init__.py",
+      "landing_interfaces/contracts.py",
+      "landing_interfaces/exchange.py",
+      "tests/test_landing_exchange.py",
+      "tests/test_landing_integration.py",
+      "tests/test_landing_interfaces.py"
+    ],
+    "D": [
+      "docs/passive-navigation-integration-contract.md",
+      "docs/publication/file-manifest.json",
+      "docs/publication/step13-review.md",
+      "docs/publication/step13-validation.json",
+      "docs/step13-integration-readiness-plan.md",
+      "docs/step9-evidence/batch-step13/checks.json",
+      "docs/step9-evidence/batch-step13/defect-reproduction.json",
+      "docs/step9-lifecycle-requirements-traceability.md",
+      "docs/step9-lifecycle-safety-contract-report.md",
+      "docs/step9-mission-execution-lifecycle-contract.md",
+      "docs/step9-proposed-safety-policy-register.md",
+      "docs/step9-review.md",
+      "docs/step9-space-update-draft.md",
+      "docs/step9-step13-batch-development-report.md",
+      "docs/step9-step13-local-technical-decisions.md",
+      "docs/step9-step13-risk-register.md",
+      "integration/__init__.py",
+      "integration/navigation_review.py",
+      "tests/test_navigation_review.py",
+      "tests/test_passive_system_integration.py"
+    ]
+  },
+  "decisions": [
+    {
+      "file": "README.md",
+      "initial_status": " M",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "README explicitly excluded, including all existing modifications/deletion.",
+      "original_sha256": "f6400340e6bd3fb9ad818be1821e60b9360f37fbb4e1439ef8966b01f91989e2"
+    },
+    {
+      "file": "autonomy/drone_controller.py",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "0bd24afbf9f64e51aa38385cca61e19250664404b91ebaf55269188c347573d7"
+    },
+    {
+      "file": "autonomy/execution_lifecycle.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "9960242512c85c066d01a6d17ae80bc473fcd9c005f7dc363a476ab17174b56e"
+    },
+    {
+      "file": "autonomy/execution_review.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "19f5911fa8439cf5afcef03bf87f596f2275a295bc8340eee0609ac43dccf33a"
+    },
+    {
+      "file": "autonomy/flight_supervisor.py",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "6607f5d5bd6e44b9e677f1148d452bf79fc644989e08c7fe0548ef4dee500ddc"
+    },
+    {
+      "file": "autonomy/mission_coordinator.py",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "7aefd058835b9e8b89fea6ef0871bdd7b889cab629bb68dc54f5b2e974cf827e"
+    },
+    {
+      "file": "docs/passive-navigation-integration-contract.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "a11318b39e33f429b271ade35ec3e80627ee01fc5a49bf4bcf05b87edd78d06d"
+    },
+    {
+      "file": "docs/review-manifest.md",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "e52e11a6a6438b101ae49337c57d9d5bdf16759268b8afb7c4368b0171aecc3e"
+    },
+    {
+      "file": "docs/step10-completion-report.md",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Step 11 handoff or consolidated Step 11/12 documentation; no Step 10 implementation changes.",
+      "original_sha256": "f585dc9e2234ad170336cee42f455daaeb93dcb667a44801143fd5fe7fa0e6fb"
+    },
+    {
+      "file": "docs/step10-requirements-traceability.md",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Step 11 handoff or consolidated Step 11/12 documentation; no Step 10 implementation changes.",
+      "original_sha256": "7ffd67fc0cc4c61c66d2abb66ecaac47969110d118495dc40ac93c7622643db6"
+    },
+    {
+      "file": "docs/step10-space-update-draft.md",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Step 11 handoff or consolidated Step 11/12 documentation; no Step 10 implementation changes.",
+      "original_sha256": "90205884b13dc04c84107c915c466836af128f0d745f984ee28b773fad5afc1a"
+    },
+    {
+      "file": "docs/step11-1-sensor-contracts-report.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "c0831c54aa04742031b0eb5166c744b4e01a55ee876bb08da564946411657dc6"
+    },
+    {
+      "file": "docs/step11-completion-report-2026-12-19.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "fd265886b7e8c5b5172fa1d7993208a33fc2233dcf54cad3eab21f05ce44da36"
+    },
+    {
+      "file": "docs/step11-completion-report.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "e84f968adcee588081be469842838aa5a6ab538ddc6e3e80286c9f19835116eb"
+    },
+    {
+      "file": "docs/step11-evidence/completion/results.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "81db125119319d5491c0777b97a3c01e4e3c07896bff454fdb1270621c833676"
+    },
+    {
+      "file": "docs/step11-evidence/contracts/results.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "de4d7c273ec40e61e0020d95b0e1a5e21a45d977a70573a4fcec8414d44a3491"
+    },
+    {
+      "file": "docs/step11-evidence/revalidation-2026-12-22/compileall.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "950a431b4c92f53a1b84d32d95ad22b618328485e6a794da14d6d625ed8d75c4"
+    },
+    {
+      "file": "docs/step11-evidence/revalidation-2026-12-22/format.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "8d96c5678db4117e1d27c8c2e4ad2cfa5fcafa2ad88201aa16d945a2f6a46f8c"
+    },
+    {
+      "file": "docs/step11-evidence/revalidation-2026-12-22/mypy.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "579fbd5c70df65d68c904482f86cc3fee635e4116bfbdb29204f1e0b3a2366be"
+    },
+    {
+      "file": "docs/step11-evidence/revalidation-2026-12-22/pytest.xml",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "87abf875bdb0ea0aed2edbeae1046a089a3de6e8f5b73c186ca11737b14c71d7"
+    },
+    {
+      "file": "docs/step11-evidence/revalidation-2026-12-22/regression.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "ed7a5474aa9c69291aec33747e3765523132b3d29e9aeaec8fcab1618523c73d"
+    },
+    {
+      "file": "docs/step11-evidence/revalidation-2026-12-22/results.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "366c1f7ba986bee3e02fa8997ea178b632fa0f5e5cda31bae73fc8ff89d04663"
+    },
+    {
+      "file": "docs/step11-evidence/revalidation-2026-12-22/ruff.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "d0c278b5a5bdf4e1d2098d262a4a3fda7e25439795686c8bb695ed138b1db22c"
+    },
+    {
+      "file": "docs/step11-evidence/revalidation-2026-12-22/targeted.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "616cc7902128a03ec2a1ccfa0a75406b118ba92b13abc409cacc0676e30fe95a"
+    },
+    {
+      "file": "docs/step11-evidence/revalidation-2026-12-22/whitespace.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "b99d1c786a71398189ec5d78773c737ddc089e4b1a7df7b16db5c3f1ad9b8d79"
+    },
+    {
+      "file": "docs/step11-readiness-plan.md",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "8adbe6874ff15bebfaa6d7751bd6915648b01acfa800444ed65c6f21b5275904"
+    },
+    {
+      "file": "docs/step11-requirements-traceability.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "75bab58a5a8cd4cc7fb6ca4c1dbbd1f3573a011ebe3b200747e6fa3e5d73b1c6"
+    },
+    {
+      "file": "docs/step11-step12-local-manifest.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "74ac4b0469d9d8019bfb46976e42ea9a01cf6a3f11d3bcf3e58be8763326ce74"
+    },
+    {
+      "file": "docs/step12-architecture.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "14bd24f61c86b2257f904299200cfc128d2baeed059fe558cdc4dc2d2b7cd7d4"
+    },
+    {
+      "file": "docs/step12-completion-report-initial-2026-12-22.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "4c8461b3acba9ea3cdfd66936f62ae888750e5609304fb014839859feaa4cac7"
+    },
+    {
+      "file": "docs/step12-completion-report.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "4fcf4357aec97b9d40dd1648c3a92423c6771fe33fb439a7f947f82be4a2a004"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/compileall.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "1883bbc90268627d00c0e6ddf3bd148b2119dfd6c9f06f74adba71b21e5821fc"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/development-checks.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "94a9590ae148e32a3d8f416a70ec13920ef0f09583535ae65b2e271cce028a4e"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/format.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "ca33ae561b3e0704665db1036416863722cf4b23259432dad14e48c12dfb6b83"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/git-status.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "a6942e6f3fbffaf8cc8bded57ad892090626e029fcf599b2a7bcc6c7caa7d91d"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/mypy.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "49bcd08101ce9d92c4f637619bc56724cfbf5ac8c32a73f10486a6650180e453"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/publication-inventory.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "43335fe2b675c25e1c70177bd8d6c77ff78952baa686101af862ce103ac257fb"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/regression.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "812aa3caf53844866a4a5e0f0bacde4bf14c4cbd00e39fe6c9c793d0669f807e"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/regression.xml",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "1a63191adf825bd8f29d75e65442ea96c5f36caec06b90700393cb12b96fca48"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/results.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "ec75cea9650faf888e3f770b692389c843eac3775b05a5c44cf273399e583279"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/ruff.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "458fc25a5528817aa8fa90ad0f9931ce7ebbf59229937c8bab5db2a01ed02e72"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/security-integrity.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "62441a798d8323636c254228f071e212bc2efc6e09eaa49d3b274e031875cfae"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/targeted.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "aac76300de29dc425349610492145b78d53163e532ec95883ad24a2da9ef66c5"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/targeted.xml",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "c4c4b0ad60971364b93d0dfa35dffd5671a696c65f9ea3108fdfed40b22e0cdb"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/temporary-script-review.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "2bd60f7654408067e2b7426fbf1406d19f62636824dcbec0bdb91e6ce9fd96ee"
+    },
+    {
+      "file": "docs/step12-evidence/interface-gaps-2026-12-22/whitespace.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "b99d1c786a71398189ec5d78773c737ddc089e4b1a7df7b16db5c3f1ad9b8d79"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/compileall.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "1883bbc90268627d00c0e6ddf3bd148b2119dfd6c9f06f74adba71b21e5821fc"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/development-checks.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "08518fdd37c50e5a8e113ba866af8086f1f70f3185b2c326e8952d4988fd078e"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/format.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "b4699404b2333d4dca61ba7711aa986b8326fee94adca7f9045db36438481fdd"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/mypy.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "9542ed55793408c69df2c2e7384d9588e4461eab14b0dde6aec07c6e2303ffb3"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/performance.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "3fa178701d6103e93cb31727536c0cb9a9d7738059bdf64823d90a752327b26a"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/pytest.xml",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "45149a0c9b861953db03895fc0d17e9e3d9edba06a30561a9f902124f2eb9ab9"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/regression.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "71462a75ca5975b87343357098a314ed18caf7203e4f61805048460567517bca"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/results.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "031a4ff106675c1417f076e56069594b9335bd85669c0e48fa67d89d6425984d"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/ruff.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "458fc25a5528817aa8fa90ad0f9931ce7ebbf59229937c8bab5db2a01ed02e72"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/security-integrity.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "8b85a44f1961ed6a2d99340a15a121a5e3287521d9720c4e3111f17f22539bc7"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/targeted.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "a2250fcbd63a398d576978d5b6949f3ee82a720bf90bd37d7771b84f1e6d3be4"
+    },
+    {
+      "file": "docs/step12-evidence/local-2026-12-22/whitespace.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "b99d1c786a71398189ec5d78773c737ddc089e4b1a7df7b16db5c3f1ad9b8d79"
+    },
+    {
+      "file": "docs/step12-requirements-traceability.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "aab234591adfcbaf17cf8e418a20afbeab73cd13a1f9510a06470561ec359f02"
+    },
+    {
+      "file": "docs/step13-integration-readiness-plan.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "125e27a3ec261c0315f7e1f1d62dd5e46472cb8a7662dd5058760996512d0b16"
+    },
+    {
+      "file": "docs/step9-evidence/batch-step13/checks.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "51004dc08de2fb9e1964f8731d67ff590806eeb61b5226663daf4be0c8bf6446"
+    },
+    {
+      "file": "docs/step9-evidence/batch-step13/defect-reproduction.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "974e686c80ee043d2707656a9a987563142094eca493117eedcbb84701568a10"
+    },
+    {
+      "file": "docs/step9-evidence/batch-step13/git-status.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "e2ca06dbad6cd810be05a2aec7009efded1b7c8c8d4b621ed98eadf6a01fb976"
+    },
+    {
+      "file": "docs/step9-evidence/batch-step13/guard-preservation.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "72edba5c276162510f0b219fac378a2248c688754edc0f37bf4d118b7bdf8dd1"
+    },
+    {
+      "file": "docs/step9-evidence/batch-step13/preservation.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "348cabaa526b6aa3e98d95b6f1c89a08912e0db57373db8ae1af8bb4b0f4432f"
+    },
+    {
+      "file": "docs/step9-evidence/batch-step13/source-pages.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "0ffa75e0d224b8873cf9f3de3b87e147875b14aae656964674039c044e0b8fac"
+    },
+    {
+      "file": "docs/step9-evidence/lifecycle-contract/checks.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "f42909b9e92a6c1026cee05af927c7ee1bdfa8204882733020088d4b0dc4628e"
+    },
+    {
+      "file": "docs/step9-evidence/lifecycle-contract/git-status.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "1e3a8c2240cab2ead4a7c7c25c892351c76a70bc5458d4a5dc8e5e018f80ef54"
+    },
+    {
+      "file": "docs/step9-evidence/lifecycle-contract/preservation.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "1d5abdc426de3be758416a86203f6a73b65803545c873c9ffcc4fc52ea5bcdd1"
+    },
+    {
+      "file": "docs/step9-evidence/lifecycle-contract/source-pages.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "adcb45358a21bd741240afa5301c6a063139445fef1866a3600f84fcd4907a0e"
+    },
+    {
+      "file": "docs/step9-evidence/mission-start-boundary/checks.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "29ed9823dba3c58e856cb21239d2075dc35c9d3f6ea870379437fb89b183bc67"
+    },
+    {
+      "file": "docs/step9-evidence/mission-start-boundary/git-status.txt",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "222c8ef9a157197db4a092d1cca303965e9f0826acffb184afbdb022db06d39a"
+    },
+    {
+      "file": "docs/step9-evidence/mission-start-boundary/preservation.json",
+      "initial_status": "??",
+      "decision": "exclude",
+      "groups": [],
+      "reason": "Raw local audit/status/identity manifest or transient test log/XML; retained locally, not necessary implementation or concise verification evidence.",
+      "original_sha256": "6403902bae21d1560ad03885fe3f0a809e08ed6ed0f4d7ea3d7246b46c80102f"
+    },
+    {
+      "file": "docs/step9-evidence/mission-start-boundary/test-migration.json",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "47aaae7c770d94040efe4eff9214d9840e5832d46bf7ab71e5862e3c3cbc5995"
+    },
+    {
+      "file": "docs/step9-lifecycle-requirements-traceability.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A",
+        "D"
+      ],
+      "reason": "Initial Step 9 contract in A; incremental cross-step appendices in D; no repeated source changes.",
+      "original_sha256": "1753034d9c287ceda8c4194ad191873b8b255f7f971d3ee67fb87cdb5e5b337b"
+    },
+    {
+      "file": "docs/step9-lifecycle-safety-contract-report.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A",
+        "D"
+      ],
+      "reason": "Initial Step 9 contract in A; incremental cross-step appendices in D; no repeated source changes.",
+      "original_sha256": "9c84e4a40dc2231069abfd5306eb0490ced511f55f8b0ac8376ea50bc2d67656"
+    },
+    {
+      "file": "docs/step9-mission-execution-lifecycle-contract.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A",
+        "D"
+      ],
+      "reason": "Initial Step 9 contract in A; incremental cross-step appendices in D; no repeated source changes.",
+      "original_sha256": "46f399a7787a03fabbb891daf6c66cebc84ba23606b11899827f6a53efd43231"
+    },
+    {
+      "file": "docs/step9-mission-start-safety-boundary-report.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "106e7a0c4c658fb64a7b1e405deca521384833acb43ea8a5f0b1508caac624bb"
+    },
+    {
+      "file": "docs/step9-proposed-safety-policy-register.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A",
+        "D"
+      ],
+      "reason": "Initial Step 9 contract in A; incremental cross-step appendices in D; no repeated source changes.",
+      "original_sha256": "b58192e1ad179f372263a7b21e275a81faf6261993106ebedbe7a041aa513c1c"
+    },
+    {
+      "file": "docs/step9-review.md",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "A",
+        "D"
+      ],
+      "reason": "Initial Step 9 contract in A; incremental cross-step appendices in D; no repeated source changes.",
+      "original_sha256": "e1d53d24a4126283252573b685d7e1e1b1e21114be662cc230eccc0618db5d50"
+    },
+    {
+      "file": "docs/step9-space-update-draft.md",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "A",
+        "D"
+      ],
+      "reason": "Initial Step 9 contract in A; incremental cross-step appendices in D; no repeated source changes.",
+      "original_sha256": "44678eee51ea80bed7aeb62aa92ed777a050aad9bb6f950137e3be9f4858d574"
+    },
+    {
+      "file": "docs/step9-step13-batch-development-report.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "6566d2a4983d5590f667c6e9043cae84fc54d1cd3c1de94a05bd3bf9de0381d2"
+    },
+    {
+      "file": "docs/step9-step13-local-technical-decisions.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "c11e83c2cbadf756daa4eaacac1cfba95084708e871a3558371d5be223092619"
+    },
+    {
+      "file": "docs/step9-step13-risk-register.md",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "ec33bcb6c09877e6580fddb749315f86d15928eb97978362765ddf0e91f4c2e4"
+    },
+    {
+      "file": "integration/__init__.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "41a91a7a4fd357c0236ab59ff86aae5854f6d49cd6a6dc1667b69ee2ed3c7b12"
+    },
+    {
+      "file": "integration/navigation_review.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "b2e48b97efd0e98a2bccf5103dde356d5f0ea6ddb2ed9ff610dcb2c3c894968b"
+    },
+    {
+      "file": "landing_interfaces/__init__.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "554e828488ecd169c95f9e9b1d4e16a984d1984730a7c3719330706f04de2406"
+    },
+    {
+      "file": "landing_interfaces/contracts.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "4ef8a8b5fc1aacda132a6e4c651fddf91f359444440f6ee8f73949c21c98dff2"
+    },
+    {
+      "file": "landing_interfaces/exchange.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "1b0026f02d5bab38e50941d132323aee45c506445b56c1e8dc4168ac1a184260"
+    },
+    {
+      "file": "perception/__init__.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "56d74a45a117a247b78b95480de0966e0832cc1c47d70f0a3134fe47767cdfec"
+    },
+    {
+      "file": "perception/contracts.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "9a666d5e7d74e5294aabd3360c90f8f6e2acac1b1724701dbfc00882a67570fc"
+    },
+    {
+      "file": "sensors/__init__.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "e0f18cfa31e3a9bb84655b132e429c46e9fc834b0ff84735612d285491e40211"
+    },
+    {
+      "file": "sensors/adapters.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "23a2f0b349134a06c671417d00ff6cae3d0e0b87e3eb5d3dd8c9b4605624b385"
+    },
+    {
+      "file": "sensors/contracts.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "6d784c8b52c251f775cd90d288d08fe0149066ef6efdb2491d89ddd21307d415"
+    },
+    {
+      "file": "telemetry/observation_validation.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "03accf4f93a71e7e8f92c89f922c8772fe4400252ff867ca1da05eb49f4afeeb"
+    },
+    {
+      "file": "tests/test_execution_lifecycle.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "ff3ff4657cc7e896f854c1a2bcdb5cd7e0fde662dddd55f0712d2947fd3364fb"
+    },
+    {
+      "file": "tests/test_execution_review.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "8139154191c6ebee80af59a39fccbd8ba3b42e18cfedf1c55e72fc2c3857525c"
+    },
+    {
+      "file": "tests/test_landing_exchange.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "0ff522367a695bde71c34ea55f9805e6e7b7d605901aae88922388712e3171e0"
+    },
+    {
+      "file": "tests/test_landing_integration.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "56d0d0ef9a1019c13bf64c1eb9ed2affd405cbe1c87f45351e141ca26e02f744"
+    },
+    {
+      "file": "tests/test_landing_interfaces.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "C"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "f7b9054c09ee6c632f821bec7081040092dc3352b1d9554afaa7bb8dca6aa5b5"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "e7d8dcee202dc39f7ff976a2f71cd7ea8e3df781182ba27c140a3ac889b58af5"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "e441d87ecfe54d70c7044de525711f1f75b95a3e93fbd0192b3fc7a1b81a7716"
+    },
+    {
+      "file": "tests/test_mission_runtime_supervision.py",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "3dde2f41be9375c31ad164088b9444c52a3c651d8ce88606ab9d573d6fb61b9e"
+    },
+    {
+      "file": "tests/test_mission_start_boundary.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "4ab18b61bcf40aa99990e21642645820577fcfd87ef827af5de116c730f2d7df"
+    },
+    {
+      "file": "tests/test_navigation_review.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "e999f0809172f49a734a0f5328ba4dd8c29b5a30c0f63beb145739aa6988863b"
+    },
+    {
+      "file": "tests/test_observation_consistency.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "5eb63ccaa439e62a564867767bc8b364764e6334e24b17e5216f7ac558dea64c"
+    },
+    {
+      "file": "tests/test_passive_system_integration.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "D"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "1bd0562aa167dd919cc1cf019099679b7400cbafbca9c59961f20ef16c8b8f94"
+    },
+    {
+      "file": "tests/test_perception_contracts.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "05e4afe2371bc9b5dc856ef3ecd5ae1f565e8a1baf1fcc368d795f2843b274f4"
+    },
+    {
+      "file": "tests/test_perception_integration.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "4f1bb96ffbc0cabcb4d59c7a88fb8f3c487b2f946b006c64283232452d8197f3"
+    },
+    {
+      "file": "tests/test_sensor_adapters.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "9b19657696f5cbc1231eea5cdf49f4b59e1778ed59ce3995e378293a50f987fd"
+    },
+    {
+      "file": "tests/test_sensor_contracts.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "cd99d313e291b217de606f9dd1d30cb216df138075e302569b122fb0f2de802c"
+    },
+    {
+      "file": "tests/test_sensor_contracts_integration.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "B"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "c5cc6e456deaf1cdc4a490230f60d1f1e71b7af0a2e71c1748c789a6bc82d823"
+    },
+    {
+      "file": "tests/test_step9_safety.py",
+      "initial_status": " M",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "a1e6fd0517e23760872019bae3424f896bcbc5faba034e066ea104583fce6144"
+    },
+    {
+      "file": "tests/test_step9_validation_regressions.py",
+      "initial_status": "??",
+      "decision": "publish",
+      "groups": [
+        "A"
+      ],
+      "reason": "Owned implementation/tests or relevant technical documentation; original preserved.",
+      "original_sha256": "aa5fac6fb0de8e7ab1ffc8cccc801cd289b83289535e16711ed47d95dbe0a01a"
+    }
+  ],
+  "source_content_policy": "Byte-identical to development worktree; no README or Tuğçe-owned implementation modifications.",
+  "documentation_policy": "Sanitized publication copies; raw artifacts excluded, fresh per-PR checks required."
+}

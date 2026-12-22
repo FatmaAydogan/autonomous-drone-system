@@ -1,6 +1,6 @@
 # Space için tek güncelleme taslağı — Step 9
 
-> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step9-validation.json). Operational flight was not tested.
+> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step13-validation.json). Operational flight was not tested.
 
 
 Tarih: 16.12.2026. **Hazırlandı; Space'e uygulanmadı.** Mevcut geçmiş kayıtlar,
@@ -304,3 +304,39 @@ Lifecycle 186 PASS; fake integration + boundary 21 PASS (örtüşen grup);
 Step 9 targeted 827 PASS / 1 FAIL; full 2042 PASS / 1 FAIL / 127 subtest PASS.
 Ruff, mypy (72 dosya), compileall, format ve whitespace exit 0.
 Gerçek MAVLink/SITL/hardware çalıştırılmadı; Git/Space yayını yok.
+
+
+## 22.12.2026 — Step 9 safety / Step 13 readiness Batch A–E önerisi
+
+**Yalnız yerel taslak; uygulanmadı.** Global requirement, ADR veya roadmap durumu
+bu metinle değiştirilmez. Önceki taslak ve kanıtlar tarihsel olarak korunur.
+
+### Roadmap / Architecture
+
+Step 9'un bağımsız passive validation açıkları giderildi. Cross-module
+integration/navigation_review mevcut navigation algoritmalarını ve Step 12
+ClockDomain/ReferenceFrame verilerini tüketir; autonomy → landing_interfaces
+bağımlılığı yoktur. Source/receipt/route değişimi ve deadline evidence açık
+raporlanır; arrival_confirmed/execution_enabled False kalır. Mevcut erken guard,
+preparation, cancel/shutdown, recovery ve acknowledgment fonksiyonları korunur.
+Step 13 resmî başlığı System Integration and Simulation; yalnız mock/passive
+readiness hazırlandı. U/M/N/F/H matrisi yereldir; N/F/H çalıştırılmadı.
+
+### Requirements / Technical Decisions / Risk & Safety
+
+FR-001 ve SR-001–SR-004 Proposed kalır. ADR-012 sorumluluk sınırı dışında yeni
+fiziksel politika onayı yoktur. S9-POL-01…06 trigger/evidence/current/proposed/
+module/safety/approval/test/SITL alanlarıyla genişletildi ve Proposed kaldı.
+Malformed healthy-label consistency kusurları deterministic testlerle düzeltildi;
+source-age/health/calibration/active policy ve operational verification açık kalır.
+Yeni RTL/LAND/DISARM veya mission continuation kararı yoktur.
+
+### Development Completion / Test & Validation
+
+126 yeni test PASS; passive integration 44 PASS; Step 9 targeted 953 PASS / 1 FAIL;
+full pytest 2168 PASS / 1 FAIL / 127 subtest PASS. Tek failure korunan unsupported
+RUNNING testidir. Ruff/mypy(78)/compile/format(13)/whitespace exit 0.
+Bu gruplar örtüşür; sayıları toplanmamalıdır. Gerçek MAVLink/SITL/hardware yok.
+Güncel rapor docs/step9-step13-batch-development-report.md, evidence
+ docs/step9-evidence/batch-step13/checks.json. Step 9 ve Step 13 complete değildir.
+GitHub/Space yayını ve stage/commit/push/merge/rebase yapılmadı.
