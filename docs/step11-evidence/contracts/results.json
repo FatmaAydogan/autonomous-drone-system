@@ -1,0 +1,181 @@
+{
+  "development_step": "11.1",
+  "date": "2026-12-19",
+  "branch": "feature/sensor-data-contracts",
+  "baseline_commit": "b2dcd1d38a81748765ff4fc6f66de621d7d26ebe",
+  "step10_accepted_scope": "passive software only, user instruction in this conversation",
+  "step10_reported_baseline": {
+    "passed": 1125,
+    "known_failure": 1,
+    "subtests_passed": 127,
+    "published": true,
+    "pr": 21,
+    "draft": true
+  },
+  "targeted": {
+    "passed": 135,
+    "failed": 0
+  },
+  "regression": {
+    "passed": 1260,
+    "failed": 1,
+    "subtests_passed": 127
+  },
+  "known_failure": [
+    [
+      "tests.test_mission_coordinator",
+      "test_start_mission_succeeds_after_flight_verification",
+      "NotImplementedError: Mission execution is not implemented yet."
+    ]
+  ],
+  "new_regressions": 0,
+  "checks": [
+    {
+      "check": "targeted",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_sensor_contracts.py",
+        "tests/test_sensor_contracts_integration.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "regression",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "pytest",
+        "tests/",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/tmp/step11-1-validation/pytest.xml"
+      ],
+      "exit_code": 1
+    },
+    {
+      "check": "ruff",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "numeric_validation.py",
+        "autonomy/",
+        "telemetry/",
+        "navigation/",
+        "sensors/",
+        "tests/"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "mypy",
+      "command": [
+        "/opt/anaconda3/bin/python",
+        "-m",
+        "mypy",
+        "--ignore-missing-imports",
+        "--explicit-package-bases",
+        "--cache-dir=/tmp/step11-1-validation/mypy-cache",
+        "numeric_validation.py",
+        "autonomy/",
+        "telemetry/",
+        "navigation/",
+        "sensors/",
+        "tests/"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "compileall",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "compileall",
+        "-q",
+        "numeric_validation.py",
+        "autonomy",
+        "telemetry",
+        "navigation",
+        "sensors",
+        "tests"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "format",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "sensors/",
+        "tests/test_sensor_contracts.py",
+        "tests/test_sensor_contracts_integration.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "git-diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "tracked-and-untracked-whitespace",
+      "method": "All 11 changed/new UTF-8 files checked line by line, final newline required; git diff --check also passed",
+      "exit_code": 0
+    }
+  ],
+  "source_sha256": {
+    "sensors/__init__.py": "e0f18cfa31e3a9bb84655b132e429c46e9fc834b0ff84735612d285491e40211",
+    "sensors/contracts.py": "01cb41c82a898ba335d31c70026a70eeebc17d906f43f4005f9cacf6883e0d9c",
+    "tests/test_sensor_contracts.py": "cd99d313e291b217de606f9dd1d30cb216df138075e302569b122fb0f2de802c",
+    "tests/test_sensor_contracts_integration.py": "c5cc6e456deaf1cdc4a490230f60d1f1e71b7af0a2e71c1748c789a6bc82d823"
+  },
+  "scope": [
+    "Synthetic immutable scalar data only",
+    "No camera, hardware, data rate or confidence policy invented",
+    "Source freshness always unverified; no clock correlation implemented",
+    "No runtime sensor adapter or flight-control input conversion",
+    "No commit, push or PR/Space mutation"
+  ],
+  "review": {
+    "worktrees_preserved": 3,
+    "baseline_production_tests_evidence_unchanged": true,
+    "changed_tracked": [
+      "README.md",
+      "docs/step10-completion-report.md",
+      "docs/step10-requirements-traceability.md",
+      "docs/step10-space-update-draft.md",
+      "docs/step11-readiness-plan.md"
+    ],
+    "new_files": [
+      "docs/step11-1-sensor-contracts-report.md",
+      "docs/step11-evidence/contracts/results.json",
+      "sensors/__init__.py",
+      "sensors/contracts.py",
+      "tests/test_sensor_contracts.py",
+      "tests/test_sensor_contracts_integration.py"
+    ],
+    "whitespace_all_11_exit_code": 0,
+    "security_findings": [],
+    "index_empty": true,
+    "source_hashes_match": true
+  },
+  "_publication_note": "Historical integrated-development evidence; paths sanitized. Actual PR-tree checks are in docs/publication/step11-validation.json."
+}

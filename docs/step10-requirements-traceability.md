@@ -1,8 +1,19 @@
 # Step 10 — Gereksinim ve Test İzlenebilirlik Matrisi
 
+> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step11-validation.json). Operational flight was not tested.
+
+
 19.12.2026. NAV10-001…013, önceki önerinin yerel kabul inceleme kimlikleridir.
 Aşağıdaki "verified" sınıfları yazılım kanıt değerlendirmesidir; Space SRS
-gereksinimlerine resmî Approved/Verified durumu verilmez. Kullanıcı kabulü beklenir.
+gereksinimlerine resmî Approved/Verified durumu verilmez. Kullanıcı pasif Step 10
+kapsamını bu görüşmedeki Step 11.1 talimatında kabul etti; operasyonel kabul değildir.
+
+Güncel yayımlanmış baseline `b2dcd1d38a81748765ff4fc6f66de621d7d26ebe`,
+PR #21 taslak / main hedefli / merge edilmemiştir. Son Step 10 birleşik kanıtı:
+1125 geçti, 1 bilinen hata; 127 subtest geçti (exit 1). Hedefli 757 geçti (exit 0).
+Ruff/mypy(50 dosya)/compileall/whitespace temiz. Step 9 ve operasyonel riskler açık.
+Tarihsel test dosyaları değiştirilmez; aşağıdaki eski completion sayıları kendi
+koşularına aittir. Step 11.1 sonuçları ayrı raporda tutulur.
 
 | Kimlik | Ölçülebilir kriter | Kaynak ve test kanıtı | Yazılım değerlendirmesi |
 |---|---|---|---|
@@ -18,7 +29,7 @@ gereksinimlerine resmî Approved/Verified durumu verilmez. Kullanıcı kabulü b
 | NAV10-010 | ±10**400 finiteness overflow domain ValueError/runtime INVALID olur; type sözleşmeleri korunur | numeric_validation; test_navigation_numeric_overflow (221 test) | Implemented and verified |
 | NAV10-011 | Yeni reader/komut/state transition yok; execution guard korunur | test_passive_navigation, test_telemetry_ownership, runtime state assertions; AST/hash doğrulaması | Implemented and verified |
 | NAV10-012 | Hedefli kontrollerde ek hata yok; tam regresyon hataları açık sınıflanır | pytest/Ruff/mypy/compileall/format/whitespace çıktıları | Blocked by Step 9 — tam yeşil regresyon yok; Step 10 kontrolleri geçiyor |
-| NAV10-013 | Test komutu/exit/source hash/metadata ve review kapsamı izlenebilir | step10-evidence/completion/results.json ve review-verification.json | Implemented and verified — test edilen içerik uncommitted; kullanıcı kabulü/commit ayrıca bekler |
+| NAV10-013 | Test komutu/exit/source hash/metadata ve review kapsamı izlenebilir | step10-evidence/completion/results.json, review-verification.json ve step10-evidence/reconciliation/results.json | Implemented and verified — uzlaştırılmış baseline yayımlandı; pasif kapsam kullanıcı tarafından kabul edildi |
 
 ## Kanıtlar ve geçiş koşulları
 
@@ -28,14 +39,14 @@ gereksinimlerine resmî Approved/Verified durumu verilmez. Kullanıcı kabulü b
 - [Kapsam, API ve koruma doğrulaması](step10-evidence/completion/review-verification.json)
 - [Tamamlanma raporu](step10-completion-report.md)
 
-Son koşu: hedefli 676 geçti, 72 subtest geçti; tam regresyon 1044 geçti,
+İlk completion koşusu (tarihsel): hedefli 676 geçti, 72 subtest geçti; tam regresyon 1044 geçti,
 1 bilinen başarısız, 72 subtest geçti. Subtest eklentisi JUnit toplamına 72
 alt vakayı da ekler; ana pytest vaka sayısıyla aynı ölçü değildir.
 
 Tam regresyonun tek hatası test_start_mission_succeeds_after_flight_verification;
 Mission Execution NotImplementedError korunur. Bu test skip/xfail yapılmaz.
-Salt pasif Step 10 kabulü için bu bağımlılığın açık kaydı kullanıcı tarafından
-incelenmelidir. Tam sistem/operasyonel kabul bu raporla sağlanmaz.
+Kullanıcı pasif Step 10 kabulünde bu açık Step 9 bağımlılığını korudu.
+Tam sistem/operasyonel kabul bu raporla sağlanmaz.
 
 ## Kapsam ve açık operasyonel kararlar
 
