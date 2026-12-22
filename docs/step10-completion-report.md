@@ -1,7 +1,33 @@
 # STEP 10 — DEVELOPMENT COMPLETION REPORT
 
-19.12.2026 — **Pasif yazılım kapsamı kabul incelemesine hazırdır. Resmî Step 10
-tamamlanması ve Step 11 geçişi kullanıcı onayı bekler. Tam regresyon yeşil değildir.**
+> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step11-validation.json). Operational flight was not tested.
+
+
+19.12.2026 — **Kullanıcı pasif Step 10 yazılım kapsamını kabul etti ve yalnız
+Step 11.1 veri sözleşmeleri çalışmasını yetkilendirdi. Tam regresyon yeşil değildir;
+Step 9 ve operasyonel uçuş güvenliği kabulü açık kalır.**
+
+## Güncel kabul ve yayınlama devri — Step 11.1
+
+- Kabul kaynağı: bu görüşmedeki açık Step 11.1 kullanıcı talimatı.
+- Son uzlaştırma/yayımlanmış feature commit'i: `b2dcd1d38a81748765ff4fc6f66de621d7d26ebe`.
+- Main ebeveyni: `050258f95f5786ba5e5ed18d8aead67ba8118e46`.
+- Step 10.9/10.10 birleşik regresyon: **1125 geçti, 1 bilinen hata; 127 subtest geçti** (exit 1).
+- Hedefli: **757 geçti; 127 subtest geçti** (exit 0); Ruff, mevcut mypy (50 dosya),
+  compileall ve whitespace exit 0. Tarihsel completion kanıtları değiştirilmedi.
+- [PR #21](https://github.com/FatmaAydogan/autonomous-drone-system/pull/21): yayımlanmış
+  head yukarıdaki commit, base main, taslak, merge edilmedi; reviewer @tugcegok.
+  Salt okunur son kontrolde GitHub mergeable=true bildirdi. Main değiştirilmedi.
+- Bilinen `test_start_mission_succeeds_after_flight_verification` başarısızlığı ve
+  `NotImplementedError: Mission execution is not implemented yet.` koruması sürüyor.
+- Bu kabul GPS/EKF, source age, home, geofence, fiziksel recovery veya SITL/donanım
+  uçuş güvenliği kabulü değildir. FR-001 / SR-001–SR-004 Proposed kalır.
+- Space sayfaları güncellenmedi; yerel konsolide öneri hazırlanır. Step 11.2 onayı yok.
+
+[Uzlaştırma kaydı](step10-9-main-reconciliation-report.md) ve
+[birleşik kanıt](step10-evidence/reconciliation/results.json) güncel baseline referansıdır.
+Aşağıdaki ilk completion oturumunun dosya/test kayıtları tarihseldir; daha sonraki
+kabul/yayınlama durumu bu devir bölümü ve güncel kontrol listesiyle açıklanır.
 
 ## 1. Development Step
 
@@ -119,7 +145,7 @@ bağımlılık güvenliği onayı iddia edilmez. Karmaşıklık analizi mimari k
 Coverage/Bandit test ortamında kurulu ve repo'da yapılandırılmış değildir;
 coverage yüzdesi veya statik güvenlik PASS sonucu üretilmedi.
 
-## 15. Test Results
+## 15. Test Results — ilk completion koşusu (tarihsel)
 
 | Kontrol | Sonuç | Exit |
 |---|---|---:|
@@ -157,7 +183,7 @@ testler ve inceleme bilinmeyen tüm hataların yokluğunu kanıtlamaz. Operasyon
 kararlar, formal SRS kabul kriterleri ve uygulanabilir bağımsız güvenlik kapıları
 açık kalır. Coverage/statik güvenlik ölçülmediği açıkça kayıtlıdır.
 
-## 19. Git Status
+## 19. Git Status — ilk completion oturumu (tarihsel)
 
 Dal feature/navigation-integration; orijinal worktree korunur. Birikimli durum
 5 tracked değişiklik + 43 untracked dosyadır. Source/test, doküman ve evidence
@@ -209,18 +235,15 @@ yöntemleri değişmedi. FR-001 ve SR-001–SR-004 Proposed kalır.
 
 ## 24. Formal Completion Readiness
 
-Pasif yazılım uygulaması kabul incelemesine hazırdır. Resmî tamamlanma, kullanıcı
-incelemesi/acceptance sınırı ve açık Step 9/operasyonel kapıların kaydına bağlıdır.
-Space'te Approved/Verified/Tamamlandı durumu verilmedi. Tam sistem ve gerçek uçuş
-güvenliği onaylanmış değildir. Kullanıcı ayrıca yetkilendirmedikçe Git commit yapılmaz.
+Pasif Step 10 yazılım kapsamı kullanıcı tarafından kabul edildi. Formal SRS/Space,
+Step 9 görev yürütme ve operasyonel güvenlik kapıları bu kabul ile kapatılmaz.
+PR taslak ve merge edilmemiştir; tam regresyon tek bilinen hatayı içerir.
 
 ## 25. Next Step
 
-[Step 11 hazırlık planı](step11-readiness-plan.md) hazırdır. Yol haritasındaki tam
-başlık "Perception ve sensör verisi arayüzleri". Ayrıntılı kabul kriterleri ve
-bağımlılıklar henüz belirlenmemiştir. İlk öneri, kullanıcı Step 10 raporunu kabul
-edip Step 11 geçişini açıkça onayladıktan sonra sensör kaynağı/tüketicisi sözleşmesini
-ve sentetik fixture'ları belirlemektir. Üretim kodu başlatılmadı.
+[Step 11 hazırlık planı](step11-readiness-plan.md) esas alınarak yalnız Step 11.1
+sensör veri sözleşmeleri ve sentetik testler ayrı feature worktree'de uygulanır.
+Kamera/sensör donanımı, aktif runtime adapter'ı veya Step 11.2 için yetki verilmedi.
 
 ## B. Kalan kapılar ve kabul kontrol listesi
 
@@ -229,14 +252,16 @@ ve sentetik fixture'ları belirlemektir. Üretim kodu başlatılmadı.
 - [x] Yeni Step 10 testlerinde hata yok; bilinen Step 9 hatası ayrı kaydedildi.
 - [x] Kaynak/kanıt metadata sanitizasyonu ve orijinal worktree kontrolü yapıldı.
 - [x] Operasyonel limitler uydurulmadı; açık riskler ayrı tutuldu.
-- [ ] Kullanıcı pasif Step 10 kabul kapsamını ve raporu onayladı.
+- [x] Kullanıcı pasif Step 10 kabul kapsamını ve raporu onayladı.
 - [ ] Step 9 görev yürütme/operasyonel güvenlik kapıları kapandı.
 - [ ] Gerekli formal gereksinim/risk/bağımsız onay kayıtları tamamlandı.
-- [ ] Ayrı yetkilendirmeyle Git teslimi/Space yayını yapıldı.
-- [ ] Kullanıcı Step 11 başlangıcını açıkça onayladı.
+- [x] Step 10.10 yetkisiyle feature GitHub yayını ve taslak PR güncellemesi yapıldı.
+- [ ] Space kabul/durum önerileri ayrıca uygulanıp doğrulandı.
+- [x] Kullanıcı yalnız Step 11.1 veri sözleşmeleri başlangıcını onayladı.
+- [ ] Step 11.2 veya sonraki uygulama için ayrı kullanıcı onayı alındı.
 
 ## C. Step 11 hazırlığı
 
-Planlama hazır, stage geçişi engelli/beklemede. Yeni sensör, kamera/ML bağımlılığı,
+Step 11.1 yetkilendirildi; sonraki aşamalar onay bekler. Yeni donanım, kamera/ML bağımlılığı,
 canlı bağlantı veya otonom kontrol eklenmedi. Yol haritası dışı özellikler mevcut
 gereksinimmiş gibi kabul edilmedi. Ayrıntılı öneriler ayrı readiness planındadır.
