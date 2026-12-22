@@ -1,3 +1,4 @@
+import math
 import time
 
 from pymavlink import mavutil
@@ -180,19 +181,29 @@ class DroneController:
 
 
 #read the arm status from the drone itself
-    def is_armed(self, timeout=5):
+    def is_armed(self, timeout: float =5.0) ->bool:
         
         if self.connection is None:
             raise RuntimeError("Drone is not connected.")
 
+        if not isinstance(timeout, (int, float)) or not math.isfinite(timeout):
+            raise ValueError("Timeout must be a finite positive number.")
+
+        if timeout <= 0:
+            raise ValueError("Timeout must be greater than zero.")
+
         deadline = time.monotonic() + timeout
 
-        while time.monotonic() < deadline:
+        while True:
+            remaining_time = deadline - time.monotonic()
+
+            if remaining_time <= 0:
+                break
+
             heartbeat = self.connection.recv_match(
-                type="HEARTBEAT",
-                blocking=True,
-                timeout=1
-            )
+            type="HEARTBEAT",
+            blocking=True,
+            timeout=min(1.0, remaining_time),)
 
             if heartbeat is None:
                 continue
@@ -203,18 +214,29 @@ class DroneController:
             if heartbeat.get_srcComponent() != self.connection.target_component:
                 continue
 
+            base_mode = getattr(heartbeat, "base_mode", None)
+
+            if (isinstance(base_mode, bool) or not isinstance(base_mode, int) or not 0 <= base_mode <= 255):
+                raise ValueError("Invalid HEARTBEAT base_mode.")
+
             return bool(
-                heartbeat.base_mode
-                & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED
-            )
+            base_mode & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED)
 
         raise TimeoutError("No heartbeat received.")
     
     
-    def set_flight_mode(self, mode, timeout=10):
+    def set_flight_mode(self, mode: str, timeout: float=10.0) -> bool:
         #max 10 sec for mode change confirmation
         if self.connection is None:
             raise RuntimeError("Drone is not connected.")
+
+
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int,float))
+            or not math.isfinite(timeout) or timeout <= 0
+        ):
+            raise ValueError("Timeout must be a finite positive number.")
 
         mode = mode.upper()
         #the ID of the relevant mode for MAVLink 
@@ -241,27 +263,31 @@ class DroneController:
 
         deadline = time.monotonic() + timeout
 
-        while time.monotonic() < deadline:
+        while True:
+            remaining_time = deadline - time.monotonic()
+
+            if remaining_time <= 0:
+                break
+
             heartbeat = self.connection.recv_match(
-                type="HEARTBEAT",
-                blocking=True,
-                timeout=1
-            )
+            type="HEARTBEAT",
+            blocking=True,
+            timeout=min(1.0, remaining_time),)
 
             if heartbeat is None:
-                continue
+                    continue
 
             if heartbeat.get_srcSystem() != self.connection.target_system:
-                continue
+                    continue
 
             if heartbeat.get_srcComponent() != self.connection.target_component:
-                continue
+                    continue
 
             current_mode = mavutil.mode_string_v10(heartbeat)
 
             if current_mode == mode:
-                print(f"Flight mode confirmed: {current_mode}")
-                return True
+                    print(f"Flight mode confirmed: {current_mode}")
+                    return True
 
         raise TimeoutError(
             f"Flight mode change to {mode} was not confirmed."
@@ -490,8 +516,6 @@ class DroneController:
         #%95 percent success level
         required_altitude = target_altitude * 0.95
 
-#print the altitude once per second
-        last_print_time = 0.0
 
         while time.monotonic() < deadline:
             message = self.connection.recv_match(
