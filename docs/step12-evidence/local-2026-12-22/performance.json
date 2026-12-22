@@ -1,0 +1,30 @@
+{
+  "python": "3.11.18 (main, Oct 26 2026, 18:15:19) [Clang 20.1.8 ]",
+  "calls_per_repeat": 10000,
+  "repeats": 3,
+  "single_synthetic_source_only": true,
+  "operational_threshold": null,
+  "seconds_per_10000": {
+    "sensor": [
+      0.007568458095192909,
+      0.007767958100885153,
+      0.007681667106226087
+    ],
+    "perception": [
+      0.018415624974295497,
+      0.018349333899095654,
+      0.018254457972943783
+    ],
+    "landing_target": [
+      0.03679129108786583,
+      0.03762033302336931,
+      0.03720612498000264
+    ],
+    "dock": [
+      0.018569292034953833,
+      0.01918775006197393,
+      0.01876549981534481
+    ]
+  },
+  "_publication_note": "Historical integrated-development evidence; paths sanitized. Actual PR-tree checks are in docs/publication/step12-validation.json."
+}
