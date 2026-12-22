@@ -15,6 +15,26 @@ from autonomy.mission_manager import MissionManager, MissionState
 Telemetry = tuple[DroneController, MagicMock, list[object]]
 
 
+def _assert_start_rejected(
+    manager: MissionManager, controller: MagicMock, coordinator: MissionCoordinator
+) -> None:
+    """Configured flight outcomes must remain unreachable for unsupported starts."""
+    before_calls = list(controller.mock_calls)
+    before_reason = manager.failure_reason
+    before_recovery = coordinator.last_recovery
+    before_status = coordinator.monitoring_status
+    with pytest.raises(NotImplementedError, match="Mission execution is not implemented yet"):
+        coordinator.start_mission(5.0)
+    assert controller.mock_calls == before_calls
+    assert manager.state is MissionState.READY
+    assert manager.failure_reason == before_reason
+    assert coordinator.last_recovery is before_recovery
+    after_status = coordinator.monitoring_status
+    assert after_status.enabled == before_status.enabled
+    assert after_status.intervention_pending == before_status.intervention_pending
+    assert after_status.pending_incidents == before_status.pending_incidents
+
+
 def message(
     kind: str, system: int = 1, component: int = 1, **fields: object
 ) -> SimpleNamespace:
@@ -287,7 +307,7 @@ def test_get_mode_rejects_unknown_mode(telemetry: Telemetry, mode: object) -> No
 
 @pytest.mark.parametrize("armed", [True, False, None])
 @pytest.mark.parametrize("error_type", [RuntimeError, TimeoutError, ConnectionError])
-def test_takeoff_exception_records_arm_state_without_masking_error(
+def test_unsupported_start_preempts_takeoff_exception_records_arm_state_without_masking_error(
     armed: bool | None, error_type: type[Exception]
 ) -> None:
     manager = MissionManager()
@@ -299,20 +319,10 @@ def test_takeoff_exception_records_arm_state_without_masking_error(
     controller.takeoff.side_effect = error
     controller.is_armed.return_value = armed
     coordinator = MissionCoordinator(manager, controller)
-    with pytest.raises(error_type) as raised:
-        coordinator.start_mission(10.0)
-    assert raised.value is error
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "TAKEOFF failed" in manager.failure_reason
-    assert (
-        "ARM state could not be confirmed" if armed is None else "ARMED"
-    ) in manager.failure_reason
-    controller.is_armed.assert_called_once_with()
-    controller.recover_landing.assert_not_called()
+    _assert_start_rejected(manager, controller, coordinator)
 
 
-def test_altitude_and_recovery_errors_both_survive_in_diagnostics() -> None:
+def test_unsupported_start_preempts_altitude_and_recovery_errors_both_survive_in_diagnostics() -> None:
     manager = MissionManager()
     manager.prepare()
     controller = MagicMock()
@@ -325,13 +335,7 @@ def test_altitude_and_recovery_errors_both_survive_in_diagnostics() -> None:
     recovery_error = ConnectionError("Recovery transport unavailable")
     controller.recover_landing.side_effect = recovery_error
     coordinator = MissionCoordinator(manager, controller)
-    with pytest.raises(RuntimeError, match="altitude telemetry error") as raised:
-        coordinator.start_mission(10.0)
-    assert raised.value.__cause__ is recovery_error
-    assert manager.failure_reason is not None
-    assert "Malformed altitude payload" in manager.failure_reason
-    assert "Recovery transport unavailable" in manager.failure_reason
-    assert manager.state is MissionState.FAILED
+    _assert_start_rejected(manager, controller, coordinator)
 
 
 @pytest.mark.parametrize(
@@ -448,7 +452,7 @@ def test_altitude_requires_target_threshold(telemetry: Telemetry) -> None:
 
 
 @pytest.mark.parametrize("mode", ["LAND", "RTL", "SMART_RTL", None])
-def test_post_takeoff_mode_change_never_reissues_guided(mode: object) -> None:
+def test_unsupported_start_preempts_post_takeoff_mode_change_never_reissues_guided(mode: object) -> None:
     manager = MissionManager()
     manager.prepare()
     controller = MagicMock()
@@ -458,11 +462,7 @@ def test_post_takeoff_mode_change_never_reissues_guided(mode: object) -> None:
     controller.wait_until_altitude.return_value = True
     controller.get_flight_mode.return_value = mode
     coordinator = MissionCoordinator(manager, controller)
-    with pytest.raises(RuntimeError, match="GUIDED mode lost after takeoff"):
-        coordinator.start_mission(10.0)
-    assert manager.state is MissionState.FAILED
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.recover_landing.assert_not_called()
+    _assert_start_rejected(manager, controller, coordinator)
 
 
 @pytest.mark.parametrize(

@@ -1,7 +1,6 @@
 """Caller-driven flight observation and reporting, without control authority."""
 
 import logging
-import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -9,7 +8,9 @@ from enum import Enum, auto
 from threading import Lock, RLock
 from typing import Protocol
 
+from numeric_validation import is_finite_number
 from telemetry.flight_observation import FlightObservation
+from telemetry.observation_validation import observation_issues
 from telemetry.ownership import TelemetryBusyError
 
 logger = logging.getLogger(__name__)
@@ -86,7 +87,7 @@ class FlightSupervisor:
         if (
             isinstance(value, bool)
             or not isinstance(value, (int, float))
-            or not math.isfinite(value)
+            or not is_finite_number(value)
             or value <= 0
         ):
             raise ValueError("Observation duration must be a finite positive number.")
@@ -172,16 +173,13 @@ class FlightSupervisor:
 
     def _evaluate(self, observation: FlightObservation) -> SafetyReport:
         now = self._clock()
+        if not is_finite_number(now) or now < 0:
+            raise ValueError("Invalid observation clock.")
         events: list[SafetyEvent] = []
+        issues = observation_issues(observation)
         times = (observation.heartbeat_received_at, observation.position_received_at)
         invalid_times = any(
-            received is not None
-            and (
-                isinstance(received, bool)
-                or not isinstance(received, (int, float))
-                or not math.isfinite(received)
-            )
-            for received in times
+            name in issues for name in ("HEARTBEAT_RECEIVED_AT", "POSITION_RECEIVED_AT")
         )
         if observation.heartbeat_received_at is None:
             events.append(SafetyEvent.HEARTBEAT_MISSING)
@@ -190,13 +188,7 @@ class FlightSupervisor:
             for received in times
         ):
             events.append(SafetyEvent.TELEMETRY_STALE)
-        altitude = observation.relative_altitude
-        invalid_position = observation.position_received_at is not None and (
-            isinstance(altitude, bool)
-            or not isinstance(altitude, (int, float))
-            or not math.isfinite(altitude)
-        )
-        if observation.invalid_messages or invalid_times or invalid_position:
+        if observation.invalid_messages or issues:
             events.append(SafetyEvent.INVALID_TELEMETRY)
         if observation.flight_mode != self._expected_mode:
             events.append(SafetyEvent.UNEXPECTED_MODE)

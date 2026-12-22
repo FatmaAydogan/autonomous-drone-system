@@ -1,9 +1,9 @@
-import math
 import time
 from dataclasses import replace
 
 from pymavlink import mavutil
 
+from numeric_validation import is_finite_number
 from telemetry.flight_observation import FlightObservation, PositionSnapshot
 from telemetry.ownership import TelemetryOwnership, telemetry_operation
 
@@ -14,7 +14,7 @@ def validate_positive_number(value: float, name: str) -> None:
     if (
         isinstance(value, bool)
         or not isinstance(value, (int, float))
-        or not math.isfinite(value)
+        or not is_finite_number(value)
         or value <= 0
     ):
         raise ValueError(f"{name} must be a finite positive number.")
@@ -232,7 +232,7 @@ class DroneController:
         if (
             isinstance(timeout, bool)
             or not isinstance(timeout, (int, float))
-            or not math.isfinite(timeout)
+            or not is_finite_number(timeout)
             or timeout <= 0
         ):
             raise ValueError("Timeout must be a finite positive number.")
@@ -276,7 +276,7 @@ class DroneController:
         if self.connection is None:
             raise RuntimeError("Drone is not connected.")
 
-        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout):
+        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not is_finite_number(timeout):
             raise ValueError("Timeout must be a finite positive number.")
 
         if timeout <= 0:
@@ -328,7 +328,7 @@ class DroneController:
         if (
             isinstance(timeout, bool)
             or not isinstance(timeout, (int,float))
-            or not math.isfinite(timeout) or timeout <= 0
+            or not is_finite_number(timeout) or timeout <= 0
         ):
             raise ValueError("Timeout must be a finite positive number.")
 
@@ -641,7 +641,7 @@ class DroneController:
         if (
             isinstance(timeout, bool)
             or not isinstance(timeout, (int, float))
-            or not math.isfinite(timeout)
+            or not is_finite_number(timeout)
             or timeout <= 0
         ):
             raise ValueError("Timeout must be a finite positive number.")
@@ -729,7 +729,7 @@ class DroneController:
         if (
             isinstance(timeout, bool)
             or not isinstance(timeout, (int, float))
-            or not math.isfinite(timeout)
+            or not is_finite_number(timeout)
             or timeout <= 0
         ):
             raise ValueError("Timeout must be a finite positive number.")
@@ -847,7 +847,7 @@ class DroneController:
         if (
             isinstance(timeout, bool)
             or not isinstance(timeout, (int, float))
-            or not math.isfinite(timeout)
+            or not is_finite_number(timeout)
             or timeout <= 0
         ):
             raise ValueError("Timeout must be a finite positive number.")

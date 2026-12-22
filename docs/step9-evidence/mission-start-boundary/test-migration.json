@@ -1,0 +1,245 @@
+{
+  "_publication_note": "Historical integrated-development evidence; paths sanitized, not validation of the isolated PR tree.",
+  "migrations": [
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_requires_guided_mode_confirmation",
+      "current": "test_unsupported_start_preempts_start_mission_requires_guided_mode_confirmation"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_reports_unimplemented_execution",
+      "current": "test_unsupported_start_preempts_start_mission_reports_unimplemented_execution"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_fails_when_guided_mode_is_rejected",
+      "current": "test_unsupported_start_preempts_start_mission_fails_when_guided_mode_is_rejected"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_fails_when_arming_is_rejected",
+      "current": "test_unsupported_start_preempts_start_mission_fails_when_arming_is_rejected"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_stops_when_guided_mode_times_out",
+      "current": "test_unsupported_start_preempts_start_mission_stops_when_guided_mode_times_out"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_stops_when_arming_times_out",
+      "current": "test_unsupported_start_preempts_start_mission_stops_when_arming_times_out"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_fails_when_takeoff_is_rejected",
+      "current": "test_unsupported_start_preempts_start_mission_fails_when_takeoff_is_rejected"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_stops_when_takeoff_times_out",
+      "current": "test_unsupported_start_preempts_start_mission_stops_when_takeoff_times_out"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_stops_when_altitude_verification_times_out",
+      "current": "test_unsupported_start_preempts_start_mission_stops_when_altitude_verification_times_out"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_fails_when_altitude_is_not_confirmed",
+      "current": "test_unsupported_start_preempts_start_mission_fails_when_altitude_is_not_confirmed"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_requests_recovery_after_altitude_timeout",
+      "current": "test_unsupported_start_preempts_start_mission_requests_recovery_after_altitude_timeout"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_reports_recovery_failure",
+      "current": "test_unsupported_start_preempts_start_mission_reports_recovery_failure"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_rejects_unconfirmed_recovery",
+      "current": "test_unsupported_start_preempts_start_mission_rejects_unconfirmed_recovery"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_requests_recovery_after_altitude_connection_error",
+      "current": "test_unsupported_start_preempts_start_mission_requests_recovery_after_altitude_connection_error"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_reports_recovery_failure_after_connection_loss",
+      "current": "test_unsupported_start_preempts_start_mission_reports_recovery_failure_after_connection_loss"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_unimplemented_mission_requests_recovery_after_takeoff",
+      "current": "test_unsupported_start_preempts_unimplemented_mission_requests_recovery_after_takeoff"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_unimplemented_mission_rejects_unconfirmed_recovery",
+      "current": "test_unsupported_start_preempts_unimplemented_mission_rejects_unconfirmed_recovery"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_does_not_land_when_takeoff_is_rejected",
+      "current": "test_unsupported_start_preempts_start_mission_does_not_land_when_takeoff_is_rejected"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_checks_armed_state_after_takeoff_rejection",
+      "current": "test_unsupported_start_preempts_start_mission_checks_armed_state_after_takeoff_rejection"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_records_armed_state_after_takeoff_rejection",
+      "current": "test_unsupported_start_preempts_start_mission_records_armed_state_after_takeoff_rejection"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_rejects_unknown_armed_state_after_takeoff_rejection",
+      "current": "test_unsupported_start_preempts_start_mission_rejects_unknown_armed_state_after_takeoff_rejection"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_records_disarmed_state_after_takeoff_rejection",
+      "current": "test_unsupported_start_preempts_start_mission_records_disarmed_state_after_takeoff_rejection"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_does_not_enter_running_when_takeoff_rejected",
+      "current": "test_unsupported_start_preempts_start_mission_does_not_enter_running_when_takeoff_rejected"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_does_not_enter_running_when_arming_fails",
+      "current": "test_unsupported_start_preempts_start_mission_does_not_enter_running_when_arming_fails"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_does_not_enter_running_when_altitude_unconfirmed",
+      "current": "test_unsupported_start_preempts_start_mission_does_not_enter_running_when_altitude_unconfirmed"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_does_not_enter_running_after_altitude_timeout",
+      "current": "test_unsupported_start_preempts_start_mission_does_not_enter_running_after_altitude_timeout"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_does_not_enter_running_after_altitude_connection_loss",
+      "current": "test_unsupported_start_preempts_start_mission_does_not_enter_running_after_altitude_connection_loss"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_keeps_execution_disabled_after_altitude_confirmation",
+      "current": "test_unsupported_start_preempts_start_mission_keeps_execution_disabled_after_altitude_confirmation"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_records_recovery_connection_error",
+      "current": "test_unsupported_start_preempts_start_mission_records_recovery_connection_error"
+    },
+    {
+      "file": "tests/test_mission_coordinator.py",
+      "previous": "test_start_mission_rejects_mode_change_after_takeoff",
+      "current": "test_unsupported_start_preempts_start_mission_rejects_mode_change_after_takeoff"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_cancel_during_guided_verification_prevents_arm",
+      "current": "test_unsupported_start_preempts_cancel_during_guided_verification_prevents_arm"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_late_cancel_requires_operator_and_stops_next_startup_step",
+      "current": "test_unsupported_start_preempts_late_cancel_requires_operator_and_stops_next_startup_step"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_cancel_during_recovery_does_not_start_conflicting_recovery",
+      "current": "test_unsupported_start_preempts_cancel_during_recovery_does_not_start_conflicting_recovery"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_cancel_during_altitude_failure_does_not_authorize_recovery",
+      "current": "test_unsupported_start_preempts_cancel_during_altitude_failure_does_not_authorize_recovery"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_external_terminal_transition_is_not_overwritten",
+      "current": "test_unsupported_start_preempts_external_terminal_transition_is_not_overwritten"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_startup_interrupt_is_recorded_without_automatic_disarm",
+      "current": "test_unsupported_start_preempts_startup_interrupt_is_recorded_without_automatic_disarm"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_recovery_interrupt_records_context_and_releases_ownership",
+      "current": "test_unsupported_start_preempts_recovery_interrupt_records_context_and_releases_ownership"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_reentrant_start_is_rejected_before_a_second_command",
+      "current": "test_unsupported_start_preempts_reentrant_start_is_rejected_before_a_second_command"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_reentrant_recovery_does_not_send_another_command",
+      "current": "test_unsupported_start_preempts_reentrant_recovery_does_not_send_another_command"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_unconfirmed_recovery_report_never_claims_landing",
+      "current": "test_unsupported_start_preempts_unconfirmed_recovery_report_never_claims_landing"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_shutdown_after_arm_does_not_close_transport_or_start_recovery",
+      "current": "test_unsupported_start_preempts_shutdown_after_arm_does_not_close_transport_or_start_recovery"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_supervisor_does_not_unlock_running_guard",
+      "current": "test_unsupported_start_preempts_supervisor_does_not_unlock_running_guard"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_recovery_exception_is_retained_in_report_and_failure_reason",
+      "current": "test_unsupported_start_preempts_recovery_exception_is_retained_in_report_and_failure_reason"
+    },
+    {
+      "file": "tests/test_mission_lifecycle_supervision.py",
+      "previous": "test_periodic_monitoring_survives_cancellation_during_existing_recovery",
+      "current": "test_unsupported_start_preempts_periodic_monitoring_survives_cancellation_during_existing_recovery"
+    },
+    {
+      "file": "tests/test_mission_runtime_supervision.py",
+      "previous": "test_runtime_supervision_does_not_remove_execution_guard",
+      "current": "test_unsupported_start_preempts_runtime_supervision_does_not_remove_execution_guard"
+    },
+    {
+      "file": "tests/test_step9_safety.py",
+      "previous": "test_takeoff_exception_records_arm_state_without_masking_error",
+      "current": "test_unsupported_start_preempts_takeoff_exception_records_arm_state_without_masking_error"
+    },
+    {
+      "file": "tests/test_step9_safety.py",
+      "previous": "test_altitude_and_recovery_errors_both_survive_in_diagnostics",
+      "current": "test_unsupported_start_preempts_altitude_and_recovery_errors_both_survive_in_diagnostics"
+    },
+    {
+      "file": "tests/test_step9_safety.py",
+      "previous": "test_post_takeoff_mode_change_never_reissues_guided",
+      "current": "test_unsupported_start_preempts_post_takeoff_mode_change_never_reissues_guided"
+    }
+  ]
+}

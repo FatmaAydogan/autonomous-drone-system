@@ -8,7 +8,9 @@ from typing import Protocol
 
 from autonomy.flight_supervisor import FlightSupervisor, SafetyEvent, SafetyReport
 from autonomy.mission_manager import MissionManager, MissionState
+from numeric_validation import is_finite_number
 from telemetry.flight_observation import FlightObservation
+from telemetry.observation_validation import observation_issues
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +49,7 @@ class MonitoringConfig:
             if (
                 isinstance(value, bool)
                 or not isinstance(value, (int, float))
-                or not math.isfinite(value)
+                or not is_finite_number(value)
                 or value < 0
                 or (name != "max_schedule_lateness" and value == 0)
             ):
@@ -257,7 +259,7 @@ class MissionCoordinator:
                     )
                 now = time.monotonic()
                 if (
-                    not math.isfinite(now + config.observation_interval)
+                    not is_finite_number(now + config.observation_interval)
                     or now + config.observation_interval <= now
                 ):
                     raise ValueError(
@@ -461,10 +463,15 @@ class MissionCoordinator:
             observation.heartbeat_received_at,
             observation.position_received_at,
         )
+        if (
+            observation_issues(observation, require_known_state=True)
+            or observation.invalid_messages
+        ):
+            raise ValueError("Invalid flight observation fields.")
         if any(
             isinstance(value, bool)
             or not isinstance(value, (int, float))
-            or not math.isfinite(value)
+            or not is_finite_number(value)
             for value in times
         ):
             raise ValueError("Invalid observation timestamps.")
@@ -853,6 +860,8 @@ class MissionCoordinator:
         self._manager.prepare()
 
         try:
+            # A stop/shutdown may arrive while logical preparation is finishing.
+            self._check_start_allowed()
             self._controller.connect()
             self._check_start_allowed()
 
@@ -920,6 +929,12 @@ class MissionCoordinator:
         self,
         altitude: float | None = None,
     ) -> MissionState:
+        """Reject unsupported execution without commands or lifecycle mutation.
+
+        Existing state, altitude, closed and busy validation retain precedence.
+        A valid request raises NotImplementedError and leaves READY, failure
+        reason, monitoring, incidents and the borrowed transport unchanged.
+        """
         if self._closed:
             raise RuntimeError("Mission coordinator is closed.")
         if not self._operation_lock.acquire(blocking=False):
@@ -937,112 +952,22 @@ class MissionCoordinator:
             altitude is None
             or isinstance(altitude, bool)
             or not isinstance(altitude, (int, float))
-            or not math.isfinite(altitude)
+            or not is_finite_number(altitude)
             or altitude <= 0
         ):
             raise ValueError("Takeoff altitude must be a finite positive number.")
 
-        takeoff_context = ""
-        try:
-            self._check_start_allowed()
-            guided_confirmed = self._controller.set_flight_mode("GUIDED")
-
-            if guided_confirmed is not True:
-                raise RuntimeError("GUIDED mode verification failed.")
-
-            self._check_start_allowed(before_arm=True)
-            armed_confirmed = self._controller.arm()
-
-            if armed_confirmed is not True:
-                raise RuntimeError("ARM verification failed.")
-
-            self._check_start_allowed(before_takeoff=True)
-            try:
-                takeoff_accepted = self._controller.takeoff(altitude)
-            except Exception:
-                takeoff_context = f" {self._takeoff_arm_state()}"
-                raise
-
-            if takeoff_accepted is not True:
-                raise RuntimeError(
-                    f"TAKEOFF verification failed: {self._takeoff_arm_state()}"
+        # Unsupported execution is a rejected request, not a mission failure.
+        # Never enter startup/recovery or acquire the borrowed telemetry stream.
+        with self._lifecycle_lock:
+            if self._closed or self._stop_requested.is_set():
+                raise MissionCancellationRequested(
+                    "Mission startup stopped before ARM attempt."
                 )
-
-            self._check_start_allowed()
-            try:
-                altitude_confirmed = self._controller.wait_until_altitude(altitude)
-
-            except (MissionCancellationRequested, MissionPolicyRequired):
-                raise
-            except Exception as error:
-                try:
-                    self._check_start_allowed()
-                except (
-                    MissionPolicyRequired,
-                    MissionCancellationRequested,
-                ) as stop_error:
-                    raise MissionPolicyRequired(
-                        f"{stop_error} Original altitude error: {type(error).__name__}: {error}"
-                    ) from error
-                if isinstance(error, TimeoutError):
-                    context = "altitude timeout"
-                elif isinstance(error, ConnectionError):
-                    context = "altitude connection error"
-                else:
-                    context = "altitude telemetry error"
-                self._recover_after_altitude_failure(context, error)
-                raise
-
-            self._check_start_allowed()
-            if altitude_confirmed is not True:
-                self._recover_after_altitude_failure("altitude verification failure")
-                raise RuntimeError("Altitude verification failed.")
-
-            self._check_start_allowed()
-            current_mode = self._controller.get_flight_mode()
-
-            if current_mode != "GUIDED":
-                raise RuntimeError("GUIDED mode lost after takeoff.")
-            self._check_start_allowed()
-
-        except KeyboardInterrupt:
-            recovery_detail = (
-                f" Recovery: {self._last_recovery.diagnostic}"
-                if self._last_recovery is not None
-                else ""
+            if self._manager.state is not MissionState.READY:
+                raise RuntimeError("Mission can only start from READY.")
+            logger.warning(
+                "Mission execution rejected before flight commands.",
+                extra={"event": "mission_execution_unsupported"},
             )
-            self._record_failure(
-                f"Mission start interrupted: KeyboardInterrupt. Vehicle state may be unsafe or unknown.{recovery_detail}"
-            )
-            raise
-        except Exception as exc:
-            reason = str(exc).strip() or type(exc).__name__
-            self._record_failure(f"Mission start failed: {reason}{takeoff_context}")
-            raise
-
-        reason = "Mission execution is not implemented yet."
-
-        try:
-            recovery_confirmed = self._run_recovery()
-        except KeyboardInterrupt:
-            self._record_failure(
-                f"{reason} Landing recovery interrupted: KeyboardInterrupt. Vehicle state may be unsafe or unknown."
-            )
-            raise
-        except Exception as recovery_error:
-            failure_reason = f"{reason} Landing recovery failed: {recovery_error}"
-            self._record_failure(failure_reason)
-            raise RuntimeError(failure_reason) from recovery_error
-
-        if recovery_confirmed is not True:
-            failure_reason = f"{reason} Landing recovery was not confirmed."
-            self._record_failure(failure_reason)
-            raise RuntimeError(failure_reason)
-
-        if self._stop_requested.is_set():
-            failure_reason = f"{reason} Cancellation or shutdown was requested during recovery; operator intervention is required."
-            self._record_failure(failure_reason)
-            raise MissionPolicyRequired(failure_reason)
-
-        self._record_failure(reason)
-        raise NotImplementedError(reason)
+            raise NotImplementedError("Mission execution is not implemented yet.")

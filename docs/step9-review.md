@@ -1,5 +1,20 @@
 # Step 9 — Geliştirme ve devir raporu
 
+> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step9-validation.json). Operational flight was not tested.
+
+
+
+> 22.12.2026 lifecycle contract eki: Saf eligibility/event değerlendirmesi ve
+> onay bekleyen politika kaydı eklendi. Canlı execution ve erken guard değişmedi.
+> Güncel geliştirme/doğrulama: [Lifecycle and Safety Contract Report](step9-lifecycle-safety-contract-report.md).
+
+
+> 22.12.2026 güncellemesi: Bu belgenin aşağıdaki başlangıç akışı ve test sayıları
+> tarihsel incelemeye aittir. Unsupported start artık uçuş komutlarından önce
+> reddedilir ve READY korunur. Güncel sözleşme ve gerçek worktree test kanıtı:
+> [Mission Start Safety Boundary Completion Report](step9-mission-start-safety-boundary-report.md).
+
+
 Bu belge ilk incelemenin tarihsel kaydıdır. Aynı gün yapılan devam çalışmasının
 güncel sonucu ve eklenen gözlem/yaşam döngüsü kodu
 [Safety Supervision Development Report](step9-supervision-report.md) içindedir.
