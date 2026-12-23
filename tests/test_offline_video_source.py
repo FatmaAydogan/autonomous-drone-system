@@ -182,3 +182,16 @@ def test_each_video_frame_gets_its_own_delivery_time(tmp_path, monkeypatch):
         assert list(frames) == []
 
     capture.release.assert_called_once()
+
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [(11.0, "available"), (12.0, "available"), (13.0, "stale")],
+)
+def test_video_frame_status_uses_original_receipt_time(now, expected):
+    pixels = np.zeros((2, 3, 3), dtype=np.uint8)
+    frame = offline_video_source.DecodedVideoFrame(
+        pixels=pixels, received_at=10.0
+    )
+
+    assert frame.status(now=now, max_age_s=2.0) == expected
+    assert frame.received_at == 10.0

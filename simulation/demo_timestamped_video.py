@@ -1,4 +1,5 @@
 import argparse
+import time
 from pathlib import Path
 
 from perception.offline_video_source import open_timestamped_video_frames
@@ -25,9 +26,11 @@ def main(argv: list[str] | None = None) -> None:
         with open_timestamped_video_frames(args.video_path) as frames:
             for count, frame in enumerate(frames, start=1):
                 height, width = frame.pixels.shape[:2]
+                status = frame.status(now=time.monotonic(), max_age_s=2.0)
                 print(
                     f"Frame {count} | Size: {width} x {height} | "
-                    f"Local received at: {frame.received_at:.6f} s"
+                    f"Local received at: {frame.received_at:.6f} s | "
+                    f"Status: {status}"
                 )
                 if count >= args.max_frames:
                     break

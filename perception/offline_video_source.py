@@ -1,6 +1,9 @@
 from pathlib import Path
 from collections.abc import Iterator
 from contextlib import contextmanager
+from typing import Literal
+
+from perception.camera_frame_status import classify_frame_receipt
 
 import cv2
 import numpy as np
@@ -59,6 +62,15 @@ class DecodedVideoFrame:
 
     pixels: NDArray[np.uint8]
     received_at: float
+
+    def status(
+        self, *, now: float, max_age_s: float
+    ) -> Literal["available", "stale", "missing"]:
+        return classify_frame_receipt(
+            received_at=self.received_at,
+            now=now,
+            max_age_s=max_age_s,
+        )
 
 
 @contextmanager

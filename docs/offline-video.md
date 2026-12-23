@@ -76,3 +76,16 @@ integer. The source is released when the limit is reached.
 
 Frames are decoded as quickly as the reader supplies them. Delivery
 times are not the video's playback or capture timestamps.
+
+## Frame freshness and demo errors
+
+The timestamped demo prints each frame's receipt-age status using a
+two-second limit. This measures time since local delivery, not the
+age of the original camera measurement.
+
+If no frames are decoded, the demo prints an error and exits with
+status `1`. Reported read errors also produce status `1`. The video
+source is released when processing stops, including error cases.
+
+A failed OpenCV read may end iteration without identifying whether
+the cause was normal end-of-file or a decoding problem.
