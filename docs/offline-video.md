@@ -63,3 +63,16 @@ timestamp. Reading the same file again produces new local delivery times.
 The frame fields cannot be reassigned normally, but the pixel array
 remains mutable. Keep iteration inside the `with` block so the video
 source is released when processing ends.
+
+## Run the timestamped video demo
+
+```bash
+python3 -m simulation.demo_timestamped_video "/path/to/video.avi" --max-frames 2
+```
+
+The demo prints the frame number, dimensions, and local delivery time.
+It reads at most 10 frames by default. `--max-frames` must be a positive
+integer. The source is released when the limit is reached.
+
+Frames are decoded as quickly as the reader supplies them. Delivery
+times are not the video's playback or capture timestamps.
