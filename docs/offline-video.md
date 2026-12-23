@@ -134,3 +134,27 @@ The result does not identify obstacles or safe landing locations.
 Only receipt-current frames are processed. Receipt age is checked again
 after detection; if the frame has expired, its image and detection are
 hidden. Detection and annotations preserve the source pixels.
+
+### Detect a declared ArUco target
+
+```bash
+python3 -m simulation.demo_video_preview "/path/to/video.avi" --aruco-id 7
+```
+
+The detector uses `DICT_4X4_50` and accepts target IDs from 0 to 49.
+It outlines the expected marker and marks its projected center in pixels.
+Image coordinates start at the top-left corner, with x increasing rightward
+and y increasing downward.
+
+Other marker IDs are ignored. No matching marker produces `not found`.
+Multiple markers with the expected ID are ambiguous: the preview reports
+an error and exits with status 1.
+
+Only receipt-current frames are processed. Freshness is checked again
+after detection; expired images and results are hidden. Source pixels
+remain unchanged.
+
+`--aruco-id` and `--detect-green` cannot be used together.
+This prototype does not estimate distance or vehicle pose, verify a safe
+landing area, or send landing commands. Synthetic tests do not establish
+performance with a physical camera.

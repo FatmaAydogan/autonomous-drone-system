@@ -208,3 +208,154 @@ def test_missing_green_region_is_reported_without_drawing(
     ]
     assert labels[-1] == "Green region: not found"
     assert preview["closed"]
+
+def test_aruco_target_is_drawn_on_copy(preview, monkeypatch):
+    from perception.aruco_target import ArucoTarget
+
+    pixels = np.full((100, 200, 3), 123, dtype=np.uint8)
+    original = pixels.copy()
+    preview["frames"] = [
+        DecodedVideoFrame(pixels=pixels, received_at=12.0)
+    ]
+    target = ArucoTarget(
+        marker_id=7,
+        corners_px=((20, 20), (60, 20), (60, 60), (20, 60)),
+    )
+    detector = Mock(return_value=target)
+    monkeypatch.setattr(demo, "find_aruco_target", detector)
+    outline = Mock()
+    center = Mock()
+    monkeypatch.setattr(demo.cv2, "polylines", outline)
+    monkeypatch.setattr(demo.cv2, "drawMarker", center)
+
+    demo.main(["example.avi", "--aruco-id", "7"])
+
+    detector.assert_called_once()
+    assert detector.call_args.args[0] is pixels
+    assert detector.call_args.kwargs == {"expected_id": 7}
+
+    shown = demo.cv2.imshow.call_args.args[1]
+    assert outline.call_args.args[0] is shown
+    assert center.call_args.args[0] is shown
+    assert center.call_args.args[1] == (40, 40)
+    assert not np.shares_memory(shown, pixels)
+    np.testing.assert_array_equal(pixels, original)
+
+    labels = [call.args[1] for call in demo.cv2.putText.call_args_list]
+    assert "ArUco ID 7: found" in labels
+    assert preview["closed"]
+
+
+def test_missing_aruco_target_has_no_annotation(preview, monkeypatch):
+    preview["frames"] = [
+        DecodedVideoFrame(
+            pixels=np.zeros((100, 200, 3), dtype=np.uint8),
+            received_at=12.0,
+        )
+    ]
+    monkeypatch.setattr(demo, "find_aruco_target", Mock(return_value=None))
+    outline = Mock()
+    center = Mock()
+    monkeypatch.setattr(demo.cv2, "polylines", outline)
+    monkeypatch.setattr(demo.cv2, "drawMarker", center)
+
+    demo.main(["example.avi", "--aruco-id", "7"])
+
+    outline.assert_not_called()
+    center.assert_not_called()
+    labels = [call.args[1] for call in demo.cv2.putText.call_args_list]
+    assert labels[-1] == "ArUco ID 7: not found"
+
+
+def test_stale_frame_is_not_sent_to_aruco_detector(preview, monkeypatch):
+    preview["frames"] = [
+        DecodedVideoFrame(
+            pixels=np.full((100, 200, 3), 123, dtype=np.uint8),
+            received_at=10.0,
+        )
+    ]
+    detector = Mock()
+    monkeypatch.setattr(demo, "find_aruco_target", detector)
+
+    demo.main(["example.avi", "--aruco-id", "7"])
+
+    detector.assert_not_called()
+    shown = demo.cv2.imshow.call_args.args[1]
+    assert np.all(shown == 0)
+
+
+def test_frame_expiring_during_aruco_detection_is_hidden(
+    preview, monkeypatch
+):
+    from perception.aruco_target import ArucoTarget
+
+    clock = [13.0]
+    monkeypatch.setattr(demo.time, "monotonic", lambda: clock[0])
+    preview["frames"] = [
+        DecodedVideoFrame(
+            pixels=np.full((100, 200, 3), 123, dtype=np.uint8),
+            received_at=12.0,
+        )
+    ]
+
+    def slow_detection(pixels, *, expected_id):
+        clock[0] = 16.0
+        return ArucoTarget(
+            marker_id=expected_id,
+            corners_px=((20, 20), (60, 20), (60, 60), (20, 60)),
+        )
+
+    monkeypatch.setattr(demo, "find_aruco_target", slow_detection)
+    outline = Mock()
+    center = Mock()
+    monkeypatch.setattr(demo.cv2, "polylines", outline)
+    monkeypatch.setattr(demo.cv2, "drawMarker", center)
+
+    demo.main(["example.avi", "--aruco-id", "7"])
+
+    outline.assert_not_called()
+    center.assert_not_called()
+    shown = demo.cv2.imshow.call_args.args[1]
+    assert np.all(shown == 0)
+    labels = [call.args[1] for call in demo.cv2.putText.call_args_list]
+    assert labels[-1] == "ArUco ID 7: skipped: stale frame"
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        ["--aruco-id=-1"],
+        ["--aruco-id=50"],
+        ["--detect-green", "--aruco-id", "7"],
+    ],
+)
+def test_invalid_detection_options_fail_before_opening_source(
+    preview, options
+):
+    with pytest.raises(SystemExit) as error:
+        demo.main(["example.avi", *options])
+
+    assert error.value.code == 2
+    assert not preview["closed"]
+    demo.cv2.namedWindow.assert_not_called()
+
+
+def test_duplicate_aruco_targets_fail_and_close_source(preview, monkeypatch):
+    preview["frames"] = [
+        DecodedVideoFrame(
+            pixels=np.zeros((100, 200, 3), dtype=np.uint8),
+            received_at=12.0,
+        )
+    ]
+    monkeypatch.setattr(
+        demo,
+        "find_aruco_target",
+        Mock(side_effect=ValueError("Multiple markers have the expected ID.")),
+    )
+
+    with pytest.raises(SystemExit) as error:
+        demo.main(["example.avi", "--aruco-id", "7"])
+
+    assert error.value.code == 1
+    assert preview["closed"]
+    demo.cv2.imshow.assert_not_called()

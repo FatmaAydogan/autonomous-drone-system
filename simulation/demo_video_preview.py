@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from perception.aruco_target import find_aruco_target
 from perception.green_region import find_green_region
 from perception.offline_video_source import open_timestamped_video_frames
 
@@ -21,15 +22,26 @@ def main(argv: list[str] | None = None) -> None:
         description="Preview a local video with local receipt-age information."
     )
     parser.add_argument("video_path", type=Path)
-    parser.add_argument(
+
+    detection = parser.add_mutually_exclusive_group()
+    detection.add_argument(
         "--detect-green",
         action="store_true",
         help="Highlight the largest synthetic green region.",
     )
+    detection.add_argument(
+        "--aruco-id",
+        type=int,
+        help="Find one target ID from the DICT_4X4_50 dictionary (0..49).",
+    )
     args = parser.parse_args(argv)
+
+    if args.aruco_id is not None and not 0 <= args.aruco_id < 50:
+        parser.error("--aruco-id must be between 0 and 49.")
 
     count = 0
     window_created = False
+    detection_enabled = args.detect_green or args.aruco_id is not None
 
     try:
         with open_timestamped_video_frames(args.video_path) as frames:
@@ -41,15 +53,22 @@ def main(argv: list[str] | None = None) -> None:
                 )
 
                 region = None
+                target = None
                 detection_status = "disabled"
 
-                if args.detect_green:
+                if detection_enabled:
                     if pixels is None:
                         detection_status = "skipped: stale frame"
                     else:
-                        region = find_green_region(pixels)
+                        if args.detect_green:
+                            region = find_green_region(pixels)
+                        else:
+                            target = find_aruco_target(
+                                pixels,
+                                expected_id=args.aruco_id,
+                            )
 
-                        # Processing must not make an expired frame usable.
+                        # Recheck receipt age after processing.
                         now = time.monotonic()
                         pixels = frame.get_fresh_pixels(
                             now=now,
@@ -57,11 +76,11 @@ def main(argv: list[str] | None = None) -> None:
                         )
                         if pixels is None:
                             region = None
+                            target = None
                             detection_status = "skipped: stale frame"
                         else:
-                            detection_status = (
-                                "found" if region is not None else "not found"
-                            )
+                            found = region is not None or target is not None
+                            detection_status = "found" if found else "not found"
 
                 if pixels is None:
                     display = np.zeros_like(frame.pixels)
@@ -69,6 +88,7 @@ def main(argv: list[str] | None = None) -> None:
                 else:
                     display = pixels.copy()
                     status = "available"
+
                     if region is not None:
                         x, y, width, height = region
                         cv2.rectangle(
@@ -79,6 +99,29 @@ def main(argv: list[str] | None = None) -> None:
                             2,
                         )
 
+                    if target is not None:
+                        corners = np.rint(
+                            np.array(target.corners_px)
+                        ).astype(np.int32)
+                        cv2.polylines(
+                            display,
+                            [corners.reshape(-1, 1, 2)],
+                            True,
+                            (0, 255, 255),
+                            2,
+                        )
+                        center = tuple(
+                            int(round(value)) for value in target.center_px
+                        )
+                        cv2.drawMarker(
+                            display,
+                            center,
+                            (0, 0, 255),
+                            cv2.MARKER_CROSS,
+                            16,
+                            2,
+                        )
+
                 lines = (
                     f"Frame {count} | Receipt status: {status}",
                     f"Local receipt age: {now - frame.received_at:.3f} s",
@@ -86,12 +129,34 @@ def main(argv: list[str] | None = None) -> None:
                 )
                 if args.detect_green:
                     lines += (f"Green region: {detection_status}",)
+                elif args.aruco_id is not None:
+                    lines += (
+                        f"ArUco ID {args.aruco_id}: {detection_status}",
+                    )
+                    if target is not None:
+                        x, y = target.center_px
+                        lines += (
+                            f"Center: ({x:.1f}, {y:.1f}) px | Image coordinates",
+                        )
 
                 for index, text in enumerate(lines, start=1):
+                    position = (10, 25 * index)
+
+                    # Draw a dark outline beneath the white text.
                     cv2.putText(
                         display,
                         text,
-                        (10, 25 * index),
+                        position,
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        0.5,
+                        (0, 0, 0),
+                        3,
+                        cv2.LINE_AA,
+                    )
+                    cv2.putText(
+                        display,
+                        text,
+                        position,
                         cv2.FONT_HERSHEY_SIMPLEX,
                         0.5,
                         (255, 255, 255),
