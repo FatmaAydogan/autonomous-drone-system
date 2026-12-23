@@ -511,3 +511,27 @@ def test_rejected_landing_target_is_not_drawn(preview, monkeypatch):
     labels = [call.args[1] for call in demo.cv2.putText.call_args_list]
     assert labels[-1] == "ArUco ID 7: rejected: UNIT_MISMATCH"
     assert preview["closed"]
+
+def test_accepted_target_displays_image_center_offset(preview, monkeypatch):
+    from perception.aruco_target import ArucoTarget
+
+    preview["frames"] = [
+        DecodedVideoFrame(
+            pixels=np.zeros((100, 200, 3), dtype=np.uint8),
+            received_at=12.0,
+        )
+    ]
+    monkeypatch.setattr(
+        demo,
+        "find_aruco_target",
+        Mock(return_value=ArucoTarget(
+            marker_id=7,
+            corners_px=((20, 20), (60, 20), (60, 60), (20, 60)),
+        )),
+    )
+
+    demo.main(["example.avi", "--aruco-id", "7"])
+
+    labels = [call.args[1] for call in demo.cv2.putText.call_args_list]
+    assert "Offset: dx=-59.5, dy=-9.5 px" in labels
+    assert preview["closed"]

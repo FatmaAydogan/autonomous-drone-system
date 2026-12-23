@@ -218,8 +218,14 @@ def main(argv: list[str] | None = None) -> None:
                     )
                     if target is not None:
                         x, y = target.center_px
+                        image_height, image_width = display.shape[:2]
+                        offset_x, offset_y = target.image_center_offset_px(
+                            width=image_width,
+                            height=image_height,
+                        )
                         lines += (
                             f"Center: ({x:.1f}, {y:.1f}) px | Image coordinates",
+                            f"Offset: dx={offset_x:+.1f}, dy={offset_y:+.1f} px",
                         )
 
                 for index, text in enumerate(lines, start=1):

@@ -34,6 +34,29 @@ class ArucoTarget:
         )[0, 0]
         return float(center[0]), float(center[1])
 
+    def image_center_offset_px(
+        self, *, width: int, height: int
+    ) -> tuple[float, float]:
+        """Return target-minus-image-center offsets in pixels.
+
+        Positive x means right; positive y means down.
+        This is an image-space measurement, not a vehicle movement command.
+        """
+        for name, value in (("width", width), ("height", height)):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError(f"Image {name} must be an integer.")
+            if value <= 0:
+                raise ValueError(f"Image {name} must be positive.")
+
+        x, y = self.center_px
+        if not (0 <= x <= width - 1 and 0 <= y <= height - 1):
+            raise ValueError("Target center is outside the image.")
+
+        return (
+            x - (width - 1) / 2,
+            y - (height - 1) / 2,
+        )
+
 
 def find_aruco_target(
     pixels: NDArray[np.uint8],

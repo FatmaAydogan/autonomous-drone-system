@@ -198,3 +198,10 @@ Synthetic detector checks also cover marker sizes of 24, 48, 96 and
 160 pixels, selection among different marker IDs, and rejection of a
 half-occluded marker. These examples do not establish a minimum reliable
 target size or real-camera detection accuracy.
+For accepted ArUco targets, the preview also displays the target center's
+offset from the image center in pixels. Positive dx points rightward;
+positive dy points downward. The image center is ((width - 1) / 2,
+(height - 1) / 2).
+
+This offset is not a distance in metres, a vehicle-frame direction or a
+movement command. No alignment tolerance or landing decision is inferred.

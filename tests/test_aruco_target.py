@@ -170,3 +170,53 @@ def test_half_occluded_marker_is_not_reported_as_target():
     pixels[60:180, 160:220] = 255
 
     assert find_aruco_target(pixels, expected_id=7) is None
+
+@pytest.mark.parametrize(
+    ("center", "expected"),
+    [
+        ((100, 100), (0, 0)),
+        ((120, 100), (20, 0)),
+        ((80, 100), (-20, 0)),
+        ((100, 120), (0, 20)),
+        ((100, 80), (0, -20)),
+    ],
+)
+def test_image_center_offset_direction(center, expected):
+    x, y = center
+    target = ArucoTarget(
+        marker_id=7,
+        corners_px=(
+            (x - 10, y - 10),
+            (x + 10, y - 10),
+            (x + 10, y + 10),
+            (x - 10, y + 10),
+        ),
+    )
+
+    assert target.image_center_offset_px(
+        width=201, height=201
+    ) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    ("width", "height"),
+    [(True, 201), (201, 1.5), (0, 201), (201, -1)],
+)
+def test_offset_rejects_invalid_image_dimensions(width, height):
+    target = ArucoTarget(
+        marker_id=7,
+        corners_px=((20, 20), (60, 20), (60, 60), (20, 60)),
+    )
+
+    with pytest.raises((TypeError, ValueError)):
+        target.image_center_offset_px(width=width, height=height)
+
+
+def test_offset_rejects_center_outside_image():
+    target = ArucoTarget(
+        marker_id=7,
+        corners_px=((220, 20), (260, 20), (260, 60), (220, 60)),
+    )
+
+    with pytest.raises(ValueError, match="outside the image"):
+        target.image_center_offset_px(width=201, height=201)
