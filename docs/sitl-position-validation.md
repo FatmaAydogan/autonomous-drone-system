@@ -1,0 +1,76 @@
+# SITL position-read validation
+
+## Setup
+
+A local ArduCopter SITL instance was running. MAVProxy forwarded telemetry
+to `127.0.0.1:14551`.
+
+The position checker used the shared SITL connection setting.
+
+## Command
+
+Run from the repository root:
+
+```bash
+~/.venvs/drone-navigation-review/bin/python \
+  -m simulation.check_sitl_position
+```
+
+## Observed result
+
+```text
+Position type: Position
+Latitude: -35.3632621
+Longitude: 149.1652375
+Relative altitude: -0.002 m
+```
+
+The process exited with status `0`.
+
+These coordinates are observations from this run, not fixed test
+expectations. Later runs may report different values.
+
+## Interpretation
+
+The checker received a heartbeat, selected its source system and
+component, and decoded a position.
+
+The reported altitude is relative to the home reference. The negative
+value was preserved without clamping it to zero.
+
+## Validation limits
+
+The checker sends no flight commands.
+
+This run validates position reading from simulated telemetry. It does
+not establish GPS quality, source capture age, camera integration,
+waypoint execution or physical flight.
+
+Target proximity and automatic route progression were not exercised
+in this run.
+## Passive target-proximity check
+
+```bash
+python3 -m simulation.check_sitl_position \
+  --target -35.3632621 149.1652375 5 \
+  --horizontal-tolerance-m 2 \
+  --altitude-tolerance-m 0.5 \
+  --max-age-s 1
+```
+
+Observed output included:
+
+```text
+Latitude: -35.3632622
+Longitude: 149.1652375
+Relative altitude: -0.001 m
+Target proximity: False
+Proximity is not confirmed arrival or flight permission.
+```
+
+The process exited with status `0`. The measured altitude was outside
+the target's altitude tolerance. A false proximity result is not a
+program failure.
+
+Thresholds are explicit demonstration inputs, not operational policy.
+No flight commands or waypoint progression were performed.
