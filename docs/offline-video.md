@@ -1,0 +1,96 @@
+# Offline video check
+
+This check reads only the first decoded frame of a local video.
+It does not open a camera, display the image, or process the entire video.
+
+## Requirements
+
+OpenCV and NumPy must be available in the active Python environment.
+The check was tested with OpenCV 5.0.0.
+
+## Run
+
+From the repository root:
+
+```bash
+python3 -m simulation.check_offline_video "/path/to/video.avi"
+```
+
+On success, the command prints the frame width and height, then the pixel
+data type, and exits with status `0`. The decoded frame uses BGR channel
+order. Video support depends on the codecs available in the environment.
+
+If the file cannot be opened or the first frame cannot be read, the
+command prints an error and exits with status `1`. The video source is
+released whether reading succeeds or fails.
+
+## Iterate over video frames
+
+Use `open_video_frames()` inside a `with` block:
+
+```python
+from pathlib import Path
+
+from perception.offline_video_source import open_video_frames
+
+with open_video_frames(Path("example.avi")) as frames:
+    for frame in frames:
+        height, width = frame.shape[:2]
+        print(f"{width} x {height}")
+```
+
+The source yields one decoded BGR frame at a time. It is released when
+the `with` block ends, including early exit or an exception.
+
+A failed OpenCV read ends iteration. This alone does not distinguish
+the normal end of the video from every possible decoding failure.
+## Read frames with local delivery timestamps
+
+```python
+from pathlib import Path
+
+from perception.offline_video_source import open_timestamped_video_frames
+
+with open_timestamped_video_frames(Path("example.avi")) as frames:
+    for frame in frames:
+        print(frame.received_at, frame.pixels.shape)
+```
+
+Each frame records the local monotonic time when it is delivered by
+the reader. This is not the camera capture time or the video's playback
+timestamp. Reading the same file again produces new local delivery times.
+
+The frame fields cannot be reassigned normally, but the pixel array
+remains mutable. Keep iteration inside the `with` block so the video
+source is released when processing ends.
+
+## Run the timestamped video demo
+
+```bash
+python3 -m simulation.demo_timestamped_video "/path/to/video.avi" --max-frames 2
+```
+
+The demo prints the frame number, dimensions, and local delivery time.
+It reads at most 10 frames by default. `--max-frames` must be a positive
+integer. The source is released when the limit is reached.
+
+Frames are decoded as quickly as the reader supplies them. Delivery
+times are not the video's playback or capture timestamps.
+
+## Frame freshness and demo errors
+
+The timestamped demo prints each frame's receipt-age status using a
+two-second limit. This measures time since local delivery, not the
+age of the original camera measurement.
+
+If no frames are decoded, the demo prints an error and exits with
+status `1`. Reported read errors also produce status `1`. The video
+source is released when processing stops, including error cases.
+
+A failed OpenCV read may end iteration without identifying whether
+the cause was normal end-of-file or a decoding problem.
+
+The timestamped demo obtains pixels through `get_fresh_pixels()`.
+If a frame exceeds the local receipt-age limit, it prints
+`Pixels: skipped` without reporting image dimensions. This does not
+verify the age of the original camera measurement.

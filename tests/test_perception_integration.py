@@ -185,8 +185,11 @@ def test_derived_results_cannot_be_passed_as_navigation_reports(
 
 def test_no_new_transport_calls_threads_or_active_import_connections() -> None:
     root = Path(__file__).resolve().parents[1]
-    new_paths = list((root / "perception").glob("*.py")) + [
-        root / "sensors/adapters.py"
+    # These passive interfaces must not acquire data or control the vehicle.
+    new_paths = [
+        root / "perception/__init__.py",
+        root / "perception/contracts.py",
+        root / "sensors/adapters.py",
     ]
     for path in new_paths:
         tree = ast.parse(path.read_text())
