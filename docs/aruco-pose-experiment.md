@@ -53,3 +53,14 @@ detected with the real ArUco detector, and passed to the pose solver.
 At least one candidate must recover the known synthetic transform within
 test-specific tolerances. This includes pixel rasterization effects but
 does not establish real-camera accuracy.
+
+## Run the synthetic demonstration
+
+```bash
+python3 -m simulation.demo_synthetic_aruco_pose
+```
+
+The demo uses mathematically projected corners from a known synthetic
+transform and prints the pose candidates. It does not read a camera,
+detect a marker image or select a physically verified solution.
+The rendered-image detection path is covered separately by tests.
