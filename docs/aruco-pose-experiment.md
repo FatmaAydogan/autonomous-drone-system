@@ -64,3 +64,6 @@ The demo uses mathematically projected corners from a known synthetic
 transform and prints the pose candidates. It does not read a camera,
 detect a marker image or select a physically verified solution.
 The rendered-image detection path is covered separately by tests.
+Synthetic pose recovery is also tested with nonzero distortion vectors
+of 4, 5, 8, 12 and 14 coefficients. These checks exercise parameter use
+in projection and pose recovery; they do not validate a physical lens.

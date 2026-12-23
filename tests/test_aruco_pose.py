@@ -300,3 +300,86 @@ def test_rendered_marker_detection_to_pose():
         "No candidate recovered the rendered synthetic pose "
         "within the test-specific tolerances."
     )
+@pytest.mark.parametrize(
+    "coefficients",
+    [
+        (0.08, -0.03, 0.001, -0.002),
+        (0.08, -0.03, 0.001, -0.002, 0.01),
+        (0.08, -0.03, 0.001, -0.002, 0.01, 0.001, -0.002, 0.001),
+        (
+            0.08, -0.03, 0.001, -0.002, 0.01,
+            0.001, -0.002, 0.001,
+            0.0001, -0.0001, 0.0002, -0.0002,
+        ),
+        (
+            0.08, -0.03, 0.001, -0.002, 0.01,
+            0.001, -0.002, 0.001,
+            0.0001, -0.0001, 0.0002, -0.0002,
+            0.01, -0.015,
+        ),
+    ],
+)
+def test_recovers_synthetic_pose_with_nonzero_distortion(scene, coefficients):
+    calibration, _, expected_rotation, expected_translation = scene
+    calibration = replace(
+        calibration,
+        distortion_coefficients=coefficients,
+    )
+
+    half = 0.12 / 2
+    object_points = np.array(
+        [
+            [-half, half, 0],
+            [half, half, 0],
+            [half, -half, 0],
+            [-half, -half, 0],
+        ],
+        dtype=np.float64,
+    )
+    projected, _ = cv2.projectPoints(
+        object_points,
+        expected_rotation,
+        expected_translation,
+        np.array(calibration.camera_matrix, dtype=np.float64),
+        np.array(coefficients, dtype=np.float64),
+    )
+    target = ArucoTarget(
+        marker_id=7,
+        corners_px=tuple(
+            (float(x), float(y))
+            for x, y in projected.reshape(4, 2)
+        ),
+    )
+
+    candidates = estimate_square_pose_candidates(
+        target,
+        calibration=calibration,
+        marker_length_m=0.12,
+        image_width=640,
+        image_height=480,
+    )
+
+    expected_matrix, _ = cv2.Rodrigues(expected_rotation)
+    recovered = False
+    for candidate in candidates:
+        actual_matrix, _ = cv2.Rodrigues(
+            np.array(candidate.rotation_vector, dtype=np.float64)
+        )
+        if (
+            np.allclose(
+                candidate.translation_m,
+                expected_translation,
+                atol=1e-5,
+                rtol=0,
+            )
+            and np.allclose(
+                actual_matrix,
+                expected_matrix,
+                atol=1e-5,
+                rtol=0,
+            )
+            and candidate.reprojection_rmse_px < 1e-4
+        ):
+            recovered = True
+
+    assert recovered, "Known pose was not recovered with declared distortion."
