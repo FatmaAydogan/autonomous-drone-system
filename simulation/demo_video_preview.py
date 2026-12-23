@@ -3,13 +3,19 @@
 import argparse
 import time
 from pathlib import Path
+from uuid import uuid4
 
 import cv2
 import numpy as np
 
+from integration.aruco_landing import (
+    aruco_landing_contract,
+    declare_aruco_target,
+)
+from landing_interfaces.exchange import ClockDomain, target_data_availability
 from perception.aruco_result import aruco_result
 from perception.aruco_target import find_aruco_target
-from perception.contracts import ProcessingMetadata, perception_availability
+from perception.contracts import ProcessingMetadata
 from perception.green_region import find_green_region
 from perception.offline_video_source import open_timestamped_video_frames
 from sensors.contracts import (
@@ -50,6 +56,7 @@ def main(argv: list[str] | None = None) -> None:
     count = 0
     window_created = False
     detection_enabled = args.detect_green or args.aruco_id is not None
+    receipt_clock = ClockDomain("local-monotonic", uuid4().hex)
 
     try:
         with open_timestamped_video_frames(args.video_path) as frames:
@@ -90,6 +97,14 @@ def main(argv: list[str] | None = None) -> None:
                                 ),
                                 message_id=f"frame-{count}",
                             )
+                            contract = aruco_landing_contract(
+                                source_identity=source.identity,
+                                receipt_clock=receipt_clock,
+                                image_space_id=(
+                                    f"{args.video_path.resolve()}"
+                                    f":original:{width}x{height}"
+                                ),
+                            )
 
                             started_at = now
                             target = find_aruco_target(
@@ -97,6 +112,7 @@ def main(argv: list[str] | None = None) -> None:
                                 expected_id=args.aruco_id,
                             )
                             completed_at = time.monotonic()
+
                             result = aruco_result(
                                 target,
                                 source=source,
@@ -107,16 +123,35 @@ def main(argv: list[str] | None = None) -> None:
                                 ),
                                 result_id=f"frame-{count}",
                             )
-                            assessment = perception_availability(
+                            declared = declare_aruco_target(
                                 result,
-                                now=completed_at,
+                                marker_id=args.aruco_id,
+                                contract=contract,
+                            )
+                            assessment = target_data_availability(
+                                declared,
+                                expected=contract,
+                                now_clock=receipt_clock,
+                                expected_target_id=(
+                                    f"aruco:DICT_4X4_50:{args.aruco_id}"
+                                ),
+                                expected_processor_id="aruco-4x4-50",
+                                now=time.monotonic(),
                                 max_receipt_age=MAX_AGE_S,
                                 max_result_age=MAX_AGE_S,
                             )
-                            if not assessment.available:
-                                target = None
 
-                        # Recheck receipt age after processing.
+                            if assessment.available:
+                                detection_status = "found"
+                            else:
+                                target = None
+                                detection_status = (
+                                    "not found"
+                                    if assessment.reason == "MISSING"
+                                    else f"rejected: {assessment.reason}"
+                                )
+
+                        # Recheck receipt age after processing and assessment.
                         now = time.monotonic()
                         pixels = frame.get_fresh_pixels(
                             now=now,
@@ -126,7 +161,7 @@ def main(argv: list[str] | None = None) -> None:
                             region = None
                             target = None
                             detection_status = "skipped: stale frame"
-                        else:
+                        elif detection_status == "disabled":
                             found = region is not None or target is not None
                             detection_status = "found" if found else "not found"
 

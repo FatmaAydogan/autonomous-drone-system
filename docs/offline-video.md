@@ -176,3 +176,21 @@ New processing does not refresh the original source timestamp.
 The preview consumes this assessment before drawing detections and rechecks
 frame freshness after processing. Results are not persisted or published to
 a transport. This integration does not enable landing or navigation commands.
+
+### Passive landing-target assessment
+
+The ArUco preview wraps each perception result in a declared landing-target
+report and evaluates it with `target_data_availability()` before drawing.
+
+The contract specifies pixel units, image geometry, source identity and a
+local monotonic clock session. Each preview run creates a new session ID.
+Image coordinates have a top-left origin, with x rightward and y downward.
+
+Rejected targets are not drawn; the preview displays the rejection reason.
+A missing marker is reported as `not found`. Frame freshness is checked
+again after processing and assessment.
+
+The preview declares both producer and consumer metadata within one process.
+This demonstrates contract compatibility, not independent verification of
+camera geometry, clock synchronization or a safe landing location.
+No landing or navigation commands are sent.

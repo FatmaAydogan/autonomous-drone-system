@@ -426,3 +426,88 @@ def test_video_detection_preserves_provenance_in_perception_result(
 
     np.testing.assert_array_equal(pixels, original)
     assert preview["closed"]
+
+def test_preview_uses_passive_landing_assessment(preview, monkeypatch):
+    from perception.aruco_target import ArucoTarget
+
+    preview["frames"] = [
+        DecodedVideoFrame(
+            pixels=np.zeros((100, 200, 3), dtype=np.uint8),
+            received_at=12.0,
+        )
+    ]
+    monkeypatch.setattr(
+        demo,
+        "find_aruco_target",
+        Mock(return_value=ArucoTarget(
+            marker_id=7,
+            corners_px=((20, 20), (60, 20), (60, 60), (20, 60)),
+        )),
+    )
+
+    captured = []
+    original_assess = demo.target_data_availability
+
+    def assess(value, **options):
+        assessment = original_assess(value, **options)
+        captured.append((value, options, assessment))
+        return assessment
+
+    monkeypatch.setattr(demo, "target_data_availability", assess)
+
+    demo.main(["example.avi", "--aruco-id", "7"])
+
+    assert len(captured) == 1
+    value, options, assessment = captured[0]
+    assert assessment.available
+    assert assessment.report is value.report
+    assert value.report.target_id == "aruco:DICT_4X4_50:7"
+    assert value.report.result.provenance[0].received_at == 12.0
+    assert options["expected_processor_id"] == "aruco-4x4-50"
+    assert options["now_clock"] == value.contract.receipt_clock
+    assert options["now_clock"].epoch_id
+    assert value.contract.frame.axes == ("x", "y")
+
+    units = {
+        item.name: item.unit for item in value.contract.measurements
+    }
+    assert units["center_x"] == "px"
+    assert units["center_y"] == "px"
+    assert preview["closed"]
+
+
+def test_rejected_landing_target_is_not_drawn(preview, monkeypatch):
+    from landing_interfaces.contracts import InterfaceAvailability
+    from perception.aruco_target import ArucoTarget
+
+    preview["frames"] = [
+        DecodedVideoFrame(
+            pixels=np.zeros((100, 200, 3), dtype=np.uint8),
+            received_at=12.0,
+        )
+    ]
+    monkeypatch.setattr(
+        demo,
+        "find_aruco_target",
+        Mock(return_value=ArucoTarget(
+            marker_id=7,
+            corners_px=((20, 20), (60, 20), (60, 60), (20, 60)),
+        )),
+    )
+    assessor = Mock(
+        return_value=InterfaceAvailability(reason="UNIT_MISMATCH")
+    )
+    monkeypatch.setattr(demo, "target_data_availability", assessor)
+    outline = Mock()
+    center = Mock()
+    monkeypatch.setattr(demo.cv2, "polylines", outline)
+    monkeypatch.setattr(demo.cv2, "drawMarker", center)
+
+    demo.main(["example.avi", "--aruco-id", "7"])
+
+    assessor.assert_called_once()
+    outline.assert_not_called()
+    center.assert_not_called()
+    labels = [call.args[1] for call in demo.cv2.putText.call_args_list]
+    assert labels[-1] == "ArUco ID 7: rejected: UNIT_MISMATCH"
+    assert preview["closed"]
