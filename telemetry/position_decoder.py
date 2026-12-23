@@ -1,7 +1,13 @@
+"""Standalone decoder; source receipt age and GPS quality are not established."""
+
+from typing import Any
+
 from navigation.position import Position
 
 
-def decode_position(message, expected_system, expected_component):
+def decode_position(
+    message: Any, expected_system: int, expected_component: int
+) -> Position | None:
     """Converts a position message from the expected source into Position."""
     # Ignore missing messages and unrelated message types.
     if message is None:
@@ -17,23 +23,27 @@ def decode_position(message, expected_system, expected_component):
     if message.get_srcComponent() != expected_component:
         return None
 
-    # Read and validate each required field before converting it.
-    raw_fields = {}
-    for field_name in ("lat", "lon", "relative_alt"):
+    # Capture and validate wire values before any float conversion.
+    raw_fields: list[int] = []
+    for field_name, low, high in (
+        ("lat", -900_000_000, 900_000_000),
+        ("lon", -1_800_000_000, 1_800_000_000),
+        ("relative_alt", -(2**31), 2**31 - 1),
+    ):
         try:
             value = getattr(message, field_name)
         except AttributeError as error:
-            raise TypeError(f"Missing required field: {field_name}") from error
-
-        # Python treats booleans as integers, so reject them explicitly.
+            raise ValueError(f"Missing position field: {field_name}.") from error
         if isinstance(value, bool) or not isinstance(value, int):
             raise TypeError(f"{field_name} must be an integer.")
+        if not low <= value <= high:
+            raise ValueError(f"{field_name} is outside its position wire range.")
+        raw_fields.append(value)
 
-        raw_fields[field_name] = value
+    # Coordinates are degrees; relative altitude is signed home-relative metres.
+    latitude = raw_fields[0] / 1e7
+    longitude = raw_fields[1] / 1e7
+    relative_altitude_m = raw_fields[2] / 1000.0
 
-    # Convert the validated values to degrees and metres.
-    latitude = raw_fields["lat"] / 1e7
-    longitude = raw_fields["lon"] / 1e7
-    relative_altitude_m = raw_fields["relative_alt"] / 1000.0
-
+    # Create the position immediately after decoding the message.
     return Position(latitude, longitude, relative_altitude_m)

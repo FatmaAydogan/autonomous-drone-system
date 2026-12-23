@@ -141,20 +141,27 @@ class TestPositionDecoder(unittest.TestCase):
                         expected_system=1,
                         expected_component=1,
                     )
-    def test_missing_raw_latitude_is_rejected(self):
-        # Use the expected message type and source to reach field validation.
-        message = Mock()
-        message.get_type.return_value = "GLOBAL_POSITION_INT"
-        message.get_srcSystem.return_value = 1
-        message.get_srcComponent.return_value = 1
 
-        # Mock creates attributes on access, so explicitly mark lat as absent.
-        del message.lat
-        message.lon = 290_000_000
-        message.relative_alt = 10_000
+    def test_missing_raw_fields_are_rejected(self):
+        for field_name in ("lat", "lon", "relative_alt"):
+            with self.subTest(field=field_name):
+                message = Mock()
+                message.get_type.return_value = "GLOBAL_POSITION_INT"
+                message.get_srcSystem.return_value = 1
+                message.get_srcComponent.return_value = 1
+                message.lat = 380_000_000
+                message.lon = 290_000_000
+                message.relative_alt = 10_000
 
-        # Report which required field is missing.
-        with self.assertRaisesRegex(TypeError, "Missing required field: lat"):
-            decode_position(message, expected_system=1, expected_component=1)
+                # Delete one required field while keeping the others valid.
+                delattr(message, field_name)
 
-
+                with self.assertRaisesRegex(
+                    ValueError,
+                    f"^Missing position field: {field_name}\\.$",
+                ):
+                    decode_position(
+                        message,
+                        expected_system=1,
+                        expected_component=1,
+                    )
