@@ -7,9 +7,17 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from perception.aruco_result import aruco_result
 from perception.aruco_target import find_aruco_target
+from perception.contracts import ProcessingMetadata, perception_availability
 from perception.green_region import find_green_region
 from perception.offline_video_source import open_timestamped_video_frames
+from sensors.contracts import (
+    SensorIdentity,
+    SensorMeasurement,
+    SensorObservation,
+    SensorStatus,
+)
 
 
 WINDOW_NAME = "Offline video preview"
@@ -63,10 +71,50 @@ def main(argv: list[str] | None = None) -> None:
                         if args.detect_green:
                             region = find_green_region(pixels)
                         else:
+                            height, width = pixels.shape[:2]
+                            source = SensorObservation(
+                                identity=SensorIdentity(
+                                    "decoded-frame",
+                                    "decoded-video",
+                                    str(args.video_path.resolve()),
+                                ),
+                                received_at=frame.received_at,
+                                status=SensorStatus.AVAILABLE,
+                                measurements=(
+                                    SensorMeasurement(
+                                        "image_width", width, "px"
+                                    ),
+                                    SensorMeasurement(
+                                        "image_height", height, "px"
+                                    ),
+                                ),
+                                message_id=f"frame-{count}",
+                            )
+
+                            started_at = now
                             target = find_aruco_target(
                                 pixels,
                                 expected_id=args.aruco_id,
                             )
+                            completed_at = time.monotonic()
+                            result = aruco_result(
+                                target,
+                                source=source,
+                                processing=ProcessingMetadata(
+                                    processor_id="aruco-4x4-50",
+                                    started_at=started_at,
+                                    completed_at=completed_at,
+                                ),
+                                result_id=f"frame-{count}",
+                            )
+                            assessment = perception_availability(
+                                result,
+                                now=completed_at,
+                                max_receipt_age=MAX_AGE_S,
+                                max_result_age=MAX_AGE_S,
+                            )
+                            if not assessment.available:
+                                target = None
 
                         # Recheck receipt age after processing.
                         now = time.monotonic()

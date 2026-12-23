@@ -158,3 +158,21 @@ remain unchanged.
 This prototype does not estimate distance or vehicle pose, verify a safe
 landing area, or send landing commands. Synthetic tests do not establish
 performance with a physical camera.
+
+### Passive perception result integration
+
+The ArUco preview packages detections as `PerceptionResult` values.
+Each result retains a source observation containing the decoded frame's
+original local receipt time, frame identifier and image dimensions.
+
+Measurements contain the marker ID, four corner coordinates and projected
+center in pixels. Processing start and completion times are recorded
+separately. Unknown camera capture and result delivery times remain unknown.
+
+A missing target produces `SensorStatus.MISSING` with no target measurements.
+`perception_availability()` checks both processing age and source receipt age.
+New processing does not refresh the original source timestamp.
+
+The preview consumes this assessment before drawing detections and rechecks
+frame freshness after processing. Results are not persisted or published to
+a transport. This integration does not enable landing or navigation commands.

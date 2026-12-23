@@ -359,3 +359,70 @@ def test_duplicate_aruco_targets_fail_and_close_source(preview, monkeypatch):
     assert error.value.code == 1
     assert preview["closed"]
     demo.cv2.imshow.assert_not_called()
+
+def test_video_detection_preserves_provenance_in_perception_result(
+    preview, monkeypatch
+):
+    from perception.contracts import perception_availability
+    from sensors.contracts import SensorStatus
+
+    dictionary = demo.cv2.aruco.getPredefinedDictionary(
+        demo.cv2.aruco.DICT_4X4_50
+    )
+    marker = demo.cv2.aruco.generateImageMarker(dictionary, 7, 120)
+    gray = np.full((240, 320), 255, dtype=np.uint8)
+    gray[60:180, 100:220] = marker
+    pixels = demo.cv2.cvtColor(gray, demo.cv2.COLOR_GRAY2BGR)
+    original = pixels.copy()
+
+    preview["frames"] = [
+        DecodedVideoFrame(pixels=pixels, received_at=12.0)
+    ]
+
+    captured = []
+    original_adapter = demo.aruco_result
+
+    def capture_result(target, **options):
+        result = original_adapter(target, **options)
+        captured.append(result)
+        return result
+
+    monkeypatch.setattr(demo, "aruco_result", capture_result)
+
+    demo.main(["example.avi", "--aruco-id", "7"])
+
+    assert len(captured) == 1
+    result = captured[0]
+    assert result.status is SensorStatus.AVAILABLE
+    assert result.result_id == "frame-1"
+    assert result.processing.processor_id == "aruco-4x4-50"
+    assert result.processing.started_at == 13.0
+    assert result.processing.completed_at == 13.0
+
+    source = result.provenance[0]
+    assert source.received_at == 12.0
+    assert source.message_id == "frame-1"
+    assert source.measured_at is None
+    dimensions = {item.name: item.value for item in source.measurements}
+    assert dimensions == {"image_width": 320, "image_height": 240}
+
+    measurements = {item.name: item.value for item in result.measurements}
+    assert measurements["marker_id"] == 7
+    assert measurements["center_x"] == pytest.approx(159.5, abs=1.0)
+    assert measurements["center_y"] == pytest.approx(119.5, abs=1.0)
+
+    assert perception_availability(
+        result,
+        now=13.0,
+        max_receipt_age=2.0,
+        max_result_age=2.0,
+    ).available
+    assert not perception_availability(
+        result,
+        now=14.1,
+        max_receipt_age=2.0,
+        max_result_age=2.0,
+    ).available
+
+    np.testing.assert_array_equal(pixels, original)
+    assert preview["closed"]
