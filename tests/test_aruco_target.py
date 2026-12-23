@@ -121,3 +121,52 @@ def test_invalid_pixel_type_is_rejected():
             np.zeros((100, 100, 3), dtype=np.float32),
             expected_id=7,
         )
+
+@pytest.mark.parametrize("size", [24, 48, 96, 160])
+def test_detects_expected_marker_at_different_pixel_sizes(size):
+    dictionary = cv2.aruco.getPredefinedDictionary(
+        cv2.aruco.DICT_4X4_50
+    )
+    marker = cv2.aruco.generateImageMarker(dictionary, 7, size)
+    gray = np.full((300, 400), 255, dtype=np.uint8)
+    x, y = 100, 70
+    gray[y:y + size, x:x + size] = marker
+    pixels = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+
+    target = find_aruco_target(pixels, expected_id=7)
+
+    assert target is not None
+    assert target.marker_id == 7
+    assert target.center_px == pytest.approx(
+        (x + (size - 1) / 2, y + (size - 1) / 2),
+        abs=1.0,
+    )
+
+
+def test_unrelated_marker_does_not_hide_expected_target():
+    dictionary = cv2.aruco.getPredefinedDictionary(
+        cv2.aruco.DICT_4X4_50
+    )
+    gray = np.full((300, 500), 255, dtype=np.uint8)
+    gray[80:200, 40:160] = cv2.aruco.generateImageMarker(
+        dictionary, 8, 120
+    )
+    gray[80:200, 300:420] = cv2.aruco.generateImageMarker(
+        dictionary, 7, 120
+    )
+
+    target = find_aruco_target(
+        cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR),
+        expected_id=7,
+    )
+
+    assert target is not None
+    assert target.marker_id == 7
+    assert target.center_px == pytest.approx((359.5, 139.5), abs=1.0)
+
+
+def test_half_occluded_marker_is_not_reported_as_target():
+    pixels = marker_image()
+    pixels[60:180, 160:220] = 255
+
+    assert find_aruco_target(pixels, expected_id=7) is None

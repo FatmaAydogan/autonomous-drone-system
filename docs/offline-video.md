@@ -194,3 +194,7 @@ The preview declares both producer and consumer metadata within one process.
 This demonstrates contract compatibility, not independent verification of
 camera geometry, clock synchronization or a safe landing location.
 No landing or navigation commands are sent.
+Synthetic detector checks also cover marker sizes of 24, 48, 96 and
+160 pixels, selection among different marker IDs, and rejection of a
+half-occluded marker. These examples do not establish a minimum reliable
+target size or real-camera detection accuracy.
