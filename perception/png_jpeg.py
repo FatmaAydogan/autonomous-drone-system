@@ -1,13 +1,18 @@
 from io import BytesIO
 
-from PIL import Image, UnidentifiedImageError
-
-
 MAX_IMAGE_PIXELS = 16_000_000
 
 
 def read_png_jpeg_dimensions(data: bytes) -> tuple[int, int]:
     """Decode a PNG or JPEG image and return its width and height."""
+    try:
+        from PIL import Image, UnidentifiedImageError
+    except ImportError as error:
+        raise ValueError(
+            "PNG/JPEG validation requires Pillow. "
+            "Install it in the active Python environment: python3 -m pip install Pillow"
+        ) from error
+
     try:
         with Image.open(BytesIO(data), formats=("PNG", "JPEG")) as image:
             width, height = image.size

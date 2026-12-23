@@ -84,3 +84,20 @@ def test_empty_file_is_rejected_without_ppm_validation(tmp_path):
 
     with pytest.raises(ValueError, match="Image file is empty"):
         offline_frame_source.read_frame_from_file(image_path, validate_ppm=False)
+
+def test_missing_pillow_gives_an_actionable_error(tmp_path, monkeypatch):
+    import sys
+
+    image_path = tmp_path / "example.png"
+    image_path.write_bytes(b"example image bytes")
+    monkeypatch.setitem(sys.modules, "PIL", None)
+
+    with pytest.raises(ValueError, match="PNG/JPEG validation requires Pillow") as error:
+        offline_frame_source.read_frame_from_file(
+            image_path, validate_png_jpeg=True
+        )
+
+    assert "python3 -m pip install Pillow" in str(error.value)
+
+    frame = offline_frame_source.read_frame_from_file(image_path)
+    assert frame.image_data == b"example image bytes"
