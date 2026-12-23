@@ -30,10 +30,19 @@ def main(argv: list[str] | None = None) -> None:
         default=2.0,
         help="Maximum frame age in seconds (default: 2.0).",
     )
+    parser.add_argument(
+        "--wait-s",
+        type=float,
+        default=2.1,
+        help="Seconds to wait between reads, from 0 to 60 (default: 2.1).",
+    )
+
     args = parser.parse_args(argv)
     if not math.isfinite(args.max_age_s) or args.max_age_s <= 0:
         parser.error("--max-age-s must be finite and positive.")
 
+    if not math.isfinite(args.wait_s) or not 0 <= args.wait_s <= 60:
+        parser.error("--wait-s must be between 0 and 60 seconds.")
     if (args.first is None) != (args.second is None):
         parser.error("--first and --second must be supplied together.")
     if args.missing_second and args.second is not None:
@@ -68,7 +77,7 @@ def main(argv: list[str] | None = None) -> None:
 
         latest.update(first)
         print(f"First frame: {first.dimensions}")
-        time.sleep(max_age_s + 0.1)
+        time.sleep(args.wait_s)
         print(
             "First frame after waiting:",
             latest.status(now=time.monotonic(), max_age_s=max_age_s),

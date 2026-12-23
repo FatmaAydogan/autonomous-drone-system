@@ -168,7 +168,7 @@ def test_sequence_uses_custom_age_limit(monkeypatch, capsys):
     monkeypatch.setattr(demo.time, "monotonic", lambda: now)
     monkeypatch.setattr(demo.time, "sleep", advance_time)
 
-    demo.main(["--max-age-s", "0.1"])
+    demo.main(["--max-age-s", "0.1", "--wait-s", "0.2"])
 
     assert waits == pytest.approx([0.2])
     assert "First frame after waiting: stale" in capsys.readouterr().out
@@ -183,6 +183,7 @@ def test_sequence_rejects_invalid_age_limit(value, capsys):
     assert error.value.code == 2
     assert output.out == ""
     assert "--max-age-s must be finite and positive." in output.err
+
 
 def test_slow_validation_does_not_make_second_frame_fresh(monkeypatch, capsys):
     from perception import offline_frame_source
@@ -213,3 +214,31 @@ def test_slow_validation_does_not_make_second_frame_fresh(monkeypatch, capsys):
     lines = capsys.readouterr().out.splitlines()
     assert validation_count == 2
     assert lines[-1] == "Current frame after second read: unavailable"
+
+
+@pytest.mark.parametrize("value", ["-1", "61", "1e300", "nan", "inf"])
+def test_sequence_rejects_invalid_wait(value, capsys):
+    with pytest.raises(SystemExit) as error:
+        demo.main([f"--wait-s={value}"])
+
+    output = capsys.readouterr()
+    assert error.value.code == 2
+    assert output.out == ""
+    assert "--wait-s must be between 0 and 60 seconds." in output.err
+
+
+def test_large_age_limit_does_not_increase_wait(monkeypatch, capsys):
+    clock = {"now": 10.0}
+    waits = []
+
+    def advance_time(seconds):
+        waits.append(seconds)
+        clock["now"] += seconds
+
+    monkeypatch.setattr(demo.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(demo.time, "sleep", advance_time)
+
+    demo.main(["--max-age-s", "1e300"])
+
+    assert waits == [2.1]
+    assert "First frame after waiting: available" in capsys.readouterr().out
