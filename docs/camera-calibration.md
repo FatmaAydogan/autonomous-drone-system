@@ -60,3 +60,18 @@ The tests use synthetic parameters, not a measured camera calibration.
 This input layer is not yet connected to pose estimation or the video
 preview. It does not calculate physical distances or send flight commands.
 No operational camera calibration is included.
+
+## Check a local video's first frame
+
+```bash
+python3 -m simulation.check_camera_calibration \
+  "/path/to/calibration.json" "/path/to/video.avi" \
+  --camera-id "expected-camera-id"
+```
+
+The checker loads the calibration, compares its camera ID with the
+caller-declared expected identity, and validates the dimensions of the
+first decoded frame. A mismatch or read failure exits with status 1.
+
+A successful check exits with status 0. It does not authenticate the
+video's camera origin, verify calibration accuracy, or check every frame.
