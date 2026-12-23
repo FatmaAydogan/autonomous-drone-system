@@ -94,3 +94,25 @@ The timestamped demo obtains pixels through `get_fresh_pixels()`.
 If a frame exceeds the local receipt-age limit, it prints
 `Pixels: skipped` without reporting image dimensions. This does not
 verify the age of the original camera measurement.
+
+## Preview a local video
+
+Run the graphical preview from the repository root:
+
+```bash
+python3 -m simulation.demo_video_preview "/path/to/video.avi"
+```
+
+The preview requires OpenCV with GUI support and a desktop session.
+It displays the frame number and local receipt age. Press Q or Esc,
+close the window, or let the video finish to exit.
+
+Only receipt-current pixels are displayed. Stale frames are replaced
+with a black background and a status message. The displayed receipt age
+does not establish when the camera captured the image.
+
+The preview waits 33 milliseconds between frames. It does not synchronize
+playback to the video's original frame rate or audio.
+
+Annotations are drawn on a copy; source pixels remain unchanged.
+The video source and created windows are cleaned up on exit.
