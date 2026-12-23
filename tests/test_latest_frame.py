@@ -40,3 +40,26 @@ def test_get_fresh_frame_returns_only_a_current_frame():
 
     assert latest.get_fresh_frame(now=12.0, max_age_s=2.0) is frame
     assert latest.get_fresh_frame(now=13.0, max_age_s=2.0) is None
+
+@pytest.mark.parametrize("has_existing_frame", [False, True])
+def test_future_frame_is_rejected_without_blocking_valid_frames(has_existing_frame):
+    latest = LatestFrame()
+    existing = ExampleFrame(image_data=b"existing", received_at=10.0)
+
+    if has_existing_frame:
+        latest.update(existing, now=10.0)
+
+    future = ExampleFrame(image_data=b"future", received_at=100.0)
+    with pytest.raises(ValueError, match="Receipt time cannot be in the future"):
+        latest.update(future, now=11.0)
+
+    stored = latest.get_fresh_frame(now=11.0, max_age_s=2.0)
+    if has_existing_frame:
+        assert stored is existing
+    else:
+        assert stored is None
+
+    next_valid = ExampleFrame(image_data=b"next", received_at=12.0)
+    latest.update(next_valid, now=12.0)
+
+    assert latest.get_fresh_frame(now=12.0, max_age_s=2.0) is next_valid
