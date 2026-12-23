@@ -202,3 +202,101 @@ def test_no_solver_solution_is_reported_explicitly(scene, monkeypatch):
 
     with pytest.raises(ValueError, match="No square-marker pose solution"):
         estimate(scene)
+
+def test_rendered_marker_detection_to_pose():
+    from perception.aruco_target import find_aruco_target
+
+    # Synthetic geometry only; tolerances below are test-specific.
+    calibration = CameraCalibration(
+        camera_id="synthetic-render",
+        calibration_id="synthetic-render-test",
+        image_width=640,
+        image_height=480,
+        camera_matrix=(
+            (500.0, 0.0, 319.5),
+            (0.0, 500.0, 239.5),
+            (0.0, 0.0, 1.0),
+        ),
+        distortion_coefficients=(0.0,) * 5,
+    )
+    length = 0.24
+    half = length / 2
+    object_points = np.array(
+        [
+            [-half, half, 0],
+            [half, half, 0],
+            [half, -half, 0],
+            [-half, -half, 0],
+        ],
+        dtype=np.float64,
+    )
+    expected_rotation = np.array([2.8, 0.2, -0.1], dtype=np.float64)
+    expected_translation = np.array([0.03, -0.02, 0.8], dtype=np.float64)
+
+    projected, _ = cv2.projectPoints(
+        object_points,
+        expected_rotation,
+        expected_translation,
+        np.array(calibration.camera_matrix, dtype=np.float64),
+        np.zeros(5, dtype=np.float64),
+    )
+
+    dictionary = cv2.aruco.getPredefinedDictionary(
+        cv2.aruco.DICT_4X4_50
+    )
+    marker = cv2.aruco.generateImageMarker(dictionary, 7, 200)
+    source_corners = np.array(
+        [(0, 0), (199, 0), (199, 199), (0, 199)],
+        dtype=np.float32,
+    )
+    transform = cv2.getPerspectiveTransform(
+        source_corners,
+        projected.reshape(4, 2).astype(np.float32),
+    )
+    gray = cv2.warpPerspective(
+        marker,
+        transform,
+        (640, 480),
+        flags=cv2.INTER_NEAREST,
+        borderValue=255,
+    )
+    pixels = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+
+    target = find_aruco_target(pixels, expected_id=7)
+    assert target is not None
+
+    candidates = estimate_square_pose_candidates(
+        target,
+        calibration=calibration,
+        marker_length_m=length,
+        image_width=640,
+        image_height=480,
+    )
+
+    expected_matrix, _ = cv2.Rodrigues(expected_rotation)
+    recovered = False
+    for candidate in candidates:
+        actual_matrix, _ = cv2.Rodrigues(
+            np.array(candidate.rotation_vector, dtype=np.float64)
+        )
+        if (
+            np.allclose(
+                candidate.translation_m,
+                expected_translation,
+                atol=0.01,
+                rtol=0,
+            )
+            and np.allclose(
+                actual_matrix,
+                expected_matrix,
+                atol=0.1,
+                rtol=0,
+            )
+            and candidate.reprojection_rmse_px < 1.0
+        ):
+            recovered = True
+
+    assert recovered, (
+        "No candidate recovered the rendered synthetic pose "
+        "within the test-specific tolerances."
+    )

@@ -48,3 +48,8 @@ No movement, navigation or landing commands are produced.
 
 Reference:
 https://docs.opencv.org/4.13.0/d5/d1f/calib3d_solvePnP.html
+A rendered synthetic marker is also perspective-warped into an image,
+detected with the real ArUco detector, and passed to the pose solver.
+At least one candidate must recover the known synthetic transform within
+test-specific tolerances. This includes pixel rasterization effects but
+does not establish real-camera accuracy.
