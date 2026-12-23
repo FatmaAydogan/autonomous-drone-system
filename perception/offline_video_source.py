@@ -72,6 +72,14 @@ class DecodedVideoFrame:
             max_age_s=max_age_s,
         )
 
+    def get_fresh_pixels(
+        self, *, now: float, max_age_s: float
+    ) -> NDArray[np.uint8] | None:
+        """Return pixels only while the local receipt time is fresh."""
+        if self.status(now=now, max_age_s=max_age_s) == "available":
+            return self.pixels
+        return None
+
 
 @contextmanager
 def open_timestamped_video_frames(

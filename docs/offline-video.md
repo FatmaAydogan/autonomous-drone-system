@@ -89,3 +89,8 @@ source is released when processing stops, including error cases.
 
 A failed OpenCV read may end iteration without identifying whether
 the cause was normal end-of-file or a decoding problem.
+
+The timestamped demo obtains pixels through `get_fresh_pixels()`.
+If a frame exceeds the local receipt-age limit, it prints
+`Pixels: skipped` without reporting image dimensions. This does not
+verify the age of the original camera measurement.

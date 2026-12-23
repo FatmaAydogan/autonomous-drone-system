@@ -88,3 +88,22 @@ def test_demo_reports_read_error_and_closes_source(monkeypatch, capsys):
     assert len(output.out.splitlines()) == 1
     assert "Video demo failed: Simulated video read failure" in output.err
     assert closed == [True]
+
+def test_demo_skips_pixels_from_a_stale_frame(monkeypatch, capsys):
+    @contextmanager
+    def open_stale_video(path):
+        yield iter([
+            DecodedVideoFrame(
+                pixels=np.zeros((48, 64, 3), dtype=np.uint8),
+                received_at=10.0,
+            )
+        ])
+
+    monkeypatch.setattr(demo, "open_timestamped_video_frames", open_stale_video)
+    monkeypatch.setattr(demo.time, "monotonic", lambda: 13.0)
+
+    demo.main(["example.avi"])
+
+    assert capsys.readouterr().out.splitlines() == [
+        "Frame 1 | Status: stale | Pixels: skipped"
+    ]
