@@ -38,6 +38,8 @@ def aruco_landing_contract(
         MeasurementSpec("marker_id", "id"),
         MeasurementSpec("center_x", "px"),
         MeasurementSpec("center_y", "px"),
+        MeasurementSpec("offset_x", "px"),
+        MeasurementSpec("offset_y", "px"),
     ]
     for index in range(4):
         output.extend(

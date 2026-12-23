@@ -205,3 +205,7 @@ positive dy points downward. The image center is ((width - 1) / 2,
 
 This offset is not a distance in metres, a vehicle-frame direction or a
 movement command. No alignment tolerance or landing decision is inferred.
+ArUco perception results also contain `offset_x` and `offset_y` in pixels,
+computed from the original source image dimensions. The landing contract
+declares these fields explicitly. Missing dimensions or dimensions with
+non-pixel units are rejected when packaging a detected target.

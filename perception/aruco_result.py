@@ -42,11 +42,28 @@ def aruco_result(
 
     measurements = ()
     if target is not None:
+        dimensions = {item.name: item for item in source.measurements}
+        width = dimensions.get("image_width")
+        height = dimensions.get("image_height")
+        if (
+            width is None
+            or height is None
+            or width.unit != "px"
+            or height.unit != "px"
+        ):
+            raise ValueError("Source image dimensions must be supplied in pixels.")
+
+        offset_x, offset_y = target.image_center_offset_px(
+            width=width.value,
+            height=height.value,
+        )
         center_x, center_y = target.center_px
         values = [
             SensorMeasurement("marker_id", target.marker_id, "id"),
             SensorMeasurement("center_x", center_x, "px"),
             SensorMeasurement("center_y", center_y, "px"),
+            SensorMeasurement("offset_x", offset_x, "px"),
+            SensorMeasurement("offset_y", offset_y, "px"),
         ]
         for index, (x, y) in enumerate(target.corners_px):
             values.extend(

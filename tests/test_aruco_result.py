@@ -136,3 +136,38 @@ def test_incomplete_or_inconsistent_processing_is_rejected(
             processing=ProcessingMetadata("aruco-4x4-50", *times),
             result_id="frame-1",
         )
+def test_result_includes_offsets_for_original_image_geometry(source, target):
+    result = aruco_result(
+        target,
+        source=source,
+        processing=ProcessingMetadata("aruco-4x4-50", 10.5, 11.0),
+        result_id="frame-1",
+    )
+    values = {item.name: item for item in result.measurements}
+
+    assert values["offset_x"].value == pytest.approx(-59.5)
+    assert values["offset_y"].value == pytest.approx(-9.5)
+    assert values["offset_x"].unit == "px"
+    assert values["offset_y"].unit == "px"
+    assert result.provenance[0] is source
+
+@pytest.mark.parametrize(
+    "dimensions",
+    [
+        (SensorMeasurement("image_width", 200, "m"),
+         SensorMeasurement("image_height", 100, "px")),
+        (SensorMeasurement("image_width", 200, "px"),),
+    ],
+)
+def test_offset_requires_source_dimensions_in_pixels(
+    source, target, dimensions
+):
+    from dataclasses import replace
+
+    with pytest.raises(ValueError, match="dimensions"):
+        aruco_result(
+            target,
+            source=replace(source, measurements=dimensions),
+            processing=ProcessingMetadata("aruco-4x4-50", 10.5, 11.0),
+            result_id="frame-1",
+        )
