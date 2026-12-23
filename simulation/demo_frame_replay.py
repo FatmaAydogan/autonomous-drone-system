@@ -25,6 +25,11 @@ def main(argv: list[str] | None = None) -> int:
         default=2.0,
         help="Maximum frame age in seconds (default: 2.0).",
     )
+    parser.add_argument(
+        "--validate-png-jpeg",
+        action="store_true",
+        help="Validate supplied files as PNG or JPEG instead of P3 PPM.",
+    )
     args = parser.parse_args(argv)
     if not math.isfinite(args.interval_s) or not 0 <= args.interval_s <= 60:
         parser.error("--interval-s must be between 0 and 60 seconds.")
@@ -38,7 +43,11 @@ def main(argv: list[str] | None = None) -> int:
         if index > 0 and args.interval_s > 0:
             time.sleep(args.interval_s)
         try:
-            frame = read_frame_from_file(path, validate_ppm=True)
+            frame = read_frame_from_file(
+                path,
+                validate_ppm=not args.validate_png_jpeg,
+                validate_png_jpeg=args.validate_png_jpeg,
+            )
         except (OSError, ValueError) as error:
             had_error = True
             print(f"{path.name}: skipped ({error})", file=sys.stderr)

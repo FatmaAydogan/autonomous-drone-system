@@ -186,3 +186,15 @@ python3 -m simulation.demo_frame_replay \
 The frame age limit defaults to 2 seconds and must be finite and positive.
 If a file is skipped after a three-second wait, the previous frame can
 still be available with a five-second age limit.
+
+To replay PNG or JPEG files, install Pillow in the active Python
+environment and use:
+
+```bash
+python3 -m simulation.demo_frame_replay --validate-png-jpeg \
+  first.png broken.png last.jpg
+```
+
+Files can mix PNG and JPEG formats. Invalid files are skipped, and
+processing continues with the next file. If any file is skipped, the
+replay exits with status `1`. Without this option, it expects P3 PPM files.

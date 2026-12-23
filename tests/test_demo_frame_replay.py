@@ -102,3 +102,31 @@ def test_replay_rejects_invalid_interval(value, capsys):
     assert error.value.code == 2
     assert output.out == ""
     assert "--interval-s must be between 0 and 60 seconds." in output.err
+
+def test_replay_continues_from_png_to_jpeg_after_invalid_file(tmp_path, capsys):
+    image_module = pytest.importorskip("PIL.Image")
+
+    first = tmp_path / "first.png"
+    broken = tmp_path / "broken.png"
+    last = tmp_path / "last.jpg"
+
+    with image_module.new("RGB", (3, 2), "red") as image:
+        image.save(first, format="PNG")
+    broken.write_bytes(b"This is plain text.")
+    with image_module.new("RGB", (2, 4), "blue") as image:
+        image.save(last, format="JPEG")
+
+    exit_code = demo.main([
+        "--validate-png-jpeg",
+        str(first),
+        str(broken),
+        str(last),
+    ])
+
+    output = capsys.readouterr()
+    assert exit_code == 1
+    assert output.out.splitlines() == [
+        "first.png: current frame (3, 2)",
+        "last.jpg: current frame (2, 4)",
+    ]
+    assert "broken.png: skipped (Expected a valid PNG or JPEG image.)" in output.err
