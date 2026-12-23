@@ -265,30 +265,23 @@ def test_invalid_altitude_sends_no_flight_commands() -> None:
     controller.wait_until_altitude.assert_not_called()
     controller.recover_landing.assert_not_called()
 
-def test_start_mission_succeeds_after_flight_verification() -> None:
+def test_start_mission_rejects_unsupported_execution_without_commands() -> None:
     manager = MissionManager()
     manager.prepare()
 
     controller = MagicMock()
-    controller.set_flight_mode.return_value = True
-    controller.arm.return_value = True
-    controller.takeoff.return_value = True
-    controller.wait_until_altitude.return_value = True
-    controller.get_flight_mode.return_value = "GUIDED"
-    controller.recover_landing.return_value = True
-
     coordinator = MissionCoordinator(manager, controller)
+    original_failure_reason = manager.failure_reason
 
-    result = coordinator.start_mission(altitude=10.0)
+    with pytest.raises(
+        NotImplementedError,
+        match=r"^Mission execution is not implemented yet\.$",
+    ):
+        coordinator.start_mission(altitude=10.0)
 
-    assert result is MissionState.RUNNING
-    assert manager.state is MissionState.RUNNING
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_called_once_with(10.0)
-    controller.recover_landing.assert_not_called()
+    assert manager.state is MissionState.READY
+    assert manager.failure_reason == original_failure_reason
+    assert controller.mock_calls == []
 
 
 @pytest.mark.parametrize(
