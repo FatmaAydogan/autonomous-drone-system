@@ -116,3 +116,21 @@ playback to the video's original frame rate or audio.
 
 Annotations are drawn on a copy; source pixels remain unchanged.
 The video source and created windows are cleaned up on exit.
+
+### Detect a synthetic green region
+
+```bash
+python3 -m simulation.demo_video_preview "/path/to/video.avi" --detect-green
+```
+
+This optional demo highlights the largest connected green region with a
+yellow bounding box. It reports `found`, `not found`, or
+`skipped: stale frame`.
+
+Detection uses fixed HSV thresholds and requires at least 100 connected
+pixels. These are demonstration settings, not calibrated thresholds.
+The result does not identify obstacles or safe landing locations.
+
+Only receipt-current frames are processed. Receipt age is checked again
+after detection; if the frame has expired, its image and detection are
+hidden. Detection and annotations preserve the source pixels.

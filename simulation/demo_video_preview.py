@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from perception.green_region import find_green_region
 from perception.offline_video_source import open_timestamped_video_frames
 
 
@@ -20,6 +21,11 @@ def main(argv: list[str] | None = None) -> None:
         description="Preview a local video with local receipt-age information."
     )
     parser.add_argument("video_path", type=Path)
+    parser.add_argument(
+        "--detect-green",
+        action="store_true",
+        help="Highlight the largest synthetic green region.",
+    )
     args = parser.parse_args(argv)
 
     count = 0
@@ -34,18 +40,53 @@ def main(argv: list[str] | None = None) -> None:
                     max_age_s=MAX_AGE_S,
                 )
 
+                region = None
+                detection_status = "disabled"
+
+                if args.detect_green:
+                    if pixels is None:
+                        detection_status = "skipped: stale frame"
+                    else:
+                        region = find_green_region(pixels)
+
+                        # Processing must not make an expired frame usable.
+                        now = time.monotonic()
+                        pixels = frame.get_fresh_pixels(
+                            now=now,
+                            max_age_s=MAX_AGE_S,
+                        )
+                        if pixels is None:
+                            region = None
+                            detection_status = "skipped: stale frame"
+                        else:
+                            detection_status = (
+                                "found" if region is not None else "not found"
+                            )
+
                 if pixels is None:
                     display = np.zeros_like(frame.pixels)
                     status = "stale | image hidden"
                 else:
                     display = pixels.copy()
                     status = "available"
+                    if region is not None:
+                        x, y, width, height = region
+                        cv2.rectangle(
+                            display,
+                            (x, y),
+                            (x + width - 1, y + height - 1),
+                            (0, 255, 255),
+                            2,
+                        )
 
                 lines = (
                     f"Frame {count} | Receipt status: {status}",
                     f"Local receipt age: {now - frame.received_at:.3f} s",
                     "Capture age unknown | Q or Esc: exit",
                 )
+                if args.detect_green:
+                    lines += (f"Green region: {detection_status}",)
+
                 for index, text in enumerate(lines, start=1):
                     cv2.putText(
                         display,

@@ -116,3 +116,95 @@ def test_empty_video_fails_without_opening_window(preview, capsys):
     assert preview["closed"]
     demo.cv2.namedWindow.assert_not_called()
     demo.cv2.destroyAllWindows.assert_not_called()
+
+def test_green_detection_receives_fresh_source_pixels(
+    preview, monkeypatch
+):
+    pixels = np.full((100, 200, 3), 123, dtype=np.uint8)
+    original = pixels.copy()
+    preview["frames"] = [
+        DecodedVideoFrame(pixels=pixels, received_at=12.0)
+    ]
+    detector = Mock(return_value=(20, 40, 30, 20))
+    monkeypatch.setattr(demo, "find_green_region", detector)
+    rectangle = Mock()
+    monkeypatch.setattr(demo.cv2, "rectangle", rectangle)
+
+    demo.main(["example.avi", "--detect-green"])
+
+    detector.assert_called_once()
+    assert detector.call_args.args[0] is pixels
+    shown = demo.cv2.imshow.call_args.args[1]
+    assert rectangle.call_args.args[0] is shown
+    assert rectangle.call_args.args[1:3] == ((20, 40), (49, 59))
+    np.testing.assert_array_equal(pixels, original)
+
+
+def test_stale_frame_is_not_sent_to_detector(preview, monkeypatch):
+    preview["frames"] = [
+        DecodedVideoFrame(
+            pixels=np.full((100, 200, 3), 123, dtype=np.uint8),
+            received_at=10.0,
+        )
+    ]
+    detector = Mock()
+    monkeypatch.setattr(demo, "find_green_region", detector)
+
+    demo.main(["example.avi", "--detect-green"])
+
+    detector.assert_not_called()
+    shown = demo.cv2.imshow.call_args.args[1]
+    assert np.all(shown == 0)
+
+
+def test_frame_expiring_during_detection_is_hidden(preview, monkeypatch):
+    clock = [13.0]
+    monkeypatch.setattr(demo.time, "monotonic", lambda: clock[0])
+    preview["frames"] = [
+        DecodedVideoFrame(
+            pixels=np.full((100, 200, 3), 123, dtype=np.uint8),
+            received_at=12.0,
+        )
+    ]
+
+    def slow_detection(pixels):
+        clock[0] = 16.0
+        return (20, 40, 30, 20)
+
+    monkeypatch.setattr(demo, "find_green_region", slow_detection)
+    rectangle = Mock()
+    monkeypatch.setattr(demo.cv2, "rectangle", rectangle)
+
+    demo.main(["example.avi", "--detect-green"])
+
+    rectangle.assert_not_called()
+    shown = demo.cv2.imshow.call_args.args[1]
+    assert np.all(shown == 0)
+    labels = [
+        call.args[1] for call in demo.cv2.putText.call_args_list
+    ]
+    assert labels[-1] == "Green region: skipped: stale frame"
+
+def test_missing_green_region_is_reported_without_drawing(
+    preview, monkeypatch
+):
+    preview["frames"] = [
+        DecodedVideoFrame(
+            pixels=np.zeros((100, 200, 3), dtype=np.uint8),
+            received_at=12.0,
+        )
+    ]
+    detector = Mock(return_value=None)
+    monkeypatch.setattr(demo, "find_green_region", detector)
+    rectangle = Mock()
+    monkeypatch.setattr(demo.cv2, "rectangle", rectangle)
+
+    demo.main(["example.avi", "--detect-green"])
+
+    detector.assert_called_once()
+    rectangle.assert_not_called()
+    labels = [
+        call.args[1] for call in demo.cv2.putText.call_args_list
+    ]
+    assert labels[-1] == "Green region: not found"
+    assert preview["closed"]
