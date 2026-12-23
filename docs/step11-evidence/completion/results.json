@@ -1,0 +1,348 @@
+{
+  "development_step": "11 passive software interfaces",
+  "date": "2026-12-19",
+  "branch": "feature/sensor-data-contracts",
+  "baseline": "b2dcd1d38a81748765ff4fc6f66de621d7d26ebe",
+  "targeted": {
+    "passed": 296,
+    "failed": 0,
+    "step11_1_preserved_tests": 135,
+    "additional_tests": 161
+  },
+  "regression": {
+    "passed": 1421,
+    "failed": 1,
+    "subtests_passed": 127
+  },
+  "known_failure": [
+    {
+      "test": "tests.test_mission_coordinator::test_start_mission_succeeds_after_flight_verification",
+      "message": "NotImplementedError: Mission execution is not implemented yet."
+    }
+  ],
+  "new_regressions": 0,
+  "checks": [
+    {
+      "check": "targeted",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_sensor_contracts.py",
+        "tests/test_sensor_contracts_integration.py",
+        "tests/test_sensor_adapters.py",
+        "tests/test_perception_contracts.py",
+        "tests/test_perception_integration.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "regression",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "pytest",
+        "tests/",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/tmp/step11-completion-audit/pytest.xml"
+      ],
+      "exit_code": 1
+    },
+    {
+      "check": "ruff",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "numeric_validation.py",
+        "autonomy/",
+        "telemetry/",
+        "navigation/",
+        "sensors/",
+        "perception/",
+        "tests/"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "mypy",
+      "command": [
+        "/opt/anaconda3/bin/python",
+        "-m",
+        "mypy",
+        "--ignore-missing-imports",
+        "--explicit-package-bases",
+        "--cache-dir=/tmp/step11-completion-audit/mypy-cache",
+        "numeric_validation.py",
+        "autonomy/",
+        "telemetry/",
+        "navigation/",
+        "sensors/",
+        "perception/",
+        "tests/"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "compileall",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "compileall",
+        "-q",
+        "numeric_validation.py",
+        "autonomy",
+        "telemetry",
+        "navigation",
+        "sensors",
+        "perception",
+        "tests"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "format",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "sensors/",
+        "perception/",
+        "tests/test_sensor_contracts.py",
+        "tests/test_sensor_contracts_integration.py",
+        "tests/test_sensor_adapters.py",
+        "tests/test_perception_contracts.py",
+        "tests/test_perception_integration.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "git-diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "tracked-and-untracked-whitespace",
+      "method": "All 19 pending UTF-8 files checked line-by-line and for final newline; git diff --check passed",
+      "exit_code": 0
+    }
+  ],
+  "versions": {
+    "python": {
+      "version": "Python 3.11.18",
+      "exit_code": 0
+    },
+    "pytest": {
+      "version": "pytest 9.2.0",
+      "exit_code": 0
+    },
+    "ruff": {
+      "version": "ruff 0.17.6",
+      "exit_code": 0
+    },
+    "mypy": {
+      "version": "mypy 1.10.0 (compiled: yes)",
+      "exit_code": 0
+    }
+  },
+  "source_sha256": {
+    "sensors/__init__.py": "e0f18cfa31e3a9bb84655b132e429c46e9fc834b0ff84735612d285491e40211",
+    "sensors/contracts.py": "6d784c8b52c251f775cd90d288d08fe0149066ef6efdb2491d89ddd21307d415",
+    "sensors/adapters.py": "23a2f0b349134a06c671417d00ff6cae3d0e0b87e3eb5d3dd8c9b4605624b385",
+    "perception/__init__.py": "56d74a45a117a247b78b95480de0966e0832cc1c47d70f0a3134fe47767cdfec",
+    "perception/contracts.py": "9a666d5e7d74e5294aabd3360c90f8f6e2acac1b1724701dbfc00882a67570fc",
+    "tests/test_sensor_contracts.py": "cd99d313e291b217de606f9dd1d30cb216df138075e302569b122fb0f2de802c",
+    "tests/test_sensor_contracts_integration.py": "c5cc6e456deaf1cdc4a490230f60d1f1e71b7af0a2e71c1748c789a6bc82d823",
+    "tests/test_sensor_adapters.py": "9b19657696f5cbc1231eea5cdf49f4b59e1778ed59ce3995e378293a50f987fd",
+    "tests/test_perception_contracts.py": "05e4afe2371bc9b5dc856ef3ecd5ae1f565e8a1baf1fcc368d795f2843b274f4",
+    "tests/test_perception_integration.py": "4f1bb96ffbc0cabcb4d59c7a88fb8f3c487b2f946b006c64283232452d8197f3"
+  },
+  "coverage": {
+    "configured": false,
+    "available_in_test_environment": false,
+    "collected": false,
+    "percentage": null
+  },
+  "requirements": [
+    {
+      "id": "S11-P001",
+      "criterion": "Sensor identity, immutable scalar data and explicit missing/error states",
+      "status": "Proposed",
+      "implementation": "Implemented and verified",
+      "evidence_or_limitation": "test_sensor_contracts.py"
+    },
+    {
+      "id": "S11-P002",
+      "criterion": "Scalar numeric and unit-metadata validation",
+      "status": "Proposed",
+      "implementation": "Implemented with limitations",
+      "evidence_or_limitation": "test_sensor_contracts.py; unit semantics not standardized"
+    },
+    {
+      "id": "S11-P003",
+      "criterion": "Receipt/source time separation; unknown source age remains unknown",
+      "status": "Proposed",
+      "implementation": "Implemented with limitations",
+      "evidence_or_limitation": "test_sensor_contracts.py; test_perception_contracts.py"
+    },
+    {
+      "id": "S11-P004",
+      "criterion": "Existing PositionSnapshot pure adapter preserves units/time/source",
+      "status": "Proposed",
+      "implementation": "Implemented and verified",
+      "evidence_or_limitation": "test_sensor_adapters.py"
+    },
+    {
+      "id": "S11-P005",
+      "criterion": "Derived result identity, processing timing and explicit errors",
+      "status": "Proposed",
+      "implementation": "Implemented and verified",
+      "evidence_or_limitation": "test_perception_contracts.py"
+    },
+    {
+      "id": "S11-P006",
+      "criterion": "Immutable provenance and unique declared source keys",
+      "status": "Proposed",
+      "implementation": "Implemented with limitations",
+      "evidence_or_limitation": "test_perception_contracts.py; producer labels are not authenticated identities"
+    },
+    {
+      "id": "S11-P007",
+      "criterion": "Output and all input receipt ages checked without rejuvenation/fallback",
+      "status": "Proposed",
+      "implementation": "Implemented and verified",
+      "evidence_or_limitation": "test_perception_contracts.py"
+    },
+    {
+      "id": "S11-P008",
+      "criterion": "Multiple independent source records; no fusion or priority",
+      "status": "Proposed",
+      "implementation": "Implemented and verified",
+      "evidence_or_limitation": "test_independent_sources_keep_identity_time_and_measurement_clock_without_priority"
+    },
+    {
+      "id": "S11-P009",
+      "criterion": "No implicit navigation authority or runtime ownership bypass",
+      "status": "Proposed",
+      "implementation": "Implemented and verified",
+      "evidence_or_limitation": "test_perception_integration.py; existing Step 9/10 regressions"
+    },
+    {
+      "id": "S11-P010",
+      "criterion": "Scalar contract rejects image buffers; no live camera access",
+      "status": "Proposed",
+      "implementation": "Implemented and verified",
+      "evidence_or_limitation": "test_image_buffers_are_not_scalar_measurements; static source review"
+    },
+    {
+      "id": "S11-P011",
+      "criterion": "Hardware-specific image/frame metadata and buffer lifetime contract",
+      "status": "Proposed",
+      "implementation": "Blocked by missing requirements or policy",
+      "evidence_or_limitation": "No camera producer, frame format or lifetime requirement exists"
+    },
+    {
+      "id": "S11-P012",
+      "criterion": "Live sensor drivers, computer vision accuracy, fusion and calibration",
+      "status": "Proposed",
+      "implementation": "Out of Step 11 scope",
+      "evidence_or_limitation": "Authorized scope is passive interfaces, no algorithm/hardware design"
+    },
+    {
+      "id": "S11-P013",
+      "criterion": "Verified source clock age, operational limits and health-use policy",
+      "status": "Proposed",
+      "implementation": "Blocked by missing requirements or policy",
+      "evidence_or_limitation": "No clock mapping or operational policy approved"
+    },
+    {
+      "id": "S11-P014",
+      "criterion": "Step 9 execution/recovery/SITL completion",
+      "status": "Proposed",
+      "implementation": "Out of Step 11 scope",
+      "evidence_or_limitation": "Known guard failure preserved"
+    },
+    {
+      "id": "S11-P015",
+      "criterion": "Formal Step 11 acceptance",
+      "status": "Proposed",
+      "implementation": "Blocked by missing requirements or policy",
+      "evidence_or_limitation": "User review required; derived criteria remain Proposed"
+    },
+    {
+      "id": "S11-P016",
+      "criterion": "Step 11 commit/push delivery",
+      "status": "Proposed",
+      "implementation": "Not implemented",
+      "evidence_or_limitation": "Explicitly prohibited without separate authorization"
+    }
+  ],
+  "formal_step11_accepted": false,
+  "no_stage_commit_push_or_pr_space_mutation": true,
+  "review": {
+    "previous_worktrees_preserved": 3,
+    "initial_step11_1_data_preserved": true,
+    "deliberately_extended_preexisting_files": [
+      "README.md",
+      "docs/step10-space-update-draft.md",
+      "docs/step11-readiness-plan.md",
+      "sensors/contracts.py"
+    ],
+    "new_this_session": [
+      "docs/step11-completion-report.md",
+      "docs/step11-evidence/completion/results.json",
+      "perception/__init__.py",
+      "perception/contracts.py",
+      "sensors/adapters.py",
+      "tests/test_perception_contracts.py",
+      "tests/test_perception_integration.py",
+      "tests/test_sensor_adapters.py"
+    ],
+    "all_pending_files": [
+      "README.md",
+      "docs/step10-completion-report.md",
+      "docs/step10-requirements-traceability.md",
+      "docs/step10-space-update-draft.md",
+      "docs/step11-1-sensor-contracts-report.md",
+      "docs/step11-completion-report.md",
+      "docs/step11-evidence/completion/results.json",
+      "docs/step11-evidence/contracts/results.json",
+      "docs/step11-readiness-plan.md",
+      "perception/__init__.py",
+      "perception/contracts.py",
+      "sensors/__init__.py",
+      "sensors/adapters.py",
+      "sensors/contracts.py",
+      "tests/test_perception_contracts.py",
+      "tests/test_perception_integration.py",
+      "tests/test_sensor_adapters.py",
+      "tests/test_sensor_contracts.py",
+      "tests/test_sensor_contracts_integration.py"
+    ],
+    "all_pending_count": 19,
+    "old_tests_and_historical_evidence_unchanged": true,
+    "published_flight_and_navigation_sources_unchanged": true,
+    "tracked_untracked_whitespace_exit": 0,
+    "security_findings": [],
+    "local_links_valid": true,
+    "index_empty": true,
+    "tested_source_hashes_match": true
+  },
+  "_publication_note": "Historical integrated-development evidence; paths sanitized. Actual PR-tree checks are in docs/publication/step11-validation.json."
+}

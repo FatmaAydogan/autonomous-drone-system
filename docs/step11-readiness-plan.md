@@ -1,6 +1,37 @@
+
+> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step11-validation.json). Operational flight was not tested.
+
+> 22.12.2026 güncel devir: Kullanıcı Step 11 ve Step 12 güvenli yerel geliştirmesini
+> birlikte yetkilendirdi. Step 11 yeniden doğrulandı, Step 12 pasif entegrasyonu
+> uygulandı. Aşağıdaki önceki geçiş yetkisi sınırlamaları tarihseldir. Güncel sonuçlar
+> step11-completion-report.md ve step12-completion-report.md içindedir. Git yayınlama,
+> aktif uçuş, donanım ve Step 13 yetkisi yoktur.
+
 # Step 11 — Koşullu Hazırlık ve Uygulama Planı
 
-19.12.2026. **Üretim kodu uygulanmadı; aşama geçişi yapılmadı.**
+## Güncel yetki ve inceleme devri — Step 11
+
+Kullanıcının sonraki "Complete Step 11" talimatı tüm güvenli pasif arayüz yazılımını
+aynı feature/sensor-data-contracts worktree'sinde yetkilendirdi. Aşağıdaki yalnız
+Step 11.1 geçiş sınırları ilk planın tarihsel kaydıdır; Step 12, donanım/aktif uçuş,
+Git teslimi ve formal kabul yetkisi verilmedi.
+
+Sensör scalar sözleşmesi, mevcut PositionSnapshot pure adapter'ı, derived result /
+processing / immutable provenance ve consumer availability uygulanıp sınandı.
+Hedefli 296 geçti; tam 1421 geçti, 1 bilinen Step 9 guard hatası +127 subtest.
+Ruff/mypy(60 dosya)/compileall/format temiz. Yeni kaynak/clock/frame semantiği
+uydurulmadı; hardware/CV/capture/fusion ve formal kabul açık kalır.
+[Güncel tek mimari ve kabul raporu](step11-completion-report.md) /
+[güncel kanıt](step11-evidence/completion/results.json) esas alınır.
+
+## İlk Step 11.1 planı — tarihsel kayıt
+
+
+19.12.2026. **Güncel devir: kullanıcı pasif Step 10 kapsamını kabul etti ve yalnız
+Step 11.1 sensör veri sözleşmeleri uygulamasını yetkilendirdi.** Ayrı
+feature/sensor-data-contracts dalı yayımlanmış b2dcd1d baseline'ından başlatıldı.
+Aşağıdaki plan ilk hazırlık kaydıdır; ilgili geçiş kapısı yalnız Step 11.1 için
+açıldı. Step 11.2, üretim adapter'ı, donanım ve uçuş için yetki verilmedi.
 
 ## Doğrulanmış yol haritası
 
@@ -57,5 +88,14 @@ thread/queue veya görüntü işleme hattı eklenmemelidir.
 kaynağı/tüketicisi için veri sözleşmesini ve sentetik test örneklerini hazırlamak.
 Önce bilinmeyen gereksinimler kaydedilir; canlı sensör veya otonom kontrol başlatılmaz.
 
-Step 11'e hazır olma değerlendirmesi: planlama hazır; ayrıntılı kapsam/kabul ve
-kullanıcı geçiş onayı bekleniyor. Step 11 statüsü Space'te değiştirilmedi.
+Step 11.1 kapsamı kullanıcı tarafından yetkilendirildi; daha ileri aşamalar için
+kaynak/tüketici gereksinimleri ve ayrı onay beklenir. Step 11 statüsü Space'te değiştirilmedi.
+
+## Step 11.1 uygulama kaydı
+
+Mevcut yerel/uzak Git ağaçları ve Space roadmap/architecture/requirements/ADR/risk
+belgeleri okundu. Kamera/sensör/perception üretim kodu bulunmadı; Tuğçe'nin mevcut
+navigation ve standalone telemetry bileşenleri korunur. Yalnız immutable scalar
+veri sözleşmesi, cached-source Protocol ve saf receipt-age değerlendirmesi uygulanır.
+Donanım/ML/sensör modeli veya aktif runtime entegrasyonu yoktur.
+[Güncel Step 11.1 raporu](step11-1-sensor-contracts-report.md) uygulama kanıtıdır.

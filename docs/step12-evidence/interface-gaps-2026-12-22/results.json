@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-22",
+  "scope": "Step 12 explicit interface contracts and passive integration only",
+  "baseline": "b2dcd1d38a81748765ff4fc6f66de621d7d26ebe",
+  "branch": "feature/sensor-data-contracts",
+  "targeted_passed": 268,
+  "new_tests_passed": 122,
+  "regression_passed": 1689,
+  "regression_failed": 1,
+  "subtests_passed": 127,
+  "new_regressions": 0,
+  "known_failure": "tests/test_mission_coordinator.py::test_start_mission_succeeds_after_flight_verification",
+  "known_exception": "NotImplementedError: Mission execution is not implemented yet.",
+  "checks": [
+    {
+      "name": "targeted",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_landing_interfaces.py",
+        "tests/test_landing_integration.py",
+        "tests/test_landing_exchange.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/tmp/drone-step12-gap-audit/targeted.xml"
+      ],
+      "exit_code": 0,
+      "output": "........................................................................ [ 26%]\n........................................................................ [ 53%]\n........................................................................ [ 80%]\n....................................................                     [100%]\n268 passed in 0.18s\n"
+    },
+    {
+      "name": "regression",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/tmp/drone-step12-gap-audit/regression.xml"
+      ],
+      "exit_code": 1,
+      "output": "......................................................... [  3%]\n........................................................................ [  7%]\n........................................................................ [ 11%]\n........................................................................ [ 16%]\n........................................................................ [ 20%]\n........................................................................ [ 24%]\n........................................................................ [ 28%]\nF....................................................................... [ 33%]\n........................................................................ [ 37%]\n........................................................................ [ 41%]\n........................................................................ [ 45%]\n........................................................................ [ 50%]\n........................................................................ [ 54%]\n........................................................................ [ 58%]\n........................................................................ [ 63%]\n........................................................................ [ 67%]\n........................................................................ [ 71%]\n........................................................................................................ [ 77%]\n........................................................................ [ 81%]\n........................................................................ [ 86%]\n........................................................................ [ 90%]\n........................................................................ [ 94%]\n........................................................................ [ 98%]\n.................                                                        [100%]\n=================================== FAILURES ===================================\n____________ test_start_mission_succeeds_after_flight_verification _____________\ntests/test_mission_coordinator.py:285: in test_start_mission_succeeds_after_flight_verification\n    result = coordinator.start_mission(altitude=10.0)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nautonomy/mission_coordinator.py:928: in start_mission\n    return self._start_mission(altitude)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nautonomy/mission_coordinator.py:1048: in _start_mission\n    raise NotImplementedError(reason)\nE   NotImplementedError: Mission execution is not implemented yet.\n=========================== short test summary info ============================\nFAILED tests/test_mission_coordinator.py::test_start_mission_succeeds_after_flight_verification\n1 failed, 1689 passed, 127 subtests passed in 1.73s\n"
+    },
+    {
+      "name": "ruff",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "numeric_validation.py",
+        "autonomy",
+        "telemetry",
+        "navigation",
+        "sensors",
+        "perception",
+        "landing_interfaces",
+        "tests"
+      ],
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "/opt/anaconda3/bin/python",
+        "-B",
+        "-m",
+        "mypy",
+        "--ignore-missing-imports",
+        "--explicit-package-bases",
+        "--cache-dir=/tmp/drone-step12-gap-audit/mypy",
+        "numeric_validation.py",
+        "autonomy",
+        "telemetry",
+        "navigation",
+        "sensors",
+        "perception",
+        "landing_interfaces",
+        "tests"
+      ],
+      "exit_code": 0,
+      "output": "Success: no issues found in 66 source files\n"
+    },
+    {
+      "name": "compileall",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "compileall",
+        "-q",
+        "numeric_validation.py",
+        "autonomy",
+        "telemetry",
+        "navigation",
+        "sensors",
+        "perception",
+        "landing_interfaces",
+        "tests"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "name": "format",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "landing_interfaces",
+        "tests/test_landing_interfaces.py",
+        "tests/test_landing_integration.py",
+        "tests/test_landing_exchange.py"
+      ],
+      "exit_code": 0,
+      "output": "6 files already formatted\n"
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": ""
+    }
+  ],
+  "new_commit": "Not created",
+  "source_sha256": {
+    "landing_interfaces/__init__.py": "554e828488ecd169c95f9e9b1d4e16a984d1984730a7c3719330706f04de2406",
+    "landing_interfaces/contracts.py": "4ef8a8b5fc1aacda132a6e4c651fddf91f359444440f6ee8f73949c21c98dff2",
+    "landing_interfaces/exchange.py": "1b0026f02d5bab38e50941d132323aee45c506445b56c1e8dc4168ac1a184260",
+    "tests/test_landing_interfaces.py": "f7b9054c09ee6c632f821bec7081040092dc3352b1d9554afaa7bb8dca6aa5b5",
+    "tests/test_landing_integration.py": "56d0d0ef9a1019c13bf64c1eb9ed2affd405cbe1c87f45351e141ca26e02f744",
+    "tests/test_landing_exchange.py": "0ff522367a695bde71c34ea55f9805e6e7b7d605901aae88922388712e3171e0"
+  },
+  "coverage_installed": false,
+  "bandit_installed": false,
+  "flight_validation": false,
+  "formal_step12_complete": false,
+  "_publication_note": "Historical integrated-development evidence; paths sanitized. Actual PR-tree checks are in docs/publication/step12-validation.json."
+}

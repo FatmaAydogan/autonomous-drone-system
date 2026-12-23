@@ -1,5 +1,8 @@
 # Space için tek güncelleme taslağı — Step 9
 
+> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step13-validation.json). Operational flight was not tested.
+
+
 Tarih: 16.12.2026. **Hazırlandı; Space'e uygulanmadı.** Mevcut geçmiş kayıtlar,
 tablo satırları ve gereksinim durumları korunmalıdır. Bu taslak yeni sayfa
 oluşturma veya Step 9'u tamamlandı yapma talebi değildir.
@@ -255,3 +258,85 @@ SITL/donanım uçuşu, failsafe tetikleme ve Git commit/push/merge yok.
 Tam rapor: `docs/step9-runtime-supervision-report.md`. Sonuçlar aynı dalın
 değiştirilmiş çalışma ağacına aittir; yeni commit yok. Eski kanıt ve kayıtlar
 korunur; bu taslak mevcut Space sayfalarına kendiliğinden uygulanmaz.
+
+
+## 22.12.2026 — Mission Execution Lifecycle and Safety Contract önerisi
+
+**Yalnız yerel taslak; Space'e uygulanmadı.** Aşağıdaki metin yeni yayın veya
+operasyonel kabul kaydı değildir. Önceki taslaklar tarihsel olarak korunur.
+
+### Development Roadmap için öneri
+
+Step 9 için uçuş üretmeyen lifecycle contract, evidence availability ve sentetik
+olay/state uyumluluğu yazılımı hazırlandı. 186 yeni test geçti; tam regresyon
+2042 PASS, 1 bilinen FAIL ve 127 subtest PASS. Step 9 tamamlanmadı, Step 13
+başlamadı. Yerel Step 10/11/12 çalışmaları korunur; bu taslak statülerini değiştirmez.
+
+### System Architecture için öneri
+
+execution_lifecycle mevcut execution_review ve Route validation API'sini compose
+eder. Immutable sonuçlar yalnız diagnostic/advisory'dir; execution_enabled ve
+transition_applied daima False. MissionManager/Coordinator/FlightSupervisor ve
+TelemetryOwnership değiştirilmedi. Erken NotImplementedError guard korunur.
+Yeni thread/reader/transport veya waypoint execution yoktur.
+
+### Requirements için öneri
+
+FR-001 ve SR-001–SR-004 Proposed kalır; ek yazılım kanıtı formal Verified değildir.
+GPS/EKF/battery/sensor/failsafe/source-age ve ownership doğrulaması eksik veya
+unverified olarak görünür. Route numeric validity operasyonel feasibility değildir.
+RUNNING bekleyen mevcut test değiştirilmedi ve bilinen failure olarak raporlanır.
+Yerel traceability: docs/step9-lifecycle-requirements-traceability.md.
+
+### Technical Decisions ve Risk & Safety Management için öneri
+
+ADR-012 yalnız observation/reporting ve yetki sınırı kapsamında Accepted kalır.
+S9-POL-01…06 yerel proposed policy referanslarıdır; yeni ADR kabulü değildir.
+Arrival dwell/deadline, mission end-state, fault/recovery handoff ve aktif uçuş
+politikaları approval bekler. Yeni automatic LAND/RTL/DISARM, override veya
+acknowledgment kararı yoktur. Kaynak: docs/step9-proposed-safety-policy-register.md.
+
+### Development Completion / Test & Validation için öneri
+
+Güncel yerel rapor: docs/step9-lifecycle-safety-contract-report.md.
+Exact commands/stdout/exit: docs/step9-evidence/lifecycle-contract/checks.json.
+Lifecycle 186 PASS; fake integration + boundary 21 PASS (örtüşen grup);
+Step 9 targeted 827 PASS / 1 FAIL; full 2042 PASS / 1 FAIL / 127 subtest PASS.
+Ruff, mypy (72 dosya), compileall, format ve whitespace exit 0.
+Gerçek MAVLink/SITL/hardware çalıştırılmadı; Git/Space yayını yok.
+
+
+## 22.12.2026 — Step 9 safety / Step 13 readiness Batch A–E önerisi
+
+**Yalnız yerel taslak; uygulanmadı.** Global requirement, ADR veya roadmap durumu
+bu metinle değiştirilmez. Önceki taslak ve kanıtlar tarihsel olarak korunur.
+
+### Roadmap / Architecture
+
+Step 9'un bağımsız passive validation açıkları giderildi. Cross-module
+integration/navigation_review mevcut navigation algoritmalarını ve Step 12
+ClockDomain/ReferenceFrame verilerini tüketir; autonomy → landing_interfaces
+bağımlılığı yoktur. Source/receipt/route değişimi ve deadline evidence açık
+raporlanır; arrival_confirmed/execution_enabled False kalır. Mevcut erken guard,
+preparation, cancel/shutdown, recovery ve acknowledgment fonksiyonları korunur.
+Step 13 resmî başlığı System Integration and Simulation; yalnız mock/passive
+readiness hazırlandı. U/M/N/F/H matrisi yereldir; N/F/H çalıştırılmadı.
+
+### Requirements / Technical Decisions / Risk & Safety
+
+FR-001 ve SR-001–SR-004 Proposed kalır. ADR-012 sorumluluk sınırı dışında yeni
+fiziksel politika onayı yoktur. S9-POL-01…06 trigger/evidence/current/proposed/
+module/safety/approval/test/SITL alanlarıyla genişletildi ve Proposed kaldı.
+Malformed healthy-label consistency kusurları deterministic testlerle düzeltildi;
+source-age/health/calibration/active policy ve operational verification açık kalır.
+Yeni RTL/LAND/DISARM veya mission continuation kararı yoktur.
+
+### Development Completion / Test & Validation
+
+126 yeni test PASS; passive integration 44 PASS; Step 9 targeted 953 PASS / 1 FAIL;
+full pytest 2168 PASS / 1 FAIL / 127 subtest PASS. Tek failure korunan unsupported
+RUNNING testidir. Ruff/mypy(78)/compile/format(13)/whitespace exit 0.
+Bu gruplar örtüşür; sayıları toplanmamalıdır. Gerçek MAVLink/SITL/hardware yok.
+Güncel rapor docs/step9-step13-batch-development-report.md, evidence
+ docs/step9-evidence/batch-step13/checks.json. Step 9 ve Step 13 complete değildir.
+GitHub/Space yayını ve stage/commit/push/merge/rebase yapılmadı.

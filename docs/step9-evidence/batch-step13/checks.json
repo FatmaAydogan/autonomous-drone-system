@@ -1,0 +1,302 @@
+{
+  "_publication_note": "Historical integrated-development evidence; paths sanitized, not validation of the isolated PR tree.",
+  "checks": [
+    {
+      "name": "batch-new-tests",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_observation_consistency.py",
+        "tests/test_navigation_review.py",
+        "tests/test_passive_system_integration.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 0,
+      "output": "........................................................................ [ 57%]\n......................................................                   [100%]\n126 passed in 0.11s\n"
+    },
+    {
+      "name": "passive-integration",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_passive_system_integration.py",
+        "tests/test_sensor_contracts_integration.py",
+        "tests/test_perception_integration.py",
+        "tests/test_landing_integration.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 0,
+      "output": "............................................                             [100%]\n44 passed in 0.11s\n"
+    },
+    {
+      "name": "lifecycle-tests",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_execution_lifecycle.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 0,
+      "output": "........................................................................ [ 38%]\n........................................................................ [ 77%]\n..........................................                               [100%]\n186 passed in 0.08s\n"
+    },
+    {
+      "name": "contract-integration",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_execution_lifecycle.py::test_integration_reuses_monitoring_and_navigation_without_enabling_start",
+        "tests/test_mission_start_boundary.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 0,
+      "output": ".....................                                                    [100%]\n21 passed in 0.05s\n"
+    },
+    {
+      "name": "boundary-tests",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_mission_start_boundary.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 0,
+      "output": "....................                                                     [100%]\n20 passed in 0.03s\n"
+    },
+    {
+      "name": "coordinator-tests",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_mission_coordinator.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 1,
+      "output": "....................F.....................................               [100%]\n=================================== FAILURES ===================================\n____________ test_start_mission_succeeds_after_flight_verification _____________\ntests/test_mission_coordinator.py:282: in test_start_mission_succeeds_after_flight_verification\n    result = coordinator.start_mission(altitude=10.0)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nautonomy/mission_coordinator.py:943: in start_mission\n    return self._start_mission(altitude)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nautonomy/mission_coordinator.py:973: in _start_mission\n    raise NotImplementedError(\"Mission execution is not implemented yet.\")\nE   NotImplementedError: Mission execution is not implemented yet.\n------------------------------ Captured log call -------------------------------\nWARNING  autonomy.mission_coordinator:mission_coordinator.py:969 Mission execution rejected before flight commands.\n=========================== short test summary info ============================\nFAILED tests/test_mission_coordinator.py::test_start_mission_succeeds_after_flight_verification\n1 failed, 57 passed in 0.08s\n"
+    },
+    {
+      "name": "new-tests",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_execution_review.py",
+        "tests/test_step9_validation_regressions.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 0,
+      "output": "........................................................................ [ 48%]\n........................................................................ [ 97%]\n...                                                                      [100%]\n147 passed in 0.09s\n"
+    },
+    {
+      "name": "targeted",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_execution_lifecycle.py",
+        "tests/test_mission_start_boundary.py",
+        "tests/test_execution_review.py",
+        "tests/test_step9_validation_regressions.py",
+        "tests/test_mission_manager.py",
+        "tests/test_mission_coordinator.py",
+        "tests/test_mission_lifecycle_supervision.py",
+        "tests/test_mission_runtime_supervision.py",
+        "tests/test_flight_supervisor.py",
+        "tests/test_telemetry_ownership.py",
+        "tests/test_step9_safety.py",
+        "tests/test_observation_consistency.py",
+        "tests/test_navigation_review.py",
+        "tests/test_passive_system_integration.py",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/tmp/drone-step9-step13-batch/targeted.xml"
+      ],
+      "exit_code": 1,
+      "output": "........................................................................ [  7%]\n........................................................................ [ 15%]\n........................................................................ [ 22%]\n........................................................................ [ 30%]\n........................................................................ [ 37%]\n......................................F................................. [ 45%]\n........................................................................ [ 52%]\n........................................................................ [ 60%]\n........................................................................ [ 67%]\n........................................................................ [ 75%]\n........................................................................ [ 83%]\n........................................................................ [ 90%]\n........................................................................ [ 98%]\n..................                                                       [100%]\n=================================== FAILURES ===================================\n____________ test_start_mission_succeeds_after_flight_verification _____________\ntests/test_mission_coordinator.py:282: in test_start_mission_succeeds_after_flight_verification\n    result = coordinator.start_mission(altitude=10.0)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nautonomy/mission_coordinator.py:943: in start_mission\n    return self._start_mission(altitude)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nautonomy/mission_coordinator.py:973: in _start_mission\n    raise NotImplementedError(\"Mission execution is not implemented yet.\")\nE   NotImplementedError: Mission execution is not implemented yet.\n------------------------------ Captured log call -------------------------------\nWARNING  autonomy.mission_coordinator:mission_coordinator.py:969 Mission execution rejected before flight commands.\n=========================== short test summary info ============================\nFAILED tests/test_mission_coordinator.py::test_start_mission_succeeds_after_flight_verification\n1 failed, 953 passed in 0.72s\n"
+    },
+    {
+      "name": "regression",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/",
+        "-q",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/tmp/drone-step9-step13-batch/regression.xml"
+      ],
+      "exit_code": 1,
+      "output": "......................................................... [  2%]\n........................................................................ [  5%]\n........................................................................ [  9%]\n........................................................................ [ 12%]\n........................................................................ [ 15%]\n........................................................................ [ 19%]\n........................................................................ [ 22%]\n........................................................................ [ 25%]\n........................................................................ [ 29%]\n........................................................................ [ 32%]\n........................................................................ [ 35%]\n............F........................................................... [ 39%]\n........................................................................ [ 42%]\n........................................................................ [ 45%]\n........................................................................ [ 49%]\n........................................................................ [ 52%]\n........................................................................ [ 55%]\n........................................................................ [ 59%]\n........................................................................ [ 62%]\n........................................................................ [ 65%]\n........................................................................ [ 69%]\n........................................................................ [ 72%]\n........................................................................ [ 75%]\n............................................................ [ 78%]\n............................................ [ 80%]\n........................................................................ [ 83%]\n........................................................................ [ 87%]\n........................................................................ [ 90%]\n........................................................................ [ 93%]\n........................................................................ [ 97%]\n................................................................         [100%]\n=================================== FAILURES ===================================\n____________ test_start_mission_succeeds_after_flight_verification _____________\ntests/test_mission_coordinator.py:282: in test_start_mission_succeeds_after_flight_verification\n    result = coordinator.start_mission(altitude=10.0)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nautonomy/mission_coordinator.py:943: in start_mission\n    return self._start_mission(altitude)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nautonomy/mission_coordinator.py:973: in _start_mission\n    raise NotImplementedError(\"Mission execution is not implemented yet.\")\nE   NotImplementedError: Mission execution is not implemented yet.\n------------------------------ Captured log call -------------------------------\nWARNING  autonomy.mission_coordinator:mission_coordinator.py:969 Mission execution rejected before flight commands.\n=========================== short test summary info ============================\nFAILED tests/test_mission_coordinator.py::test_start_mission_succeeds_after_flight_verification\n1 failed, 2168 passed, 127 subtests passed in 2.13s\n"
+    },
+    {
+      "name": "ruff",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "numeric_validation.py",
+        "autonomy",
+        "telemetry",
+        "navigation",
+        "sensors",
+        "perception",
+        "landing_interfaces",
+        "integration",
+        "tests"
+      ],
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "name": "mypy",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/bin/python",
+        "-B",
+        "-m",
+        "mypy",
+        "--ignore-missing-imports",
+        "--explicit-package-bases",
+        "--cache-dir=/tmp/drone-step9-step13-batch/mypy",
+        "numeric_validation.py",
+        "autonomy",
+        "telemetry",
+        "navigation",
+        "sensors",
+        "perception",
+        "landing_interfaces",
+        "integration",
+        "tests"
+      ],
+      "exit_code": 0,
+      "output": "Success: no issues found in 78 source files\n"
+    },
+    {
+      "name": "compileall",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "compileall",
+        "-q",
+        "numeric_validation.py",
+        "autonomy",
+        "telemetry",
+        "navigation",
+        "sensors",
+        "perception",
+        "landing_interfaces",
+        "integration",
+        "tests"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "name": "format-new-files",
+      "cwd": ".",
+      "command": [
+        "/opt/anaconda3/envs/ardupilot-dev/bin/python",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "integration/__init__.py",
+        "autonomy/flight_supervisor.py",
+        "integration/navigation_review.py",
+        "telemetry/observation_validation.py",
+        "tests/test_observation_consistency.py",
+        "tests/test_navigation_review.py",
+        "tests/test_passive_system_integration.py",
+        "autonomy/execution_lifecycle.py",
+        "tests/test_execution_lifecycle.py",
+        "tests/test_mission_start_boundary.py",
+        "autonomy/execution_review.py",
+        "tests/test_execution_review.py",
+        "tests/test_step9_validation_regressions.py"
+      ],
+      "exit_code": 0,
+      "output": "13 files already formatted\n"
+    },
+    {
+      "name": "original-worktree-whitespace",
+      "cwd": ".",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "name": "final-whitespace-and-preservation",
+      "cwd": ".",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "",
+      "new_file_whitespace_findings": [],
+      "local_document_link_findings": [],
+      "preservation_manifest": "preservation.json"
+    }
+  ]
+}
