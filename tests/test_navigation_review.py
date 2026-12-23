@@ -316,3 +316,67 @@ def test_adapter_has_no_clock_reader_worker_or_controller_call() -> None:
             )
             assert name not in forbidden
         assert not isinstance(node, (ast.While, ast.AsyncFunctionDef))
+
+@pytest.mark.parametrize(
+    ("at_second_target", "waypoint_index", "expected_proximity"),
+    [
+        (False, 0, True),
+        (False, 1, False),
+        (True, 0, False),
+        (True, 1, True),
+    ],
+)
+def test_selected_waypoint_controls_proximity(
+    at_second_target: bool,
+    waypoint_index: int,
+    expected_proximity: bool,
+) -> None:
+    targets = Route()
+    targets.add_waypoint(Waypoint(38.0, 29.0, 5.0))
+    targets.add_waypoint(Waypoint(38.0001, 29.0001, 6.0))
+    baseline = capture_route(targets)
+
+    if at_second_target:
+        latitude, longitude, altitude = 38.0001, 29.0001, 6.0
+    else:
+        latitude, longitude, altitude = 38.0, 29.0, 5.0
+
+    position = PositionSnapshot(
+        latitude,
+        longitude,
+        altitude,
+        1,
+        1,
+        10.0,
+    )
+    status = monitoring()
+    report = status.last_report
+    assert report is not None
+    assert report.observation is not None
+
+    observation = replace(
+        report.observation,
+        relative_altitude=altitude,
+        position_received_at=10.0,
+        position=position,
+    )
+    status = replace(
+        status,
+        last_report=replace(report, observation=observation),
+    )
+
+    result = assess(
+        monitoring=status,
+        route=targets,
+        expected_route=baseline,
+        waypoint_index=waypoint_index,
+    )
+
+    assert result.blockers == ()
+    assert result.available
+    assert result.proximity_met is expected_proximity
+    assert result.waypoint_index == waypoint_index
+    assert result.position is position
+    assert not result.arrival_confirmed
+    assert not result.execution_enabled
+    assert capture_route(targets) == baseline
