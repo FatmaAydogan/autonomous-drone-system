@@ -183,3 +183,33 @@ def test_sequence_rejects_invalid_age_limit(value, capsys):
     assert error.value.code == 2
     assert output.out == ""
     assert "--max-age-s must be finite and positive." in output.err
+
+def test_slow_validation_does_not_make_second_frame_fresh(monkeypatch, capsys):
+    from perception import offline_frame_source
+
+    clock = {"now": 10.0}
+    validation_count = 0
+    original_validate = offline_frame_source.validate_demo_ppm
+
+    def advance_time(seconds):
+        clock["now"] += seconds
+
+    def validate_with_delay(data):
+        nonlocal validation_count
+        validation_count += 1
+        dimensions = original_validate(data)
+        if validation_count == 2:
+            clock["now"] += 3.0
+        return dimensions
+
+    monkeypatch.setattr(demo.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(demo.time, "sleep", advance_time)
+    monkeypatch.setattr(
+        offline_frame_source, "validate_demo_ppm", validate_with_delay
+    )
+
+    demo.main([])
+
+    lines = capsys.readouterr().out.splitlines()
+    assert validation_count == 2
+    assert lines[-1] == "Current frame after second read: unavailable"

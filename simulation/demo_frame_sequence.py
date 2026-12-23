@@ -99,10 +99,12 @@ def main(argv: list[str] | None = None) -> None:
 
         latest.update(second)
         current = latest.get_fresh_frame(
-            now=second.received_at, max_age_s=max_age_s
+            now=time.monotonic(), max_age_s=max_age_s
         )
         if current is not None:
             print(f"Current frame after second read: {current.dimensions}")
+        else:
+            print("Current frame after second read: unavailable")
 
 
 if __name__ == "__main__":
