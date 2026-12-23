@@ -23,3 +23,25 @@ order. Video support depends on the codecs available in the environment.
 If the file cannot be opened or the first frame cannot be read, the
 command prints an error and exits with status `1`. The video source is
 released whether reading succeeds or fails.
+
+## Iterate over video frames
+
+Use `open_video_frames()` inside a `with` block:
+
+```python
+from pathlib import Path
+
+from perception.offline_video_source import open_video_frames
+
+with open_video_frames(Path("example.avi")) as frames:
+    for frame in frames:
+        height, width = frame.shape[:2]
+        print(f"{width} x {height}")
+```
+
+The source yields one decoded BGR frame at a time. It is released when
+the `with` block ends, including early exit or an exception.
+
+A failed OpenCV read ends iteration. This alone does not distinguish
+the normal end of the video from every possible decoding failure.
+Frames do not yet carry capture timestamps or local receipt timestamps.

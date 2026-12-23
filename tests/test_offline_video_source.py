@@ -54,3 +54,70 @@ def test_video_source_is_released_when_reading_fails(tmp_path, monkeypatch):
         read_first_video_frame(path)
 
     capture.release.assert_called_once()
+
+def test_video_frames_are_returned_in_order(tmp_path, monkeypatch):
+    path = tmp_path / "example.avi"
+    path.touch()
+    first = np.zeros((2, 3, 3), dtype=np.uint8)
+    second = np.ones((2, 3, 3), dtype=np.uint8)
+
+    capture = MagicMock()
+    capture.isOpened.return_value = True
+    capture.read.side_effect = [(True, first), (True, second), (False, None)]
+    monkeypatch.setattr(
+        offline_video_source.cv2, "VideoCapture", lambda filename: capture
+    )
+
+    with offline_video_source.open_video_frames(path) as frames:
+        received = list(frames)
+
+    assert len(received) == 2
+    assert received[0] is first
+    assert received[1] is second
+    capture.release.assert_called_once()
+
+
+def test_video_source_is_released_when_iteration_stops_early(tmp_path, monkeypatch):
+    path = tmp_path / "example.avi"
+    path.touch()
+    frame = np.zeros((2, 3, 3), dtype=np.uint8)
+
+    capture = MagicMock()
+    capture.isOpened.return_value = True
+    capture.read.return_value = (True, frame)
+    monkeypatch.setattr(
+        offline_video_source.cv2, "VideoCapture", lambda filename: capture
+    )
+
+    with offline_video_source.open_video_frames(path) as frames:
+        assert next(frames) is frame
+
+    capture.read.assert_called_once()
+    capture.release.assert_called_once()
+
+def test_reads_all_frames_from_real_video_in_order(tmp_path):
+    path = tmp_path / "sequence.avi"
+    writer = cv2.VideoWriter(
+        str(path),
+        cv2.VideoWriter_fourcc(*"MJPG"),
+        5.0,
+        (64, 48),
+    )
+
+    try:
+        if not writer.isOpened():
+            pytest.skip("MJPG video writer is unavailable in this environment.")
+
+        for color in ((0, 0, 255), (0, 255, 0), (255, 0, 0)):
+            writer.write(np.full((48, 64, 3), color, dtype=np.uint8))
+    finally:
+        writer.release()
+
+    with offline_video_source.open_video_frames(path) as frames:
+        dominant_channels = []
+        for frame in frames:
+            assert frame.shape == (48, 64, 3)
+            mean_color = frame.mean(axis=(0, 1))
+            dominant_channels.append(int(mean_color.argmax()))
+
+    assert dominant_channels == [2, 1, 0]
