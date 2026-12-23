@@ -2,10 +2,6 @@ import pytest
 
 from perception.camera_frame_status import ExampleFrame, classify_frame_receipt
 
-from perception.camera_frame_status import ExampleFrame, classify_frame_receipt
-
-from perception.camera_frame_status import classify_frame_receipt
-
 
 @pytest.mark.parametrize(
     ("received_at", "now", "expected"),
@@ -66,3 +62,24 @@ def test_invalid_check_settings_are_rejected(now, max_age_s, message):
             now=now,
             max_age_s=max_age_s,
         )
+@pytest.mark.parametrize("field", ["received_at", "now", "max_age_s"])
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        True,
+        False,
+        "12",
+        [],
+        10**1000,
+        float("nan"),
+        float("inf"),
+        float("-inf"),
+    ],
+    ids=["true", "false", "text", "list", "huge-int", "nan", "inf", "negative-inf"],
+)
+def test_invalid_numeric_inputs_are_rejected(field, invalid):
+    values = {"received_at": 10.0, "now": 11.0, "max_age_s": 2.0}
+    values[field] = invalid
+
+    with pytest.raises(ValueError):
+        classify_frame_receipt(**values)

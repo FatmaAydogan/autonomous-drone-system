@@ -1,7 +1,7 @@
-import math
+
 from dataclasses import dataclass
 from typing import Literal
-
+from numeric_validation import is_finite_number
 
 def classify_frame_receipt(
     *,
@@ -10,15 +10,15 @@ def classify_frame_receipt(
     max_age_s: float,
 ) -> Literal["available", "stale", "missing"]:
     """Classify an example frame using its local receipt time."""
-    if not math.isfinite(now):
+    if not is_finite_number(now):
         raise ValueError("Check time must be finite")
 
-    if not math.isfinite(max_age_s) or max_age_s <= 0:
+    if not is_finite_number(max_age_s) or max_age_s <= 0:
         raise ValueError("Maximum age must be finite and positive")
     if received_at is None:
         return "missing"
 
-    if not math.isfinite(received_at):
+    if not is_finite_number(received_at):
         raise ValueError("Receipt time must be finite")
 
     age_s = now - received_at
