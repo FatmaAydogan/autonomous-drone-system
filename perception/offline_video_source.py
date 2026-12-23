@@ -4,6 +4,8 @@ from contextlib import contextmanager
 
 import cv2
 import numpy as np
+import time
+from dataclasses import dataclass
 from numpy.typing import NDArray
 
 
@@ -50,3 +52,26 @@ def open_video_frames(
         yield frames()
     finally:
         capture.release()
+
+@dataclass(frozen=True)
+class DecodedVideoFrame:
+    """Pair decoded BGR pixels with their local delivery time."""
+
+    pixels: NDArray[np.uint8]
+    received_at: float
+
+
+@contextmanager
+def open_timestamped_video_frames(
+    video_path: Path,
+) -> Iterator[Iterator[DecodedVideoFrame]]:
+    """Yield frames with local delivery times and context-managed cleanup."""
+    with open_video_frames(video_path) as frames:
+        def timestamped_frames() -> Iterator[DecodedVideoFrame]:
+            for pixels in frames:
+                yield DecodedVideoFrame(
+                    pixels=pixels,
+                    received_at=time.monotonic(),
+                )
+
+        yield timestamped_frames()

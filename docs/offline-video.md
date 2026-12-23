@@ -44,4 +44,22 @@ the `with` block ends, including early exit or an exception.
 
 A failed OpenCV read ends iteration. This alone does not distinguish
 the normal end of the video from every possible decoding failure.
-Frames do not yet carry capture timestamps or local receipt timestamps.
+## Read frames with local delivery timestamps
+
+```python
+from pathlib import Path
+
+from perception.offline_video_source import open_timestamped_video_frames
+
+with open_timestamped_video_frames(Path("example.avi")) as frames:
+    for frame in frames:
+        print(frame.received_at, frame.pixels.shape)
+```
+
+Each frame records the local monotonic time when it is delivered by
+the reader. This is not the camera capture time or the video's playback
+timestamp. Reading the same file again produces new local delivery times.
+
+The frame fields cannot be reassigned normally, but the pixel array
+remains mutable. Keep iteration inside the `with` block so the video
+source is released when processing ends.

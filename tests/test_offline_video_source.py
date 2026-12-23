@@ -121,3 +121,64 @@ def test_reads_all_frames_from_real_video_in_order(tmp_path):
             dominant_channels.append(int(mean_color.argmax()))
 
     assert dominant_channels == [2, 1, 0]
+
+def test_timestamped_frame_keeps_its_delivery_time(tmp_path, monkeypatch):
+    path = tmp_path / "example.avi"
+    path.touch()
+    pixels = np.zeros((2, 3, 3), dtype=np.uint8)
+
+    capture = MagicMock()
+    capture.isOpened.return_value = True
+    capture.read.return_value = (True, pixels)
+    clock = {"now": 10.0}
+
+    monkeypatch.setattr(
+        offline_video_source.cv2, "VideoCapture", lambda filename: capture
+    )
+    monkeypatch.setattr(
+        offline_video_source.time, "monotonic", lambda: clock["now"]
+    )
+
+    with offline_video_source.open_timestamped_video_frames(path) as frames:
+        frame = next(frames)
+        clock["now"] = 13.0
+
+        assert frame.pixels is pixels
+        assert frame.received_at == 10.0
+
+    capture.release.assert_called_once()
+
+def test_each_video_frame_gets_its_own_delivery_time(tmp_path, monkeypatch):
+    path = tmp_path / "example.avi"
+    path.touch()
+    first_pixels = np.zeros((2, 3, 3), dtype=np.uint8)
+    second_pixels = np.ones((2, 3, 3), dtype=np.uint8)
+
+    capture = MagicMock()
+    capture.isOpened.return_value = True
+    capture.read.side_effect = [
+        (True, first_pixels),
+        (True, second_pixels),
+        (False, None),
+    ]
+    clock = {"now": 10.0}
+
+    monkeypatch.setattr(
+        offline_video_source.cv2, "VideoCapture", lambda filename: capture
+    )
+    monkeypatch.setattr(
+        offline_video_source.time, "monotonic", lambda: clock["now"]
+    )
+
+    with offline_video_source.open_timestamped_video_frames(path) as frames:
+        first = next(frames)
+        clock["now"] = 11.0
+        second = next(frames)
+
+        assert first.received_at == 10.0
+        assert second.received_at == 11.0
+        assert first.pixels is first_pixels
+        assert second.pixels is second_pixels
+        assert list(frames) == []
+
+    capture.release.assert_called_once()
