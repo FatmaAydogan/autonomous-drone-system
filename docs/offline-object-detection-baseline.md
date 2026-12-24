@@ -110,3 +110,43 @@ They do not establish generalization accuracy, source-training independence,
 distance, collision risk, safe paths or suitability for flight control.
 
 No model settings were adjusted using this scene's prediction results.
+## Reusable offline inspection CLI
+
+`simulation/check_offline_objects.py` reuses the existing context-managed
+video reader and processes explicitly selected frame indices.
+
+Torch and TorchVision are optional dependencies imported only when loading
+the detector. The tool loads an explicitly supplied local state dictionary
+with `weights_only=True`; it does not download weights.
+
+Example, using the separate detector environment:
+
+```bash
+"$HOME/.venvs/drone-obstacle-review/bin/python" \
+  -m simulation.check_offline_objects \
+  "$HOME/drone/obstacle-experiments/input/19714341-uhd_3840_2160_30fps.mp4" \
+  --weights "$HOME/.cache/torch/hub/checkpoints/fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth" \
+  --output "$HOME/drone/obstacle-experiments/second-video/new-cli-run" \
+  --frames 0 450 900 \
+  --score-threshold 0.40
+```
+
+The output directory must not already exist. Each selected frame produces
+an annotated JPEG and JSON predictions in original pixel coordinates.
+A successful run writes `run.json` with configuration and package versions.
+
+Failures may leave partial output. Requested frames that are not delivered
+produce an error rather than a completed-run manifest. The underlying
+reader does not distinguish every decode failure from end of stream.
+
+The weights label records the intended COCO_V1 configuration; it does not
+independently authenticate the supplied checkpoint's origin.
+
+On the second video, the CLI exited with status 0. Predictions for frames
+0, 450 and 900 exactly matched the earlier experiment in the same environment.
+
+Tests use a fake detector without Torch imports, model downloads or live
+transport. The local full suite passed with 2620 tests and 127 subtests.
+
+This remains an offline object-candidate inspection tool, not a distance,
+collision-risk or flight-control component.
