@@ -976,6 +976,9 @@ class DroneController:
                             system_id=system,
                             component_id=component,
                             received_at=received,
+                            time_boot_ms=getattr(
+                                message, "time_boot_ms", None
+                            ),
                         )
                         observation = replace(
                             observation,

@@ -99,3 +99,21 @@ python -m simulation.demo_proximity_sequence
 The deterministic demonstration covers a qualifying sequence, reset after
 leaving tolerance, restart after an excessive gap and session closure at
 the deadline. It uses synthetic observations without connections or waiting.
+### Preserved position source timestamp
+
+`PositionSnapshot` now carries optional `time_boot_ms` metadata.
+`DroneController.observe_flight()` preserves this value when present.
+It must be a non-boolean integer in the unsigned 32-bit range.
+
+Missing source timestamps remain `None` for compatibility. Invalid values
+reject the position message through the existing invalid-telemetry path.
+
+The source boot timestamp and local monotonic receipt timestamp belong to
+different clock domains. Preserving both does not establish source age,
+clock synchronization, message uniqueness or a verified boot epoch.
+
+Duplicate detection, ordering, reboot and counter-wrap handling are not
+implemented by this change. The proximity sequence still uses local receipt
+timestamps; `source_age_verified` remains false.
+
+Validation: the local full suite passed with 2571 tests and 127 subtests.

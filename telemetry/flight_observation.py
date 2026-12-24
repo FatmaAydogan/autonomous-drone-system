@@ -10,8 +10,9 @@ from numeric_validation import is_finite_number
 class PositionSnapshot:
     """Validated GLOBAL_POSITION_INT values; altitude is home-relative, not MSL/AGL.
 
-    Identity and local receipt time are preserved. Source age and GPS quality
-    are deliberately unverified; constructing this value performs no I/O.
+    Identity, local receipt time and optional source boot time are preserved.
+    Source age and GPS quality remain unverified. Constructing this value
+    performs no I/O.
     """
 
     latitude: float
@@ -20,6 +21,7 @@ class PositionSnapshot:
     system_id: int
     component_id: int
     received_at: float
+    time_boot_ms: int | None = None
 
     def __post_init__(self) -> None:
         for name, low, high in (
@@ -36,6 +38,7 @@ class PositionSnapshot:
                 or not low <= value <= high
             ):
                 raise ValueError(f"Invalid position {name}.")
+
         for value in (self.system_id, self.component_id):
             if (
                 isinstance(value, bool)
@@ -43,6 +46,14 @@ class PositionSnapshot:
                 or not 1 <= value <= 255
             ):
                 raise ValueError("Invalid position source identity.")
+
+        if self.time_boot_ms is not None:
+            if (
+                isinstance(self.time_boot_ms, bool)
+                or not isinstance(self.time_boot_ms, int)
+                or not 0 <= self.time_boot_ms <= 2**32 - 1
+            ):
+                raise ValueError("Invalid position time_boot_ms.")
 
     @property
     def message_type(self) -> str:
