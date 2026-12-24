@@ -47,3 +47,46 @@ Hold, abort, retry and recovery actions remain outside this proposal.
 
 Active commands and end-to-end SITL execution require a separate
 implementation and review.
+## Passive SITL sequence experiment
+
+Status: implemented for passive software evaluation; not approved for flight.
+
+The initial experiment uses explicit configuration:
+
+| Parameter | Experimental value |
+| --- | --- |
+| Horizontal tolerance | 2 m |
+| Home-relative altitude tolerance | 0.5 m |
+| Maximum local receipt age | 1 s |
+| Minimum receipt span | 3 s |
+| Minimum qualifying local receipts | 7 |
+| Maximum gap | 1 s |
+| Intended evaluation interval | 0.5 s |
+| Arrival deadline | Explicit caller-supplied monotonic deadline |
+
+These values are experimental inputs, not validated physical flight limits.
+The evaluator does not schedule calls or supply default thresholds.
+
+`integration/proximity_sequence.py` calls `review_arrival()` using fixed
+requirements, route baseline, waypoint index and deadline. It accumulates
+qualifying receipts only when their local timestamps strictly increase.
+
+Repeated receipt timestamps do not increase the sample count. Older receipts,
+unavailable reviews, out-of-tolerance positions and excessive gaps invalidate
+accumulated evidence. Previously counted timestamps remain excluded after a
+reset. Clock regression, mission-state changes and deadline expiry close the
+sequence session.
+
+A new session is required when requirements, route baseline, selected target,
+clock/frame agreement or deadline changes. The caller owns synchronization
+and supplies current monitoring information.
+
+`sequence_met` describes sampled local proximity evidence only. It does not
+confirm source message uniqueness, source generation age, uninterrupted
+physical stability or arrival. `arrival_confirmed`, `execution_enabled` and
+`source_age_verified` remain false.
+
+The module performs no transport reads, flight commands, waypoint progression
+or mission transitions. It is not connected to active mission execution.
+
+Validation: the local full suite passed with 2546 tests and 127 subtests.
