@@ -122,3 +122,29 @@ The interval is not a fixed-rate sampling guarantee. Messages may accumulate
 in transport buffers. Local receipt age does not establish source generation
 age, and repeated proximity results do not confirm stable arrival.
 No waypoint progression or flight commands are performed.
+## Passive source timestamp inspection
+
+Command:
+
+```bash
+python -m simulation.check_sitl_source_time
+```
+
+Three observation windows returned position snapshots from source 1/1.
+Each reported zero invalid and foreign messages.
+
+| Window | Local receipt time (s) | Source boot time (ms) |
+| --- | --- | --- |
+| 1 | 2208015.195451 | 145441854 |
+| 2 | 2208016.197353 | 145442854 |
+| 3 | 2208017.192323 | 145443854 |
+
+The displayed source timestamp increased by 1000 ms between windows.
+The process exited with status 0.
+
+Only the final retained position in each observation window is displayed.
+This run verifies source timestamp preservation in live SITL telemetry.
+It does not establish source age, clock synchronization, ordering of all
+intermediate messages, confirmed arrival or physical flight readiness.
+
+The checker sends no flight commands or stream requests.
