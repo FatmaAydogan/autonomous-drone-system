@@ -140,3 +140,23 @@ telemetry message. It does not synchronize clocks, establish source age
 or prove message uniqueness. `source_age_verified` remains false.
 
 Validation: the local full suite passed with 2581 tests and 127 subtests.
+### Monitoring integration validation
+
+Synthetic system tests pass position source timestamps through
+MissionCoordinator monitoring and FlightSupervisor into ProximitySequence.
+
+The tests cover increasing, repeated and decreasing source timestamps.
+Increasing timestamps permit a qualifying sequence; repeated timestamps
+reset evidence; decreasing timestamps close the session.
+
+The seven-sample case uses one-second monitoring intervals and spans six
+seconds, satisfying the experimental minimum dwell of three seconds.
+
+The mission remains READY, route values remain unchanged and the mocked
+source receives only observation calls. No transport or flight commands
+are performed.
+
+This validates passive software integration with synthetic telemetry.
+It is not live SITL sequence validation or active mission execution.
+
+Validation: the local full suite passed with 2584 tests and 127 subtests.

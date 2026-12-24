@@ -351,3 +351,110 @@ def test_existing_recovery_cannot_be_reentered_or_advanced_by_passive_review(
     assert system.manager.state is MissionState.READY
     assert system.coordinator.last_recovery is not None
     assert system.coordinator.last_recovery.attempt == 1
+@pytest.mark.parametrize(
+    ("source_times", "expected_count", "expected_reason", "expected_met"),
+    [
+        (
+            [1000, 1500, 2000, 2500, 3000, 3500, 4000],
+            7,
+            "LOCAL_PROXIMITY_SEQUENCE_MET",
+            True,
+        ),
+        (
+            [1000, 1000, 1000, 1000, 1000, 1000, 1000],
+            0,
+            "SOURCE_TIME_NOT_ADVANCING",
+            False,
+        ),
+        (
+            [2000, 1500],
+            0,
+            "SOURCE_TIME_REGRESSED",
+            False,
+        ),
+    ],
+)
+def test_monitoring_to_source_time_sequence_remains_passive(
+    system,
+    source_times,
+    expected_count,
+    expected_reason,
+    expected_met,
+):
+    from dataclasses import replace
+
+    from integration.proximity_sequence import (
+        ProximitySequence,
+        ProximitySequencePolicy,
+    )
+
+    requirements = replace(
+        system.requirements,
+        max_receipt_age_s=1.0,
+        horizontal_tolerance_m=2.0,
+        altitude_tolerance_m=0.5,
+    )
+    sequence = ProximitySequence(
+        requirements=requirements,
+        policy=ProximitySequencePolicy(
+            dwell_s=3.0,
+            minimum_samples=7,
+            maximum_gap_s=1.0,
+        ),
+        route=system.baseline,
+        waypoint_index=0,
+        deadline=20.0,
+        require_source_time_progress=True,
+    )
+
+    timestamps = iter(source_times)
+
+    def observe_with_source_time(timeout):
+        observation = observe(system, timeout)
+        assert observation.position is not None
+        return replace(
+            observation,
+            position=replace(
+                observation.position,
+                time_boot_ms=next(timestamps),
+            ),
+        )
+
+    system.source.observe_flight.side_effect = observe_with_source_time
+    system.source.reset_mock()
+    system.source.connection.reset_mock()
+
+    for index in range(len(source_times)):
+        # The fixture schedules monitoring at one-second intervals.
+        system.clock[0] = 11.0 + index
+        system.coordinator.monitoring_tick()
+
+        evidence = sequence.update(
+            mission_state=system.manager.state,
+            monitoring=system.coordinator.monitoring_status,
+            route=system.route,
+            now=system.clock[0],
+            declared_clock=requirements.receipt_clock,
+            declared_frame=requirements.frame,
+            recovery_in_progress=False,
+        )
+
+        if index < 6:
+            assert not evidence.sequence_met
+
+    assert evidence.sample_count == expected_count
+    assert evidence.reason == expected_reason
+    assert evidence.sequence_met is expected_met
+
+    assert not evidence.arrival_confirmed
+    assert not evidence.execution_enabled
+    assert not evidence.source_age_verified
+    assert system.manager.state is MissionState.READY
+    assert capture_route(system.route) == system.baseline
+
+    assert system.source.observe_flight.call_count == len(source_times)
+    assert all(
+        recorded_call[0] == "observe_flight"
+        for recorded_call in system.source.mock_calls
+    )
+    assert system.source.connection.mock_calls == []
