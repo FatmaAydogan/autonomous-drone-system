@@ -97,3 +97,28 @@ Proximity is not confirmed arrival or flight permission.
 The process exited with status `0`. The receipt-current position satisfied
 both demonstration tolerances. This is a single-sample proximity result,
 not stable arrival, waypoint progression or mission completion.
+
+## Bounded repeated position reads
+
+```bash
+python3 -m simulation.check_sitl_position \
+  --target -35.3632621 149.1652375 0.1 \
+  --horizontal-tolerance-m 2 \
+  --altitude-tolerance-m 0.5 \
+  --max-age-s 1 \
+  --samples 3 \
+  --interval-s 1
+```
+
+The SITL run completed three reads. Each reported `Target proximity: True`;
+the process exited with status `0`.
+
+`--samples` accepts 1 to 100, with a default of 1.
+`--interval-s` accepts 0 to 60 seconds and waits between successful reads.
+A nonzero interval requires more than one sample. Reading stops on error,
+and the connection is closed.
+
+The interval is not a fixed-rate sampling guarantee. Messages may accumulate
+in transport buffers. Local receipt age does not establish source generation
+age, and repeated proximity results do not confirm stable arrival.
+No waypoint progression or flight commands are performed.

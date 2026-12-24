@@ -137,3 +137,138 @@ def test_target_position_timeout_closes_connection(sitl):
         demo.main(target_options())
 
     connection.close.assert_called_once()
+
+def test_multiple_reads_use_one_connection_and_fresh_positions(
+    sitl, monkeypatch, capsys
+):
+    clock, connection, connect, reader = sitl
+    latitudes = iter((38.0, 38.001, 38.0))
+    received_times = []
+    waits = []
+
+    def read_sample(connection, timeout):
+        position = Position(next(latitudes), 29.0, 5.0)
+        received_times.append(position.received_at)
+        return position
+
+    def advance_time(seconds):
+        waits.append(seconds)
+        clock[0] += seconds
+
+    reader.side_effect = read_sample
+    monkeypatch.setattr(demo.time, "sleep", advance_time)
+
+    demo.main(
+        target_options()
+        + ["--samples", "3", "--interval-s", "1"]
+    )
+
+    lines = capsys.readouterr().out.splitlines()
+    assert [
+        line for line in lines if line.startswith("Sample ")
+    ] == ["Sample 1/3", "Sample 2/3", "Sample 3/3"]
+    assert [
+        line for line in lines if line.startswith("Target proximity:")
+    ] == [
+        "Target proximity: True",
+        "Target proximity: False",
+        "Target proximity: True",
+    ]
+    assert received_times == [10.0, 11.0, 12.0]
+    assert waits == [1.0, 1.0]
+    connect.assert_called_once()
+    connection.wait_heartbeat.assert_called_once_with(timeout=15)
+    connection.close.assert_called_once()
+    assert reader.call_args_list == [
+        call(connection, timeout=5.0),
+        call(connection, timeout=5.0),
+        call(connection, timeout=5.0),
+    ]
+
+
+def test_repeated_cached_position_is_not_given_a_new_timestamp(
+    sitl, monkeypatch, capsys
+):
+    clock, connection, _, reader = sitl
+    original_position = reader.return_value
+
+    def advance_time(seconds):
+        clock[0] += seconds
+
+    monkeypatch.setattr(demo.time, "sleep", advance_time)
+
+    demo.main(
+        target_options()
+        + ["--samples", "3", "--interval-s", "1"]
+    )
+
+    lines = capsys.readouterr().out.splitlines()
+    proximity = [
+        line for line in lines if line.startswith("Target proximity:")
+    ]
+    assert proximity == [
+        "Target proximity: True",
+        "Target proximity: True",
+        "Target proximity: unavailable (stale position)",
+    ]
+    assert original_position.received_at == 10.0
+    connection.close.assert_called_once()
+
+
+def test_second_read_timeout_stops_sampling_and_closes_connection(
+    sitl, monkeypatch, capsys
+):
+    _, connection, _, reader = sitl
+    first_position = reader.return_value
+    reader.side_effect = [
+        first_position,
+        TimeoutError("Second position was not received."),
+    ]
+    sleeper = Mock()
+    monkeypatch.setattr(demo.time, "sleep", sleeper)
+
+    with pytest.raises(TimeoutError, match="Second position"):
+        demo.main(["--samples", "3", "--interval-s", "0.2"])
+
+    assert reader.call_count == 2
+    sleeper.assert_called_once_with(0.2)
+    connection.close.assert_called_once()
+    output = capsys.readouterr().out
+    assert "Sample 1/3" in output
+    assert "Sample 3/3" not in output
+
+
+def test_zero_interval_does_not_sleep(sitl, monkeypatch):
+    _, connection, _, reader = sitl
+    sleeper = Mock()
+    monkeypatch.setattr(demo.time, "sleep", sleeper)
+
+    demo.main(["--samples", "3", "--interval-s", "0"])
+
+    assert reader.call_count == 3
+    sleeper.assert_not_called()
+    connection.close.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        ["--samples", "0"],
+        ["--samples", "101"],
+        ["--samples", "1.5"],
+        ["--samples", "2", "--interval-s=-1"],
+        ["--samples", "2", "--interval-s", "61"],
+        ["--samples", "2", "--interval-s", "nan"],
+        ["--samples", "2", "--interval-s", "inf"],
+        ["--interval-s", "1"],
+    ],
+)
+def test_invalid_sampling_options_fail_before_connection(sitl, options):
+    _, _, connect, reader = sitl
+
+    with pytest.raises(SystemExit) as error:
+        demo.main(options)
+
+    assert error.value.code == 2
+    connect.assert_not_called()
+    reader.assert_not_called()
