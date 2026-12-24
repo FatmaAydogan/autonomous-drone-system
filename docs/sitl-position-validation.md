@@ -148,3 +148,63 @@ It does not establish source age, clock synchronization, ordering of all
 intermediate messages, confirmed arrival or physical flight readiness.
 
 The checker sends no flight commands or stream requests.
+## Live passive monitoring: missing-heartbeat rejection
+
+A live SITL experiment used:
+- Collection window: 0.7 s
+- Total observation budget: 0.8 s
+- Monitoring interval: 0.9 s
+- Expected mode: STABILIZE
+- Expected armed state: false
+- Required source-time progression: enabled
+
+The first observation window contained no heartbeat. Monitoring reported
+HEARTBEAT_MISSING, TELEMETRY_STALE, UNEXPECTED_MODE and ARM_STATE_UNKNOWN,
+with MonitoringIssue.OBSERVATION_FAILED.
+
+The missing heartbeat left mode and armed state unknown; this does not
+demonstrate an actual mode change or arming event.
+
+The proximity sequence retained zero samples. The experiment stopped
+without acknowledging the monitoring issue. Mission state remained READY.
+No flight commands, waypoint progression or mission completion occurred.
+
+This validates rejection of incomplete live observations. It does not
+validate a successful live proximity sequence. The collection window did
+not reliably contain a heartbeat in the observed runs.
+## Live monitoring-to-proximity sequence experiment
+
+A separate live SITL experiment used the following explicit settings:
+
+| Parameter | Value |
+| --- | --- |
+| Expected mode / armed state | STABILIZE / false |
+| Collection window | 1.2 s |
+| Total observation budget | 1.4 s |
+| Monitoring interval | 1.5 s |
+| Maximum schedule lateness | 0.1 s |
+| Supervisor maximum receipt age | 4 s |
+| Maximum report age | 4 s |
+| Arrival review maximum receipt age | 2 s |
+| Horizontal / altitude tolerance | 2 m / 0.5 m |
+| Minimum receipt span | 3 s |
+| Minimum qualifying samples | 7 |
+| Maximum sample gap | 2 s |
+| Experiment deadline | 25 s from sequence construction |
+| Source-time progression required | true |
+
+The declared target was latitude -35.3632621, longitude 149.1652375,
+with home-relative altitude 0.1 m. This was an assessment input, not a
+commanded destination.
+
+Seven consecutive evaluations reported RECEIPT_HEALTHY with no monitoring
+issue. Seven qualifying local receipts spanned 8.997 seconds and produced
+LOCAL_PROXIMITY_SEQUENCE_MET.
+
+The mission remained READY. No flight commands, waypoint progression or
+mission completion occurred.
+
+This run validates the passive monitoring-to-sequence path for this
+experiment profile. It does not validate the earlier one-second maximum-gap
+profile, uninterrupted physical stability, source age or physical arrival.
+Home-reference agreement remained declared rather than independently verified.
