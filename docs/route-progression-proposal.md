@@ -90,3 +90,12 @@ The module performs no transport reads, flight commands, waypoint progression
 or mission transitions. It is not connected to active mission execution.
 
 Validation: the local full suite passed with 2546 tests and 127 subtests.
+### Run the synthetic demonstration
+
+```bash
+python -m simulation.demo_proximity_sequence
+```
+
+The deterministic demonstration covers a qualifying sequence, reset after
+leaving tolerance, restart after an excessive gap and session closure at
+the deadline. It uses synthetic observations without connections or waiting.
