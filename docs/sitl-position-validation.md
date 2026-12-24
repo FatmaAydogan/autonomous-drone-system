@@ -74,3 +74,26 @@ program failure.
 
 Thresholds are explicit demonstration inputs, not operational policy.
 No flight commands or waypoint progression were performed.
+## Positive passive proximity check
+
+```bash
+python3 -m simulation.check_sitl_position \
+  --target -35.3632621 149.1652375 0.1 \
+  --horizontal-tolerance-m 2 \
+  --altitude-tolerance-m 0.5 \
+  --max-age-s 1
+```
+
+Observed output:
+
+```text
+Latitude: -35.3632620
+Longitude: 149.1652373
+Relative altitude: -0.001 m
+Target proximity: True
+Proximity is not confirmed arrival or flight permission.
+```
+
+The process exited with status `0`. The receipt-current position satisfied
+both demonstration tolerances. This is a single-sample proximity result,
+not stable arrival, waypoint progression or mission completion.
