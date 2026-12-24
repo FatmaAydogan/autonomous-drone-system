@@ -117,3 +117,26 @@ implemented by this change. The proximity sequence still uses local receipt
 timestamps; `source_age_verified` remains false.
 
 Validation: the local full suite passed with 2571 tests and 127 subtests.
+### Optional source-time progression check
+
+`ProximitySequence` accepts `require_source_time_progress=True`.
+The default remains false, preserving local-receipt-only behavior.
+
+When enabled, qualifying samples must have strictly increasing local
+receipt timestamps and strictly increasing `time_boot_ms` values.
+
+For a new local receipt:
+- Missing source time clears accumulated evidence.
+- Repeated source time clears evidence without counting a sample.
+- Decreasing source time closes the session.
+- Increasing source time permits counting only if all other checks pass.
+
+Counted source-time history survives evidence resets. A decrease is not
+classified as a reboot, counter wrap or message reordering; a new session
+requires caller-controlled context review.
+
+The check applies to qualifying reviewed samples, not every incoming
+telemetry message. It does not synchronize clocks, establish source age
+or prove message uniqueness. `source_age_verified` remains false.
+
+Validation: the local full suite passed with 2581 tests and 127 subtests.

@@ -4,8 +4,9 @@ Each update calls review_arrival() with fixed session requirements.
 The caller supplies current monitoring and declared clock/frame context.
 This module performs no I/O.
 
-Increasing receipt timestamps distinguish local receipts only. They do not
-verify source generation time, physical stability or permission to fly.
+Optional source-time progression rejects missing, repeated or decreasing
+boot timestamps in qualifying samples. It does not establish source age,
+message uniqueness, physical stability or permission to fly.
 """
 
 from dataclasses import dataclass
@@ -71,6 +72,9 @@ class ProximitySequence:
     Use a new instance when requirements, route baseline, selected waypoint,
     clock/frame agreement or deadline changes. Calls must be serialized by
     the owner. Returned evidence is a snapshot, not a reusable flight permit.
+
+    When source-time progression is required, decreasing boot timestamps
+    close the session without inferring reboot, wrap or message reordering.
     """
 
     def __init__(
@@ -81,6 +85,7 @@ class ProximitySequence:
         route: RouteSnapshot,
         waypoint_index: int,
         deadline: float,
+        require_source_time_progress: bool = False,
     ) -> None:
         if not isinstance(requirements, ArrivalReviewRequirements):
             raise TypeError("ArrivalReviewRequirements is required.")
@@ -100,23 +105,29 @@ class ProximitySequence:
             raise ValueError(
                 "Deadline must be finite and nonnegative."
             )
+        if not isinstance(require_source_time_progress, bool):
+            raise TypeError(
+                "require_source_time_progress must be boolean."
+            )
 
         self._requirements = requirements
         self._policy = policy
         self._route = route
         self._waypoint_index = waypoint_index
         self._deadline = deadline
+        self._require_source_time_progress = require_source_time_progress
 
         self._first_receipt: float | None = None
         self._last_receipt: float | None = None
         self._highest_receipt: float | None = None
+        self._highest_source_time: int | None = None
         self._last_checked_at: float | None = None
         self._mission_state: MissionState | None = None
         self._sample_count = 0
         self._closed = False
 
     def _clear(self) -> None:
-        """Clear accumulated evidence while retaining receipt history."""
+        """Clear evidence while retaining counted receipt/source history."""
         self._first_receipt = None
         self._last_receipt = None
         self._sample_count = 0
@@ -241,6 +252,34 @@ class ProximitySequence:
             > self._policy.maximum_gap_s
         ):
             self._clear()
+
+        if self._require_source_time_progress:
+            source_time = position.time_boot_ms
+
+            if source_time is None:
+                self._clear()
+                return self._evidence("SOURCE_TIME_UNAVAILABLE")
+
+            if (
+                isinstance(source_time, bool)
+                or not isinstance(source_time, int)
+                or not 0 <= source_time <= 2**32 - 1
+            ):
+                self._clear()
+                self._closed = True
+                return self._evidence("SOURCE_TIME_INVALID")
+
+            if self._highest_source_time is not None:
+                if source_time < self._highest_source_time:
+                    self._clear()
+                    self._closed = True
+                    return self._evidence("SOURCE_TIME_REGRESSED")
+
+                if source_time == self._highest_source_time:
+                    self._clear()
+                    return self._evidence("SOURCE_TIME_NOT_ADVANCING")
+
+            self._highest_source_time = source_time
 
         self._highest_receipt = receipt
         if self._first_receipt is None:

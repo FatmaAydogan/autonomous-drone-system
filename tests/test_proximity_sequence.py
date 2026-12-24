@@ -282,3 +282,158 @@ def test_invalid_policy_is_rejected(changes):
 
     with pytest.raises(ValueError):
         ProximitySequencePolicy(**values)
+
+@pytest.fixture
+def source_runtime(runtime):
+    requirements, route, _ = runtime
+    sequence = ProximitySequence(
+        requirements=requirements,
+        policy=ProximitySequencePolicy(
+            dwell_s=3.0,
+            minimum_samples=7,
+            maximum_gap_s=1.0,
+        ),
+        route=capture_route(route),
+        waypoint_index=0,
+        deadline=30.0,
+        require_source_time_progress=True,
+    )
+    return requirements, route, sequence
+
+
+def source_status(now, source_time):
+    monitoring = status(now)
+    report = monitoring.last_report
+    assert report is not None
+    observation = report.observation
+    assert observation is not None
+    position = observation.position
+    assert position is not None
+
+    return replace(
+        monitoring,
+        last_report=replace(
+            report,
+            observation=replace(
+                observation,
+                position=replace(position, time_boot_ms=source_time),
+            ),
+        ),
+    )
+
+
+def test_increasing_source_times_allow_passive_sequence(source_runtime):
+    for index in range(7):
+        now = 10.0 + index * 0.5
+        result = update(
+            source_runtime,
+            now,
+            monitoring=source_status(now, 1000 + index * 500),
+        )
+        assert result.sequence_met is (index == 6)
+
+    assert result.sample_count == 7
+    assert not result.source_age_verified
+    assert not result.arrival_confirmed
+    assert not result.execution_enabled
+
+
+def test_missing_source_time_resets_sequence(source_runtime):
+    update(
+        source_runtime,
+        10.0,
+        monitoring=source_status(10.0, 1000),
+    )
+    result = update(source_runtime, 10.5)
+
+    assert result.reason == "SOURCE_TIME_UNAVAILABLE"
+    assert result.sample_count == 0
+    assert not result.sequence_met
+
+
+def test_same_source_time_with_new_receipt_is_not_counted(source_runtime):
+    update(
+        source_runtime,
+        10.0,
+        monitoring=source_status(10.0, 1000),
+    )
+    result = update(
+        source_runtime,
+        10.5,
+        monitoring=source_status(10.5, 1000),
+    )
+
+    assert result.reason == "SOURCE_TIME_NOT_ADVANCING"
+    assert result.sample_count == 0
+    assert not result.sequence_met
+
+    restarted = update(
+        source_runtime,
+        11.0,
+        monitoring=source_status(11.0, 1500),
+    )
+    assert restarted.sample_count == 1
+    assert restarted.receipt_span_s == 0.0
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [(2000, 1500), (2**32 - 1, 0)],
+)
+def test_source_regression_closes_without_inferring_cause(
+    source_runtime, first, second
+):
+    update(
+        source_runtime,
+        10.0,
+        monitoring=source_status(10.0, first),
+    )
+    result = update(
+        source_runtime,
+        10.5,
+        monitoring=source_status(10.5, second),
+    )
+
+    assert result.reason == "SOURCE_TIME_REGRESSED"
+    assert result.sample_count == 0
+
+    later = update(
+        source_runtime,
+        11.0,
+        monitoring=source_status(11.0, first),
+    )
+    assert later.reason == "SESSION_CLOSED"
+    assert not later.sequence_met
+
+
+def test_source_history_survives_evidence_reset(source_runtime):
+    update(
+        source_runtime,
+        10.0,
+        monitoring=source_status(10.0, 1000),
+    )
+    update(source_runtime, 10.5)
+
+    result = update(
+        source_runtime,
+        11.0,
+        monitoring=source_status(11.0, 1000),
+    )
+
+    assert result.reason == "SOURCE_TIME_NOT_ADVANCING"
+    assert result.sample_count == 0
+
+
+@pytest.mark.parametrize("value", [None, 0, 1, "true"])
+def test_source_progress_option_requires_boolean(runtime, value):
+    requirements, route, _ = runtime
+
+    with pytest.raises(TypeError, match="must be boolean"):
+        ProximitySequence(
+            requirements=requirements,
+            policy=ProximitySequencePolicy(3.0, 7, 1.0),
+            route=capture_route(route),
+            waypoint_index=0,
+            deadline=30.0,
+            require_source_time_progress=value,
+        )
