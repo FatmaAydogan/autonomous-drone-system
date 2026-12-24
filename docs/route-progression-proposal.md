@@ -160,3 +160,21 @@ This validates passive software integration with synthetic telemetry.
 It is not live SITL sequence validation or active mission execution.
 
 Validation: the local full suite passed with 2584 tests and 127 subtests.
+### Separate collection window and total monitoring budget
+
+`MonitoringConfig` accepts an optional `collection_window`.
+When supplied, it must be finite, positive and strictly less than
+`observation_timeout`.
+
+The collection window is passed to the supervisor's observation call.
+`observation_timeout` remains the total elapsed-time budget, including
+collection and evaluation. Exceeding it still produces a monitoring timeout.
+
+Omitting `collection_window` preserves the legacy timeout argument.
+Freshness requirements continue to use the total monitoring budget.
+
+Deterministic tests cover configuration validation, legacy compatibility,
+evaluation within the reserved budget and rejection of total-budget overruns.
+Live SITL timing with the new configuration has not yet been validated.
+
+Validation: the local full suite passed with 2598 tests and 127 subtests.

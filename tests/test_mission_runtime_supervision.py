@@ -833,3 +833,98 @@ def test_pending_observation_is_unavailable_without_a_transient_operator_alarm(
     source.observe_flight.side_effect = receive
     coordinator.start_monitoring(config())
     assert coordinator.monitoring_tick().receipt_current is True
+
+def test_omitted_collection_window_preserves_legacy_timeout():
+    value = config()
+
+    assert value.collection_window is None
+    assert value.collection_timeout == value.observation_timeout
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        True,
+        False,
+        "0.1",
+        0,
+        -0.1,
+        float("nan"),
+        float("inf"),
+        10**1000,
+        0.25,
+        0.3,
+    ],
+)
+def test_invalid_collection_window_is_rejected(invalid):
+    with pytest.raises(ValueError, match="collection_window"):
+        replace(config(), collection_window=invalid)
+
+
+def test_collection_window_does_not_shorten_freshness_budget():
+    original = config()
+    value = replace(original, collection_window=0.2)
+
+    assert value.collection_timeout == 0.2
+    assert value.observation_timeout == original.observation_timeout
+    assert value.required_freshness == original.required_freshness
+
+
+def test_collection_window_reserves_time_for_evaluation(runtime):
+    manager, source, _, coordinator, clock = runtime
+
+    def collect_and_evaluate(timeout):
+        assert timeout == 0.2
+        clock.now += timeout
+        received_at = clock.now
+
+        # Evaluation consumes part of the remaining total call budget.
+        clock.now += 0.02
+        return FlightObservation(
+            received_at,
+            "GUIDED",
+            True,
+            received_at,
+            5.0,
+        )
+
+    source.observe_flight.side_effect = collect_and_evaluate
+    coordinator.start_monitoring(
+        replace(config(), collection_window=0.2)
+    )
+
+    status = coordinator.monitoring_tick()
+
+    source.observe_flight.assert_called_once_with(timeout=0.2)
+    assert status.issue is None
+    assert status.receipt_current is True
+    assert status.operator_intervention_required is False
+    assert manager.state is MissionState.READY
+
+
+def test_shorter_collection_window_does_not_disable_total_timeout(runtime):
+    manager, source, _, coordinator, clock = runtime
+
+    def overrun(timeout):
+        assert timeout == 0.2
+        clock.now += 0.3
+        return FlightObservation(
+            clock.now,
+            "GUIDED",
+            True,
+            clock.now,
+            5.0,
+        )
+
+    source.observe_flight.side_effect = overrun
+    coordinator.start_monitoring(
+        replace(config(), collection_window=0.2)
+    )
+
+    status = coordinator.monitoring_tick()
+
+    source.observe_flight.assert_called_once_with(timeout=0.2)
+    assert status.issue is MonitoringIssue.TIMEOUT
+    assert status.receipt_current is False
+    assert status.operator_intervention_required is True
+    assert manager.state is MissionState.READY

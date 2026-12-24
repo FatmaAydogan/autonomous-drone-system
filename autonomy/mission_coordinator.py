@@ -37,6 +37,7 @@ class MonitoringConfig:
     observation_timeout: float
     max_schedule_lateness: float
     max_report_age: float
+    collection_window: float | None = None
 
     def __post_init__(self) -> None:
         for name in (
@@ -53,15 +54,49 @@ class MonitoringConfig:
                 or value < 0
                 or (name != "max_schedule_lateness" and value == 0)
             ):
-                raise ValueError(
-                    f"{name} must be finite and {'non-negative' if name == 'max_schedule_lateness' else 'positive'}."
+                requirement = (
+                    "non-negative"
+                    if name == "max_schedule_lateness"
+                    else "positive"
                 )
+                raise ValueError(
+                    f"{name} must be finite and {requirement}."
+                )
+
         if self.observation_timeout >= self.observation_interval:
-            raise ValueError("Observation timeout must be less than the interval.")
+            raise ValueError(
+                "Observation timeout must be less than the interval."
+            )
+
         if self.required_freshness > self.max_report_age:
             raise ValueError(
                 "Report freshness must cover interval, lateness and timeout."
             )
+
+        if self.collection_window is not None:
+            value = self.collection_window
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not is_finite_number(value)
+                or not 0 < value < self.observation_timeout
+            ):
+                raise ValueError(
+                    "collection_window must be finite, positive and "
+                    "less than observation_timeout."
+                )
+
+    @property
+    def collection_timeout(self) -> float:
+        """Return the source collection window.
+
+        An omitted window preserves the legacy timeout argument.
+        An explicit shorter window reserves part of the total call budget
+        for evaluation and scheduling overhead.
+        """
+        if self.collection_window is None:
+            return self.observation_timeout
+        return self.collection_window
 
     @property
     def required_freshness(self) -> float:
@@ -533,7 +568,9 @@ class MissionCoordinator:
                     "A control or mission operation owns the execution window.",
                 )
             elif self._supervisor is not None:
-                report = self._supervisor.observe(timeout=config.observation_timeout)
+                report = self._supervisor.observe(
+                    timeout=config.collection_timeout
+                )
         except Exception as error:
             logger.exception(
                 "Runtime monitoring observation failed.",
