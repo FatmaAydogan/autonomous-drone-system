@@ -70,3 +70,43 @@ Next steps:
 
 No distance, collision risk, safe-path or general obstacle-coverage
 claims are established.
+## Separate-scene evaluation
+
+Source:
+https://www.pexels.com/video/a-city-street-with-people-walking-and-cars-driving-19714341/
+
+Local filename: `19714341-uhd_3840_2160_30fps.mp4`.
+Actual decoded size: 2560 x 1440, approximately 29.97 FPS.
+
+Frames 0, 450 and 900 were selected before viewing model predictions.
+Unannotated frames were reviewed to establish selected visual checkpoints.
+
+The configuration remained fixed:
+- Faster R-CNN ResNet50-FPN V2, COCO_V1 weights.
+- CPU execution and standard model preprocessing.
+- Full-frame input.
+- Person and car classes.
+- Score threshold: 0.40.
+
+| Frame | Person predictions | Car predictions |
+| --- | --- | --- |
+| 0 | 39 | 6 |
+| 450 | 30 | 8 |
+| 900 | 25 | 10 |
+
+These are prediction counts, not verified object counts.
+
+Visual review found boxes on several preselected checkpoints, including
+the white SUV and distinct foreground pedestrians in frames 0 and 450,
+and the crossing white car and left-side pedestrian group in frame 900.
+
+Crowded and partially occluded regions remain unresolved. Some overlapping
+boxes are possible duplicate detections; overlap alone does not establish
+duplication. No exhaustive annotations, one-to-one matching or
+precision/recall measurements have been completed.
+
+The results support continued offline development with this candidate.
+They do not establish generalization accuracy, source-training independence,
+distance, collision risk, safe paths or suitability for flight control.
+
+No model settings were adjusted using this scene's prediction results.
