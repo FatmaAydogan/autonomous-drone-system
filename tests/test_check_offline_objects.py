@@ -372,3 +372,201 @@ def test_vehicle_mode_does_not_overwrite_existing_output(runtime):
     assert error.value.code == 2
     assert marker.read_text() == "existing result"
     runtime["loader"].assert_not_called()
+
+
+@pytest.fixture
+def timed_runtime(runtime, monkeypatch):
+    from perception.offline_video_source import DecodedVideoFrame
+
+    delivered = [
+        DecodedVideoFrame(pixels=frame, received_at=10.0 + 2 * index)
+        for index, frame in enumerate(runtime["frames"])
+    ]
+
+    @contextmanager
+    def reader(path):
+        assert path == runtime["video"]
+        runtime["events"].append("timed-opened")
+        try:
+            yield iter(delivered)
+        finally:
+            runtime["events"].append("timed-closed")
+
+    monkeypatch.setattr(demo, "open_timestamped_video_frames", reader)
+    runtime["delivered"] = delivered
+    return runtime
+
+
+def set_timing_clock(monkeypatch, values):
+    from types import SimpleNamespace
+
+    sequence = iter(values)
+    monkeypatch.setattr(demo, "time", SimpleNamespace(monotonic=lambda: next(sequence)))
+
+
+def test_timing_preserves_receipt_and_reports_stale_after_output(timed_runtime, monkeypatch):
+    set_timing_clock(monkeypatch, [9.0, 10.2, 10.7, 10.8, 11.1, 11.2])
+    demo.main(options(timed_runtime, frames=("0",)) + [
+        "--record-timing", "--max-local-age-s", "1.0",
+    ])
+    output = timed_runtime["output"]
+    report = json.loads((output / "timing.json").read_text())
+    row = report["frames"][0]
+    assert row["local_received_at"] == 10.0
+    assert timed_runtime["delivered"][0].received_at == 10.0
+    assert row["detector_call_elapsed_s"] == pytest.approx(0.5)
+    assert row["candidate_filter_elapsed_s"] == pytest.approx(0.1)
+    assert row["render_and_write_elapsed_s"] == pytest.approx(0.3)
+    assert row["local_frame_age_at_candidates_ready_s"] == pytest.approx(0.8)
+    assert row["local_frame_age_at_output_s"] == pytest.approx(1.1)
+    assert row["local_status_at_candidates_ready"] == "available"
+    assert row["local_status_at_output"] == "stale"
+    assert row["source_capture_age_verified"] is False
+    assert report["warmup_calls"] == 0
+    assert report["decoded_frame_count"] == report["selected_frame_count"] == 1
+    assert report["video_iteration_elapsed_s"] == pytest.approx(2.2)
+    # A stale diagnostic status does not silently drop the saved candidates.
+    frame = json.loads((output / row["frame_file"]).read_text())
+    assert len(frame["detections"]) == 1
+    assert "local_received_at" not in frame
+    run = json.loads((output / "run.json").read_text())
+    assert run["timing"] == {
+        "file": "timing.json", "max_local_age_s": 1.0,
+        "source_capture_age_verified": False,
+    }
+    assert timed_runtime["events"] == ["timed-opened", "timed-closed"]
+
+
+def test_timing_without_budget_does_not_invent_freshness(timed_runtime, monkeypatch):
+    set_timing_clock(monkeypatch, [9.0, 10.2, 10.7, 10.8, 11.1, 11.2])
+    demo.main(options(timed_runtime, frames=("0",)) + ["--record-timing"])
+    row = json.loads((timed_runtime["output"] / "timing.json").read_text())["frames"][0]
+    assert row["local_freshness_assessed"] is False
+    assert row["max_local_age_s"] is None
+    assert row["local_status_at_candidates_ready"] is None
+    assert row["local_status_at_output"] is None
+
+
+def test_timing_records_only_selected_frames_and_keeps_vehicle_groups(timed_runtime, monkeypatch):
+    set_timing_clock(monkeypatch, [
+        9.0, 10.2, 10.7, 10.8, 11.1,
+        14.2, 14.7, 14.8, 15.1, 15.2,
+    ])
+    demo.main(options(timed_runtime) + [
+        "--record-timing", "--candidate-mode", "person-vehicle",
+    ])
+    output = timed_runtime["output"]
+    timing = json.loads((output / "timing.json").read_text())
+    assert [r["frame_index"] for r in timing["frames"]] == [0, 2]
+    assert [r["local_received_at"] for r in timing["frames"]] == [10.0, 14.0]
+    assert timing["decoded_frame_count"] == 3
+    assert timing["selected_frame_count"] == 2
+    assert timing["detector_call_median_s"] == pytest.approx(0.5)
+    assert timed_runtime["predict"].call_count == 2
+    frame = json.loads((output / "frame_000002.json").read_text())
+    assert frame["candidate_mode"] == "person-vehicle"
+    assert frame["detections"][1]["label"] == "bus"
+    assert frame["detections"][1]["candidate_group"] == "vehicle"
+
+
+def test_disabled_timing_uses_original_reader_and_no_clock(runtime, monkeypatch):
+    from types import SimpleNamespace
+
+    clock = Mock(side_effect=AssertionError("Timing must stay opt-in"))
+    timestamped = Mock(side_effect=AssertionError("Unexpected timestamped reader"))
+    monkeypatch.setattr(demo, "time", SimpleNamespace(monotonic=clock))
+    monkeypatch.setattr(demo, "open_timestamped_video_frames", timestamped)
+    demo.main(options(runtime, frames=("0",)))
+    clock.assert_not_called()
+    timestamped.assert_not_called()
+    assert not (runtime["output"] / "timing.json").exists()
+    run = json.loads((runtime["output"] / "run.json").read_text())
+    assert "timing" not in run
+    assert runtime["events"] == ["opened", "closed"]
+
+
+def test_age_budget_without_timing_fails_before_loading(runtime):
+    with pytest.raises(SystemExit) as error:
+        demo.main(options(runtime) + ["--max-local-age-s", "1.0"])
+    assert error.value.code == 2
+    runtime["loader"].assert_not_called()
+    assert not runtime["output"].exists()
+
+
+@pytest.mark.parametrize("age", ["0", "-1", "nan", "inf", "True"])
+def test_invalid_timing_budget_fails_before_loading(runtime, age):
+    with pytest.raises(SystemExit) as error:
+        demo.main(options(runtime) + ["--record-timing", "--max-local-age-s", age])
+    assert error.value.code == 2
+    runtime["loader"].assert_not_called()
+    assert not runtime["output"].exists()
+
+
+def test_timing_exact_age_boundary_uses_existing_classifier(timed_runtime):
+    delivered = timed_runtime["delivered"][0]
+    row = demo._frame_timing(0, delivered, 10.0, 10.5, 11.0, 11.0, 1.0)
+    assert row["local_status_at_candidates_ready"] == "available"
+    assert row["local_status_at_output"] == "available"
+    row = demo._frame_timing(0, delivered, 10.0, 10.5, 11.0, 11.0001, 1.0)
+    assert row["local_status_at_output"] == "stale"
+
+
+@pytest.mark.parametrize("stamps", [
+    (9.9, 10.5, 10.6, 10.7),
+    (10.1, 10.0, 10.6, 10.7),
+    (10.1, 10.5, 10.4, 10.7),
+    (10.1, 10.5, 10.6, 10.5),
+    (float("nan"), 10.5, 10.6, 10.7),
+    (10.1, float("inf"), 10.6, 10.7),
+    (True, 10.5, 10.6, 10.7),
+    (10**1000, 10**1000, 10**1000, 10**1000),
+])
+def test_invalid_timing_stamps_are_rejected(timed_runtime, stamps):
+    with pytest.raises(ValueError, match="nondecreasing"):
+        demo._frame_timing(0, timed_runtime["delivered"][0], *stamps, None)
+
+
+def test_timing_clock_regression_closes_reader_without_success(timed_runtime, monkeypatch):
+    set_timing_clock(monkeypatch, [9.0, 10.2, 10.1, 10.8, 11.1])
+    with pytest.raises(SystemExit) as error:
+        demo.main(options(timed_runtime, frames=("0",)) + ["--record-timing"])
+    assert error.value.code == 1
+    assert timed_runtime["events"] == ["timed-opened", "timed-closed"]
+    assert not (timed_runtime["output"] / "run.json").exists()
+    assert not (timed_runtime["output"] / "timing.json").exists()
+
+
+def test_missing_timed_frame_never_publishes_completed_run(timed_runtime, monkeypatch):
+    set_timing_clock(monkeypatch, [9.0, 10.2, 10.7, 10.8, 11.1, 15.0])
+    with pytest.raises(SystemExit) as error:
+        demo.main(options(timed_runtime, frames=("0", "5")) + ["--record-timing"])
+    assert error.value.code == 1
+    assert timed_runtime["events"] == ["timed-opened", "timed-closed"]
+    assert not (timed_runtime["output"] / "run.json").exists()
+    assert not (timed_runtime["output"] / "timing.json").exists()
+
+
+def test_timing_report_write_failure_never_publishes_success(timed_runtime, monkeypatch):
+    set_timing_clock(monkeypatch, [9.0, 10.2, 10.7, 10.8, 11.1, 11.2])
+    writer = demo._write_json
+
+    def fail_timing(path, value):
+        if path.name == "timing.json":
+            raise OSError("Cannot write timing report")
+        writer(path, value)
+
+    monkeypatch.setattr(demo, "_write_json", fail_timing)
+    with pytest.raises(SystemExit) as error:
+        demo.main(options(timed_runtime, frames=("0",)) + ["--record-timing"])
+    assert error.value.code == 1
+    assert timed_runtime["events"] == ["timed-opened", "timed-closed"]
+    assert not (timed_runtime["output"] / "run.json").exists()
+
+
+def test_iteration_timing_failure_never_publishes_success(timed_runtime, monkeypatch):
+    set_timing_clock(monkeypatch, [9.0, 10.2, 10.7, 10.8, 11.1, 11.0])
+    with pytest.raises(SystemExit) as error:
+        demo.main(options(timed_runtime, frames=("0",)) + ["--record-timing"])
+    assert error.value.code == 1
+    assert not (timed_runtime["output"] / "run.json").exists()
+    assert not (timed_runtime["output"] / "timing.json").exists()

@@ -8,11 +8,16 @@ import argparse
 import json
 import math
 import sys
+import statistics
+import time
 from pathlib import Path
 
 import cv2
 
-from perception.offline_video_source import open_video_frames
+from perception.offline_video_source import (
+    open_timestamped_video_frames,
+    open_video_frames,
+)
 
 
 MODEL_NAME = "fasterrcnn_resnet50_fpn_v2"
@@ -53,6 +58,101 @@ def _score_threshold(value: str) -> float:
             "Score threshold must be finite and between 0 and 1."
         )
     return threshold
+
+
+def _positive_age(value: str) -> float:
+    age = float(value)
+    if not math.isfinite(age) or age <= 0:
+        raise argparse.ArgumentTypeError(
+            "Maximum local age must be finite and positive."
+        )
+    return age
+
+
+def _frame_timing(
+    index, delivered, started, inferred, ready, written, max_local_age_s
+):
+    """Measure one selected frame against its original local receipt time."""
+    stamps = (delivered.received_at, started, inferred, ready, written)
+    try:
+        valid = all(
+            not isinstance(value, bool)
+            and isinstance(value, (int, float))
+            and math.isfinite(value)
+            for value in stamps
+        )
+    except OverflowError:
+        valid = False
+    if not valid or any(a > b for a, b in zip(stamps, stamps[1:])):
+        raise ValueError("Timing requires finite, nondecreasing local timestamps.")
+
+    assessed = max_local_age_s is not None
+    ready_status = (
+        delivered.status(now=ready, max_age_s=max_local_age_s)
+        if assessed else None
+    )
+    output_status = (
+        delivered.status(now=written, max_age_s=max_local_age_s)
+        if assessed else None
+    )
+    return {
+        "frame_index": index,
+        "frame_file": f"frame_{index:06d}.json",
+        "local_received_at": delivered.received_at,
+        "inference_started_at": started,
+        "inference_finished_at": inferred,
+        "candidates_ready_at": ready,
+        "output_finished_at": written,
+        "receipt_to_inference_start_s": started - delivered.received_at,
+        "detector_call_elapsed_s": inferred - started,
+        "candidate_filter_elapsed_s": ready - inferred,
+        "render_and_write_elapsed_s": written - ready,
+        "selected_frame_processing_elapsed_s": written - started,
+        "local_frame_age_at_candidates_ready_s": ready - delivered.received_at,
+        "local_frame_age_at_output_s": written - delivered.received_at,
+        "local_freshness_assessed": assessed,
+        "max_local_age_s": max_local_age_s,
+        "local_status_at_candidates_ready": ready_status,
+        "local_status_at_output": output_status,
+        "source_capture_age_verified": False,
+    }
+
+
+def _timing_report(records, iteration_started, iteration_finished, decoded_count):
+    if (
+        not math.isfinite(iteration_started)
+        or not math.isfinite(iteration_finished)
+        or iteration_finished < iteration_started
+        or records[0]["local_received_at"] < iteration_started
+        or records[-1]["output_finished_at"] > iteration_finished
+        or any(
+            a["output_finished_at"] > b["local_received_at"]
+            for a, b in zip(records, records[1:])
+        )
+    ):
+        raise ValueError("Video iteration timing is inconsistent.")
+    calls = [r["detector_call_elapsed_s"] for r in records]
+    return {
+        "clock": "time.monotonic; local process clock domain",
+        "warmup_calls": 0,
+        "decoded_frame_count": decoded_count,
+        "selected_frame_count": len(records),
+        "video_iteration_elapsed_s": iteration_finished - iteration_started,
+        "detector_call_median_s": statistics.median(calls),
+        "detector_call_min_s": min(calls),
+        "detector_call_max_s": max(calls),
+        "frames": records,
+        "notes": [
+            "Receipt is stamped after local decoding; it is not capture time.",
+            "Detector call includes transforms, model inference and raw output conversion.",
+            "Candidate filtering follows the detector call; drawing and per-frame writes follow filtering.",
+            "Video iteration includes decoding skipped frames, selected processing, and reader open/close; model loading is excluded.",
+            "Writing timing.json and run.json is outside the measured iteration.",
+            "No playback pacing, live video FPS, source-age or deployment-performance claim.",
+            "Local statuses are observations only; candidates are not dropped and no flight decision is made.",
+        ],
+        "source_capture_age_verified": False,
+    }
 
 
 def _load_detector(weights_path: Path):
@@ -262,7 +362,18 @@ def main(argv=None):
             "car/truck/bus/motorcycle/bicycle with raw labels and a vehicle group."
         ),
     )
+    parser.add_argument(
+        "--record-timing", action="store_true",
+        help="Write timing.json using the original local decoded-frame receipt times.",
+    )
+    parser.add_argument(
+        "--max-local-age-s", type=_positive_age,
+        help="Optional diagnostic local-age budget; requires --record-timing.",
+    )
     args = parser.parse_args([] if argv is None else argv)
+
+    if args.max_local_age_s is not None and not args.record_timing:
+        parser.error("--max-local-age-s requires --record-timing.")
 
     if not args.video.is_file():
         parser.error(f"Video not found: {args.video}")
@@ -275,26 +386,39 @@ def main(argv=None):
 
     wanted = set(args.frames)
     completed = []
+    timing_records = []
+    decoded_count = 0
 
     try:
         print("Loading local model weights on CPU...", flush=True)
         predict, versions = _load_detector(args.weights)
         args.output.mkdir(parents=True, exist_ok=False)
 
-        with open_video_frames(args.video) as frames:
-            for index, frame in enumerate(frames):
+        reader = (
+            open_timestamped_video_frames
+            if args.record_timing else open_video_frames
+        )
+        iteration_started = time.monotonic() if args.record_timing else None
+        with reader(args.video) as frames:
+            for index, delivered in enumerate(frames):
+                decoded_count += 1
                 if index not in wanted:
                     continue
 
+                frame = delivered.pixels if args.record_timing else delivered
                 print(f"Processing frame {index}...", flush=True)
                 height, width = frame.shape[:2]
+                started = time.monotonic() if args.record_timing else None
+                predictions = predict(frame)
+                inferred = time.monotonic() if args.record_timing else None
                 detections = _select_predictions(
-                    predict(frame),
+                    predictions,
                     args.score_threshold,
                     width,
                     height,
                     candidate_mode=args.candidate_mode,
                 )
+                ready = time.monotonic() if args.record_timing else None
                 _save_frame(
                     args.output,
                     index,
@@ -303,6 +427,12 @@ def main(argv=None):
                     args.score_threshold,
                     candidate_mode=args.candidate_mode,
                 )
+                if args.record_timing:
+                    written = time.monotonic()
+                    timing_records.append(_frame_timing(
+                        index, delivered, started, inferred, ready, written,
+                        args.max_local_age_s,
+                    ))
                 completed.append(index)
 
                 people = sum(
@@ -322,6 +452,8 @@ def main(argv=None):
 
                 if len(completed) == len(wanted):
                     break
+
+        iteration_finished = time.monotonic() if args.record_timing else None
 
         missing = sorted(wanted - set(completed))
         if missing:
@@ -359,6 +491,20 @@ def main(argv=None):
                     "IDs are sequential within each frame and mode."
                 ),
             })
+        if args.record_timing:
+            timing = _timing_report(
+                timing_records, iteration_started, iteration_finished,
+                decoded_count,
+            )
+            _write_json(
+                args.output / "timing.json",
+                timing,
+            )
+            run["timing"] = {
+                "file": "timing.json",
+                "max_local_age_s": args.max_local_age_s,
+                "source_capture_age_verified": False,
+            }
         _write_json(args.output / "run.json", run)
 
     except (OSError, ValueError, RuntimeError, TypeError, KeyError, cv2.error) as error:
@@ -369,6 +515,13 @@ def main(argv=None):
         )
 
     print(f"Completed: {args.output}")
+    if args.record_timing:
+        print(f"Detector call median: {timing['detector_call_median_s']:.3f}s")
+        print("Local frame ages at output (s):", [
+            round(row["local_frame_age_at_output_s"], 3)
+            for row in timing_records
+        ])
+        print(f"Timing report: {args.output / 'timing.json'}")
     print("Object candidates only; no distance or safe-path assessment.")
 
 
