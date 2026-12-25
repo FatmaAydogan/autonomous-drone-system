@@ -183,3 +183,29 @@ prediction. The exact equipment type was not verified.
 This finding does not change the seven one-to-one reference matches.
 Other uncertain regions and full-frame annotation completeness remain
 unresolved. No full-frame precision, recall or mAP is reported.
+
+## Partial manual person-reference matching
+
+For frame 450 of the second video, eleven selected person references
+in the lower-left region were compared with the existing predictions.
+
+Four misplaced reference boxes were manually corrected using the
+original-resolution frame. Seven other boxes were retained unchanged.
+Eleven deferred annotations remain outside this comparison.
+
+Matching used person predictions at score >= 0.40 and IoU >= 0.50.
+Predictions were processed in descending score order, selecting the
+highest-IoU available reference. Each prediction and reference was
+used at most once.
+
+All eleven selected references matched distinct predictions.
+Matched IoUs ranged from 0.594 to 0.957.
+No selected reference remained unmatched.
+
+This is a partial selected-reference result. Regional and full-frame
+annotation completeness remain unverified. No full-frame precision,
+recall or mAP is reported. Predictions outside these matches are not
+classified as false positives.
+
+The corrected annotations, review image and matching report remain
+outside the repository.
