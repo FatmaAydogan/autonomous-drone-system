@@ -10,7 +10,7 @@ protokol, safety policy ve Step 9 bağımlılıkları açık. Step 13 başlatıl
 ## 1. Yol haritasındaki tam başlık
 
 **Hassas iniş ve opsiyonel dock arayüzü**. Roadmap 01 salt okunur doğrulandı:
-https://chatgpt.com/space/page_b6cd96cde2a48191a9f4a64d4d212728 . Beklenen çıktı
+01 — Development Roadmap . Beklenen çıktı
 “Opsiyonel kapsam ve güvenlik değerlendirme kaydı”; özel donanım/algoritma/threshold
 ve bağımlılıklar tanımlı değil. Ayrıntılı kapsam uydurulmadı.
 
