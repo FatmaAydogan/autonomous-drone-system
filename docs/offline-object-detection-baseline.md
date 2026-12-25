@@ -150,3 +150,36 @@ transport. The local full suite passed with 2620 tests and 127 subtests.
 
 This remains an offline object-candidate inspection tool, not a distance,
 collision-risk or flight-control component.
+
+## Partial manual car-reference matching
+
+For frame 450 of the second video, manual annotation drafts were reviewed:
+- One duplicate reference was removed.
+- One obscured vehicle was retained separately as uncertain.
+- One bus was excluded from the selected car class.
+- Seven car references remained; full-frame completeness was not verified.
+
+Matching used the existing predictions at score >= 0.40 and same-class
+IoU >= 0.50. Predictions were processed in descending score order, with
+each prediction and reference used at most once.
+
+All seven selected references matched distinct predictions.
+Matched IoUs ranged from 0.618 to 0.878.
+Prediction ID 38 had no match in this partial reference set.
+
+This is a selected-reference matching result, not full-frame accuracy,
+precision, recall or mAP. Unmatched predictions require individual review because the
+annotations are incomplete. Follow-up findings are recorded below.
+
+Annotation files and matching outputs remain outside the repository.
+
+### Follow-up review of unmatched prediction 38
+
+The initially unmatched car prediction 38 was inspected in an enlarged
+contextual crop. It covers apparent pole-mounted fixed equipment rather
+than an automobile and was manually classified as a false-positive car
+prediction. The exact equipment type was not verified.
+
+This finding does not change the seven one-to-one reference matches.
+Other uncertain regions and full-frame annotation completeness remain
+unresolved. No full-frame precision, recall or mAP is reported.
