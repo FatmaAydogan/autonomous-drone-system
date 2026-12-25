@@ -19,7 +19,13 @@ def read_png_jpeg_dimensions(data: bytes) -> tuple[int, int]:
             if width * height > MAX_IMAGE_PIXELS:
                 raise ValueError("Image exceeds the 16000000-pixel limit.")
 
-            image.load()
+            if image.format == "PNG":
+                image.verify()
+                with Image.open(BytesIO(data), formats=("PNG",)) as decoded:
+                    decoded.load()
+            else:
+                image.load()
             return width, height
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
+    except (UnidentifiedImageError, OSError, SyntaxError,
+            Image.DecompressionBombError) as error:
         raise ValueError("Expected a valid PNG or JPEG image.") from error

@@ -43,3 +43,22 @@ def test_rejects_image_above_pixel_limit(monkeypatch):
 
         with pytest.raises(ValueError, match="pixel limit"):
             read_png_jpeg_dimensions(buffer.getvalue())
+
+@pytest.mark.parametrize("damage", ["idat-crc", "missing-iend"])
+def test_rejects_png_with_damaged_chunk_integrity(damage):
+    with BytesIO() as buffer:
+        with Image.new("RGB", (3, 2), color="red") as image:
+            image.save(buffer, format="PNG")
+        data = buffer.getvalue()
+
+    if damage == "idat-crc":
+        corrupted = bytearray(data)
+        offset = data.index(b"IDAT")
+        length = int.from_bytes(data[offset - 4:offset], "big")
+        corrupted[offset + 4 + length] ^= 1
+        data = bytes(corrupted)
+    else:
+        data = data[:-12]
+
+    with pytest.raises(ValueError, match="Expected a valid PNG or JPEG image"):
+        read_png_jpeg_dimensions(data)
