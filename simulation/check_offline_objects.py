@@ -18,6 +18,23 @@ from perception.offline_video_source import open_video_frames
 MODEL_NAME = "fasterrcnn_resnet50_fpn_v2"
 WEIGHTS_NAME = "COCO_V1"
 SELECTED_CLASSES = {"person", "car"}
+VEHICLE_CLASSES = frozenset({"car", "truck", "bus", "motorcycle", "bicycle"})
+CANDIDATE_MODES = ("person-car", "person-vehicle")
+
+
+def _selected_classes(candidate_mode):
+    if candidate_mode == "person-car":
+        return SELECTED_CLASSES
+    if candidate_mode == "person-vehicle":
+        return VEHICLE_CLASSES | {"person"}
+    raise ValueError("Unknown candidate mode.")
+
+
+def _candidate_groups():
+    """Group candidates without replacing their original model labels."""
+    return {"person": "person", **{
+        label: "vehicle" for label in sorted(VEHICLE_CLASSES)
+    }}
 
 
 def _frame_index(value: str) -> int:
@@ -98,9 +115,12 @@ def _load_detector(weights_path: Path):
     return predict, versions
 
 
-def _select_predictions(predictions, threshold, width, height):
+def _select_predictions(
+    predictions, threshold, width, height, *, candidate_mode="person-car"
+):
     """Validate detector output before filtering and displaying candidates."""
     selected = []
+    selected_classes = _selected_classes(candidate_mode)
 
     for prediction in predictions:
         label = prediction["label"]
@@ -130,13 +150,18 @@ def _select_predictions(predictions, threshold, width, height):
         if not (0 <= x1 < x2 <= width and 0 <= y1 < y2 <= height):
             raise ValueError("Detector box is outside the decoded image.")
 
-        if label in SELECTED_CLASSES and score >= threshold:
-            selected.append({
+        if label in selected_classes and score >= threshold:
+            detection = {
                 "id": len(selected) + 1,
                 "label": label,
                 "score": float(score),
                 "box_xyxy_original_px": list(box),
-            })
+            }
+            if candidate_mode == "person-vehicle":
+                detection["candidate_group"] = (
+                    "person" if label == "person" else "vehicle"
+                )
+            selected.append(detection)
 
     return selected
 
@@ -148,7 +173,9 @@ def _write_json(path, value):
     )
 
 
-def _save_frame(output, index, frame, detections, threshold):
+def _save_frame(
+    output, index, frame, detections, threshold, *, candidate_mode="person-car"
+):
     height, width = frame.shape[:2]
     annotated = frame.copy()
 
@@ -164,8 +191,12 @@ def _save_frame(output, index, frame, detections, threshold):
         )
         cv2.rectangle(annotated, (x1, y1), (x2, y2), color, 3)
 
+        group_text = (
+            f" [{detection['candidate_group']}]"
+            if candidate_mode == "person-vehicle" else ""
+        )
         text = (
-            f"#{detection['id']} {detection['label']} "
+            f"#{detection['id']} {detection['label']}{group_text} "
             f"{detection['score']:.2f}"
         )
         for ink, thickness in (((0, 0, 0), 4), (color, 1)):
@@ -183,18 +214,25 @@ def _save_frame(output, index, frame, detections, threshold):
     if not cv2.imwrite(str(output / f"{stem}.jpg"), annotated):
         raise OSError("Could not save annotated image.")
 
-    _write_json(
-        output / f"{stem}.json",
-        {
-            "frame_index": index,
-            "original_width": width,
-            "original_height": height,
-            "score_threshold": threshold,
-            "detections": detections,
-            "distance_verified": False,
-            "safe_path_verified": False,
-        },
-    )
+    record = {
+        "frame_index": index,
+        "original_width": width,
+        "original_height": height,
+        "score_threshold": threshold,
+        "detections": detections,
+        "distance_verified": False,
+        "safe_path_verified": False,
+    }
+    if candidate_mode == "person-vehicle":
+        record.update({
+            "candidate_mode": candidate_mode,
+            "candidate_group_mapping": _candidate_groups(),
+            "candidate_group_note": (
+                "Groups preserve raw labels and do not deduplicate candidates "
+                "or establish unique object counts."
+            ),
+        })
+    _write_json(output / f"{stem}.json", record)
 
 
 def main(argv=None):
@@ -214,6 +252,15 @@ def main(argv=None):
         "--score-threshold",
         type=_score_threshold,
         required=True,
+    )
+    parser.add_argument(
+        "--candidate-mode",
+        choices=CANDIDATE_MODES,
+        default="person-car",
+        help=(
+            "person-car preserves the baseline; person-vehicle includes "
+            "car/truck/bus/motorcycle/bicycle with raw labels and a vehicle group."
+        ),
     )
     args = parser.parse_args([] if argv is None else argv)
 
@@ -246,6 +293,7 @@ def main(argv=None):
                     args.score_threshold,
                     width,
                     height,
+                    candidate_mode=args.candidate_mode,
                 )
                 _save_frame(
                     args.output,
@@ -253,16 +301,24 @@ def main(argv=None):
                     frame,
                     detections,
                     args.score_threshold,
+                    candidate_mode=args.candidate_mode,
                 )
                 completed.append(index)
 
                 people = sum(
                     item["label"] == "person" for item in detections
                 )
-                cars = sum(
-                    item["label"] == "car" for item in detections
-                )
-                print(f"  Predictions: person={people}, car={cars}")
+                if args.candidate_mode == "person-car":
+                    cars = sum(
+                        item["label"] == "car" for item in detections
+                    )
+                    print(f"  Predictions: person={people}, car={cars}")
+                else:
+                    vehicles = sum(
+                        item["candidate_group"] == "vehicle"
+                        for item in detections
+                    )
+                    print(f"  Predictions: person={people}, vehicle={vehicles}")
 
                 if len(completed) == len(wanted):
                     break
@@ -274,26 +330,36 @@ def main(argv=None):
                 "The reader ended before delivering them."
             )
 
-        _write_json(
-            args.output / "run.json",
-            {
-                "status": "completed",
-                "video_path": str(args.video.resolve()),
-                "weights_path": str(args.weights.resolve()),
-                "model": MODEL_NAME,
-                "declared_weights": WEIGHTS_NAME,
-                "device": "cpu",
-                "versions": versions,
-                "selected_classes": sorted(SELECTED_CLASSES),
-                "score_threshold": args.score_threshold,
-                "requested_frames": sorted(wanted),
-                "completed_frames": completed,
-                "note": (
-                    "Predictions only; no verified object counts, "
-                    "source-age assessment or flight authority."
+        run = {
+            "status": "completed",
+            "video_path": str(args.video.resolve()),
+            "weights_path": str(args.weights.resolve()),
+            "model": MODEL_NAME,
+            "declared_weights": WEIGHTS_NAME,
+            "device": "cpu",
+            "versions": versions,
+            "selected_classes": sorted(
+                _selected_classes(args.candidate_mode)
+            ),
+            "score_threshold": args.score_threshold,
+            "requested_frames": sorted(wanted),
+            "completed_frames": completed,
+            "note": (
+                "Predictions only; no verified object counts, "
+                "source-age assessment or flight authority."
+            ),
+        }
+        if args.candidate_mode == "person-vehicle":
+            run.update({
+                "candidate_mode": args.candidate_mode,
+                "candidate_group_mapping": _candidate_groups(),
+                "candidate_group_note": (
+                    "An experimental grouping, not a corrected car baseline. "
+                    "Overlapping cross-class candidates are not deduplicated. "
+                    "IDs are sequential within each frame and mode."
                 ),
-            },
-        )
+            })
+        _write_json(args.output / "run.json", run)
 
     except (OSError, ValueError, RuntimeError, TypeError, KeyError, cv2.error) as error:
         parser.exit(

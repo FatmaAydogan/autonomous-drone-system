@@ -245,3 +245,130 @@ def test_invalid_predictions_never_publish_success(runtime, changes):
     assert error.value.code == 1
     assert runtime["events"] == ["opened", "closed"]
     assert not (runtime["output"] / "run.json").exists()
+
+def test_default_mode_keeps_exact_baseline_frame_schema(runtime):
+    runtime["predict"].return_value = [
+        {"label": "truck", "score": 0.99, "box_xyxy_original_px": [0, 0, 8, 8]},
+        {"label": "car", "score": 0.4, "box_xyxy_original_px": [1, 1, 6, 6]},
+        {"label": "person", "score": 0.9, "box_xyxy_original_px": [2, 1, 5, 7]},
+    ]
+    demo.main(options(runtime, frames=("0",)))
+    record = json.loads((runtime["output"] / "frame_000000.json").read_text())
+    assert record == {
+        "frame_index": 0, "original_width": 8, "original_height": 8,
+        "score_threshold": 0.4,
+        "detections": [
+            {"id": 1, "label": "car", "score": 0.4,
+             "box_xyxy_original_px": [1, 1, 6, 6]},
+            {"id": 2, "label": "person", "score": 0.9,
+             "box_xyxy_original_px": [2, 1, 5, 7]},
+        ],
+        "distance_verified": False, "safe_path_verified": False,
+    }
+    run = json.loads((runtime["output"] / "run.json").read_text())
+    assert run["selected_classes"] == ["car", "person"]
+    assert "candidate_mode" not in run
+
+
+def test_explicit_default_mode_matches_implicit_default(runtime):
+    demo.main(options(runtime, frames=("0",)))
+    original = (runtime["output"] / "frame_000000.json").read_bytes()
+    runtime["output"] = runtime["output"].parent / "explicit-default"
+    demo.main(options(runtime, frames=("0",)) + ["--candidate-mode", "person-car"])
+    assert (runtime["output"] / "frame_000000.json").read_bytes() == original
+
+
+def test_vehicle_mode_keeps_raw_labels_and_records_grouping(runtime, capsys):
+    labels = ["person", "car", "truck", "bus", "motorcycle", "bicycle"]
+    runtime["predict"].return_value = [
+        {"label": label, "score": 0.4,
+         "box_xyxy_original_px": [1, 1, 6, 7]}
+        for label in labels
+    ] + [
+        {"label": "dog", "score": 0.99, "box_xyxy_original_px": [0, 0, 8, 8]},
+        {"label": "truck", "score": 0.39, "box_xyxy_original_px": [0, 0, 8, 8]},
+    ]
+    before = json.dumps(runtime["predict"].return_value, sort_keys=True)
+    demo.main(options(runtime, frames=("0",)) + ["--candidate-mode", "person-vehicle"])
+    record = json.loads((runtime["output"] / "frame_000000.json").read_text())
+    detections = record["detections"]
+    assert [d["label"] for d in detections] == labels
+    assert [d["id"] for d in detections] == list(range(1, 7))
+    assert [d["candidate_group"] for d in detections] == ["person"] + ["vehicle"] * 5
+    assert all(d["score"] == 0.4 for d in detections)
+    assert record["candidate_mode"] == "person-vehicle"
+    mapping = {label: "vehicle" for label in labels if label != "person"}
+    mapping["person"] = "person"
+    assert record["candidate_group_mapping"] == mapping
+    assert record["distance_verified"] is False
+    assert record["safe_path_verified"] is False
+    run = json.loads((runtime["output"] / "run.json").read_text())
+    assert run["candidate_mode"] == "person-vehicle"
+    assert run["selected_classes"] == sorted(labels)
+    assert run["candidate_group_mapping"] == mapping
+    assert run["status"] == "completed"
+    assert "person=1, vehicle=5" in capsys.readouterr().out
+    assert json.dumps(runtime["predict"].return_value, sort_keys=True) == before
+    assert not runtime["frames"][0].any()
+
+
+def test_invalid_candidate_mode_fails_before_loading(runtime):
+    with pytest.raises(SystemExit) as error:
+        demo.main(options(runtime) + ["--candidate-mode", "all"])
+    assert error.value.code == 2
+    runtime["loader"].assert_not_called()
+    assert not runtime["output"].exists()
+
+
+def test_vehicle_mode_empty_output_retains_experiment_identity(runtime):
+    runtime["predict"].return_value = []
+    demo.main(options(runtime, frames=("0",)) + ["--candidate-mode", "person-vehicle"])
+    record = json.loads((runtime["output"] / "frame_000000.json").read_text())
+    assert record["detections"] == []
+    assert record["candidate_mode"] == "person-vehicle"
+    assert record["candidate_group_mapping"]["truck"] == "vehicle"
+    assert (runtime["output"] / "run.json").is_file()
+
+
+def test_overlapping_classes_remain_distinct_candidates(runtime):
+    runtime["predict"].return_value = [
+        {"label": label, "score": score, "box_xyxy_original_px": [1, 1, 6, 6]}
+        for label, score in (("truck", 0.9), ("car", 0.8))
+    ]
+    demo.main(options(runtime, frames=("0",)) + ["--candidate-mode", "person-vehicle"])
+    rows = json.loads((runtime["output"] / "frame_000000.json").read_text())["detections"]
+    assert len(rows) == 2
+    assert [r["label"] for r in rows] == ["truck", "car"]
+    assert all(r["candidate_group"] == "vehicle" for r in rows)
+
+
+@pytest.mark.parametrize("label", ["truck", "bus", "motorcycle", "bicycle"])
+def test_vehicle_labels_still_require_valid_boxes(runtime, label):
+    runtime["predict"].return_value = [
+        {"label": label, "score": 0.9, "box_xyxy_original_px": [0, 0, 9, 8]},
+    ]
+    with pytest.raises(SystemExit) as error:
+        demo.main(options(runtime) + ["--candidate-mode", "person-vehicle"])
+    assert error.value.code == 1
+    assert runtime["events"] == ["opened", "closed"]
+    assert not (runtime["output"] / "run.json").exists()
+
+
+def test_vehicle_mode_does_not_change_failure_cleanup(runtime):
+    runtime["predict"].side_effect = RuntimeError("Detector failed.")
+    with pytest.raises(SystemExit) as error:
+        demo.main(options(runtime) + ["--candidate-mode", "person-vehicle"])
+    assert error.value.code == 1
+    assert runtime["events"] == ["opened", "closed"]
+    assert not (runtime["output"] / "run.json").exists()
+
+
+def test_vehicle_mode_does_not_overwrite_existing_output(runtime):
+    runtime["output"].mkdir()
+    marker = runtime["output"] / "keep.txt"
+    marker.write_text("existing result")
+    with pytest.raises(SystemExit) as error:
+        demo.main(options(runtime) + ["--candidate-mode", "person-vehicle"])
+    assert error.value.code == 2
+    assert marker.read_text() == "existing result"
+    runtime["loader"].assert_not_called()
