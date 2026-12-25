@@ -222,11 +222,11 @@ yol metadata'sı yeni repo kanıtına alınmaz. Tarihsel Step 9/10 kanıtları d
 Son incelemede source hashes, eski worktree içerikleri ve sadece izinli belgelerin
 tracked değiştiği doğrulanır. Git diff --check yanında untracked whitespace de kontrol edilir.
 
-Okunan proje kaynakları: [Development Roadmap](https://chatgpt.com/space/page_b6cd96cde2a48191a9f4a64d4d212728),
-[Architecture](https://chatgpt.com/space/page_20a2b3c307f88191a7cbd1576cd5f916),
-[Requirements](https://chatgpt.com/space/page_f9a166ed3620819192c6844976df33ef),
-[ADR-012](https://chatgpt.com/space/page_65db5d96aae08191a2aeb3aa4b0caac4),
-[Risk](https://chatgpt.com/space/page_3015d37f8d548191be44ddbb3e5e278c),
+Okunan proje kaynakları: Development Roadmap,
+Architecture,
+Requirements,
+ADR-012,
+Risk,
 CONTRIBUTING ve mevcut Step 9/10/11 yerel belgeleri. Sayfalar yalnız okundu.
 
 ## 16. Documentation Changes

@@ -37,15 +37,15 @@ onaylı operasyonel kabul kriterleri mevcut belgelerde henüz tamamlanmamıştı
 
 Okunan Space belgeleri:
 
-- [01 — Development Roadmap](https://chatgpt.com/space/page_b6cd96cde2a48191a9f4a64d4d212728)
-- [02 — System Architecture](https://chatgpt.com/space/page_20a2b3c307f88191a7cbd1576cd5f916)
-- [03 — Global Development Rules](https://chatgpt.com/space/page_0e0a358333d08191870b3e0b4a70fe4b)
-- [04 — Code Quality Standards](https://chatgpt.com/space/page_4b089c4532f481918b4f93408f896a00)
-- [05 — Requirements](https://chatgpt.com/space/page_f9a166ed3620819192c6844976df33ef)
-- [07 — Risk & Safety Management](https://chatgpt.com/space/page_3015d37f8d548191be44ddbb3e5e278c)
-- [08 — Technical Decisions](https://chatgpt.com/space/page_65db5d96aae08191a2aeb3aa4b0caac4)
-- [09 — Progress Tracker](https://chatgpt.com/space/page_5dfb6b9c51788191ac994ba58c318619)
-- [10 — Technical Documentation](https://chatgpt.com/space/page_4136a9250ce08191a569fe3cce8da114)
+- 01 — Development Roadmap
+- 02 — System Architecture
+- 03 — Global Development Rules
+- 04 — Code Quality Standards
+- 05 — Requirements
+- 07 — Risk & Safety Management
+- 08 — Technical Decisions
+- 09 — Progress Tracker
+- 10 — Technical Documentation
 
 **06 — Test & Validation erişilebilir sayfa listesinde bulunamadı.** Ana Space
 dizininde bağlantısız bir başlık olarak yer alıyor; içeriği okunmuş sayılmadı.
