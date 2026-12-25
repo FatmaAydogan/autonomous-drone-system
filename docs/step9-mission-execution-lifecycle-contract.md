@@ -12,10 +12,10 @@ CONTRIBUTING, MissionManager, MissionCoordinator, DroneController,
 FlightSupervisor, TelemetryOwnership, execution_review, mevcut arrival/route
 arayüzleri ve Step 9 raporları incelendi. Space belgeleri salt okunur incelendi:
 
-- [Development Roadmap](https://chatgpt.com/space/page_b6cd96cde2a48191a9f4a64d4d212728), sequence 1.
-- [System Architecture](https://chatgpt.com/space/page_20a2b3c307f88191a7cbd1576cd5f916), sequence 2.
-- [Requirements](https://chatgpt.com/space/page_f9a166ed3620819192c6844976df33ef), sequence 3.
-- [Technical Decisions / ADR-012](https://chatgpt.com/space/page_65db5d96aae08191a2aeb3aa4b0caac4), sequence 2.
+- Development Roadmap, sequence 1.
+- System Architecture, sequence 2.
+- Requirements, sequence 3.
+- Technical Decisions / ADR-012, sequence 2.
 
 ADR-012 Accepted yalnız gözlem/raporlama, mevcut failsafe'leri koruma ve
 operatör yetkisi sınırları içindir. FR-001 ve SR-001–SR-004 Proposed kalır.
