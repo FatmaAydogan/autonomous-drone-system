@@ -61,4 +61,31 @@ jobs:
           PY
 
       - name: Run automated tests
-        run: python -m pytest -q --tb=short -rs tests
+        run: |
+          python -m pytest -q --tb=short -rs tests \
+            --junitxml="$RUNNER_TEMP/pytest-results.xml"
+
+      - name: Require complete test execution
+        run: |
+          python - "$RUNNER_TEMP/pytest-results.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse(sys.argv[1]).getroot()
+          cases = list(root.iter("testcase"))
+
+          if not cases:
+              raise SystemExit("No test cases were recorded.")
+
+          skipped = [
+              case for case in cases
+              if case.find("skipped") is not None
+          ]
+
+          if skipped:
+              raise SystemExit(
+                  f"CI rejected {len(skipped)} skipped or xfailed test case(s)."
+              )
+
+          print("No skipped or xfailed test cases.")
+          PY
