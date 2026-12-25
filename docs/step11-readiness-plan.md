@@ -4,7 +4,7 @@
 
 ## Doğrulanmış yol haritası
 
-[01 — Development Roadmap](https://chatgpt.com/space/page_b6cd96cde2a48191a9f4a64d4d212728)
+01 — Development Roadmap
 içindeki tam başlık **"Perception ve sensör verisi arayüzleri"**.
 Aşama 3 — İleri seviye geliştirme ve doğrulama altında yer alıyor.
 Beklenen çıktı "Sensör arayüzü inceleme kaydı". Bağımlılıklar "İnceleme sırasında
