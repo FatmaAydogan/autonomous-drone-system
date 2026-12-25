@@ -209,3 +209,29 @@ classified as false positives.
 
 The corrected annotations, review image and matching report remain
 outside the repository.
+
+## Partial lower-right person-reference matching
+
+For frame 450 of the second video, ten selected person references
+in the lower-right review crop were compared with existing predictions.
+The previously deferred person_LL_003 reference was included once.
+Two additional occluded-person regions remained unresolved and were
+excluded from matching.
+
+Manual review extended the R07 and R08 boxes to include visible
+body fragments behind the railing. Hidden body parts were not inferred.
+
+Using the same score >= 0.40 and one-to-one IoU >= 0.50 matching
+procedure, nine of ten selected draft references matched predictions.
+R08 remained unmatched.
+
+Prediction 27 was the only retained person prediction overlapping R08.
+Its IoU was 0.494 with R08 and 0.683 with R07; it was assigned to R07.
+Thresholds were unchanged.
+
+R08 remains an unmatched draft reference, pending further annotation
+review. This is not a definitive missed-detection classification.
+
+Regional and full-frame annotation completeness remain unverified.
+No full-frame precision, recall or mAP is reported.
+Annotations, review images and matching reports remain outside Git.
