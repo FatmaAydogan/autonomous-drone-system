@@ -260,3 +260,11 @@ matches, with person_LR_008 unmatched. The full local suite passed:
 
 Results remain partial-reference comparisons. No full-frame precision,
 recall or mAP is calculated.
+
+## Dense Scene Experiment
+
+A separate offline evaluation was conducted on a dense
+vehicle scene using the existing person-vehicle candidate mode.
+
+Results and limitations are documented in
+[Offline Dense Scene Evaluation](offline-dense-scene-evaluation.md).
