@@ -106,3 +106,20 @@ This was a targeted review; the complete reference set has not been
 verified against this policy.
 
 Annotations, review images and matching outputs remain outside Git.
+
+## Follow-up review of LL005
+
+The person_LL_005 box was revised to include visible hair and shoes
+and tighten the outer rectangle around the body and clothing.
+Backpack pixels inside that rectangle were not removed by cutting
+visible body parts.
+
+The separate lower-left policy_v2 draft reproduced 11/11 matches
+when run locally with the matching CLI and unchanged thresholds.
+
+person_LR_006 remains unresolved because the carried item, hand and
+clothing boundaries cannot be assigned confidently.
+R08 remains unmatched in the earlier partial-reference comparison.
+
+This targeted review does not certify the complete reference set
+against the annotation policy. Previous files remain preserved.
