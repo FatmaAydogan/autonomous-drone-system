@@ -31,3 +31,17 @@ Yollar repo köküne göredir; tamamının mutlak kökü raporda verilmiştir.
 Yeni bağımsız arayüz çalışmasını engelleyen açık Step 11 kaynak kusuru bulunmadı.
 S11-P011/013 fiziksel ve semantik kapsam bağımlılıklarıdır; mevcut scalar API'nin
 yerine sahte frame/source-clock doğrulaması eklenmez.
+
+## Combined Validation Update — 25.12.2026
+
+Baseline: a74da1b. GitHub Actions: success.
+
+- S11-P011: Offline frame reading, timestamped video frames,
+  and local receipt-age assessment are implemented.
+  Decoded NumPy pixel buffers remain mutable by design.
+  Physical camera buffer ownership is still unresolved.
+
+- S11-P013: Local receipt and processing durations are measured.
+  Actual camera capture timestamps and source age are unverified.
+
+Physical sensor acceptance remains open.

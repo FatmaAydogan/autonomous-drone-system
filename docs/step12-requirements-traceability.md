@@ -38,3 +38,16 @@ dock cihaz/protokol/interlock. Operasyonel politikayla engelli: S12-I011 ve akti
 kullanım için S12-I012. Tuğçe-owned işler: S12-I010/I014. Schema MEKANİZMASI
 S12-I015…019 uygulanmıştır; gerçek producer semantiği onaylanmış sayılmaz.
 Bütün mandatory operasyonel kapılar kapanmadan Step 12 tam Completed değildir.
+
+## Combined Validation Update — 25.12.2026
+
+Baseline: a74da1b. GitHub Actions: success.
+
+- Offline ArUco detection and passive perception results
+  are implemented and tested.
+- Validated camera calibration objects are used in standalone
+  synthetic pose experiments.
+- Real-camera calibration accuracy, physical measurements,
+  and operational landing acceptance remain unverified.
+
+Historical acceptance records remain unchanged.

@@ -57,9 +57,11 @@ parameters raise `ValueError` or `TypeError`.
 Calibration parameters are stored as immutable tuples.
 The tests use synthetic parameters, not a measured camera calibration.
 
-This input layer is not yet connected to pose estimation or the video
-preview. It does not calculate physical distances or send flight commands.
-No operational camera calibration is included.
+Validated CameraCalibration objects are used by the standalone
+offline ArUco pose experiment and its synthetic tests.
+The JSON calibration loader is not connected to the video preview
+or an end-to-end pose estimation workflow.
+No measured physical camera calibration or flight authority is established.
 
 ## Check a local video's first frame
 
