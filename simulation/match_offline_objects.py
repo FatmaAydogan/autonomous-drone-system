@@ -130,7 +130,15 @@ def _load(path):
                 raise ValueError(f"Duplicate JSON key: {key}")
             result[key] = value
         return result
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+
+    def reject_constant(value):
+        raise ValueError(f"Non-standard JSON constant: {value}")
+
+    return json.loads(
+        path.read_text(encoding="utf-8"),
+        object_pairs_hook=unique_keys,
+        parse_constant=reject_constant,
+    )
 
 
 def main(argv=None):
@@ -147,9 +155,11 @@ def main(argv=None):
                                  iou_threshold=args.iou_threshold)
         report["reference_file"] = str(args.references)
         report["prediction_file"] = str(args.predictions)
+        # Serialize before creating a file so invalid report data leaves no output.
+        encoded_report = json.dumps(report, indent=2, allow_nan=False) + "\n"
         # Exclusive creation protects existing reports and input files.
         with args.output.open("x", encoding="utf-8") as stream:
-            stream.write(json.dumps(report, indent=2, allow_nan=False) + "\n")
+            stream.write(encoded_report)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Error: {error}\n")
     print(f"Matched references: {report['matched_reference_count']}/{report['reference_count']}")

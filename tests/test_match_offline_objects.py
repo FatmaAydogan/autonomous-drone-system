@@ -70,6 +70,37 @@ class MatchingTests(unittest.TestCase):
             path=Path(folder)/'bad.json'; path.write_text('{"x":0,"x":1}')
             with self.assertRaises(ValueError): _load(path)
 
+    def test_nonstandard_json_constants_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bad.json"
+            for token in ("NaN", "Infinity", "-Infinity"):
+                path.write_text('{"status":' + token + '}', encoding="utf-8")
+                with self.subTest(token=token), self.assertRaisesRegex(
+                    ValueError, "Non-standard JSON constant"
+                ):
+                    _load(path)
+
+    def test_serialization_failure_leaves_no_output_and_allows_retry(self):
+        r, p = docs()
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            rp, pp, out = (
+                folder / "r.json", folder / "p.json", folder / "out.json"
+            )
+            rp.write_text(
+                json.dumps(r)[:-1] + ', "status": 1e999}', encoding="utf-8"
+            )
+            pp.write_text(json.dumps(p), encoding="utf-8")
+            args = [str(rp), str(pp), "--output", str(out)]
+            with self.assertRaises(SystemExit) as caught:
+                main(args)
+            self.assertEqual(caught.exception.code, 1)
+            self.assertFalse(out.exists())
+
+            rp.write_text(json.dumps(r), encoding="utf-8")
+            self.assertEqual(main(args), 0)
+            self.assertTrue(out.is_file())
+
     def test_cli_and_no_overwrite(self):
         r,p=docs()
         with tempfile.TemporaryDirectory() as folder:
