@@ -235,3 +235,28 @@ review. This is not a definitive missed-detection classification.
 Regional and full-frame annotation completeness remain unverified.
 No full-frame precision, recall or mAP is reported.
 Annotations, review images and matching reports remain outside Git.
+
+## Reusable partial-reference matcher
+
+The CLI `simulation.match_offline_objects` compares saved person/car
+predictions with manual references without loading a model.
+
+It validates frame indices, image dimensions, IDs, scores and boxes.
+Matching uses descending prediction score and the highest-IoU available
+same-class reference, with each prediction and reference used once.
+Equal scores and IoUs preserve input order.
+
+Only the reference objects list is compared. Deferred annotations and
+uncertain regions are excluded. Existing output files are not overwritten.
+
+Example:
+python -m simulation.match_offline_objects REFERENCES.json PREDICTIONS.json --output NEW_REPORT.json
+
+Defaults are score >= 0.40 and IoU >= 0.50.
+
+Local CLI runs reproduced 11/11 lower-left matches and 9/10 lower-right
+matches, with person_LR_008 unmatched. The full local suite passed:
+2630 tests and 139 subtests.
+
+Results remain partial-reference comparisons. No full-frame precision,
+recall or mAP is calculated.
