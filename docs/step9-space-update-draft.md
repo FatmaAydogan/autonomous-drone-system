@@ -1,5 +1,8 @@
 # Space için tek güncelleme taslağı — Step 9
 
+> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step9-validation.json). Operational flight was not tested.
+
+
 Tarih: 16.12.2026. **Hazırlandı; Space'e uygulanmadı.** Mevcut geçmiş kayıtlar,
 tablo satırları ve gereksinim durumları korunmalıdır. Bu taslak yeni sayfa
 oluşturma veya Step 9'u tamamlandı yapma talebi değildir.
@@ -255,3 +258,49 @@ SITL/donanım uçuşu, failsafe tetikleme ve Git commit/push/merge yok.
 Tam rapor: `docs/step9-runtime-supervision-report.md`. Sonuçlar aynı dalın
 değiştirilmiş çalışma ağacına aittir; yeni commit yok. Eski kanıt ve kayıtlar
 korunur; bu taslak mevcut Space sayfalarına kendiliğinden uygulanmaz.
+
+
+## 22.12.2026 — Mission Execution Lifecycle and Safety Contract önerisi
+
+**Yalnız yerel taslak; Space'e uygulanmadı.** Aşağıdaki metin yeni yayın veya
+operasyonel kabul kaydı değildir. Önceki taslaklar tarihsel olarak korunur.
+
+### Development Roadmap için öneri
+
+Step 9 için uçuş üretmeyen lifecycle contract, evidence availability ve sentetik
+olay/state uyumluluğu yazılımı hazırlandı. 186 yeni test geçti; tam regresyon
+2042 PASS, 1 bilinen FAIL ve 127 subtest PASS. Step 9 tamamlanmadı, Step 13
+başlamadı. Yerel Step 10/11/12 çalışmaları korunur; bu taslak statülerini değiştirmez.
+
+### System Architecture için öneri
+
+execution_lifecycle mevcut execution_review ve Route validation API'sini compose
+eder. Immutable sonuçlar yalnız diagnostic/advisory'dir; execution_enabled ve
+transition_applied daima False. MissionManager/Coordinator/FlightSupervisor ve
+TelemetryOwnership değiştirilmedi. Erken NotImplementedError guard korunur.
+Yeni thread/reader/transport veya waypoint execution yoktur.
+
+### Requirements için öneri
+
+FR-001 ve SR-001–SR-004 Proposed kalır; ek yazılım kanıtı formal Verified değildir.
+GPS/EKF/battery/sensor/failsafe/source-age ve ownership doğrulaması eksik veya
+unverified olarak görünür. Route numeric validity operasyonel feasibility değildir.
+RUNNING bekleyen mevcut test değiştirilmedi ve bilinen failure olarak raporlanır.
+Yerel traceability: docs/step9-lifecycle-requirements-traceability.md.
+
+### Technical Decisions ve Risk & Safety Management için öneri
+
+ADR-012 yalnız observation/reporting ve yetki sınırı kapsamında Accepted kalır.
+S9-POL-01…06 yerel proposed policy referanslarıdır; yeni ADR kabulü değildir.
+Arrival dwell/deadline, mission end-state, fault/recovery handoff ve aktif uçuş
+politikaları approval bekler. Yeni automatic LAND/RTL/DISARM, override veya
+acknowledgment kararı yoktur. Kaynak: docs/step9-proposed-safety-policy-register.md.
+
+### Development Completion / Test & Validation için öneri
+
+Güncel yerel rapor: docs/step9-lifecycle-safety-contract-report.md.
+Exact commands/stdout/exit: docs/step9-evidence/lifecycle-contract/checks.json.
+Lifecycle 186 PASS; fake integration + boundary 21 PASS (örtüşen grup);
+Step 9 targeted 827 PASS / 1 FAIL; full 2042 PASS / 1 FAIL / 127 subtest PASS.
+Ruff, mypy (72 dosya), compileall, format ve whitespace exit 0.
+Gerçek MAVLink/SITL/hardware çalıştırılmadı; Git/Space yayını yok.

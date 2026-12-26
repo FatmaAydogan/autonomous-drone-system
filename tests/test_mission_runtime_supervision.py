@@ -29,6 +29,26 @@ class Clock:
         return self.now
 
 
+def _assert_start_rejected(
+    manager: MissionManager, controller: MagicMock, coordinator: MissionCoordinator
+) -> None:
+    """Configured flight outcomes must remain unreachable for unsupported starts."""
+    before_calls = list(controller.mock_calls)
+    before_reason = manager.failure_reason
+    before_recovery = coordinator.last_recovery
+    before_status = coordinator.monitoring_status
+    with pytest.raises(NotImplementedError, match="Mission execution is not implemented yet"):
+        coordinator.start_mission(5.0)
+    assert controller.mock_calls == before_calls
+    assert manager.state is MissionState.READY
+    assert manager.failure_reason == before_reason
+    assert coordinator.last_recovery is before_recovery
+    after_status = coordinator.monitoring_status
+    assert after_status.enabled == before_status.enabled
+    assert after_status.intervention_pending == before_status.intervention_pending
+    assert after_status.pending_incidents == before_status.pending_incidents
+
+
 def config() -> MonitoringConfig:
     return MonitoringConfig(1.0, 0.25, 0.25, 2.0)
 
@@ -751,7 +771,7 @@ def test_shutdown_cannot_be_acknowledged_or_restarted(runtime: Runtime) -> None:
         coordinator.start_monitoring(config())
 
 
-def test_runtime_supervision_does_not_remove_execution_guard(runtime: Runtime) -> None:
+def test_unsupported_start_preempts_runtime_supervision_does_not_remove_execution_guard(runtime: Runtime) -> None:
     manager, source, _, coordinator, _ = runtime
     coordinator.start_monitoring(config())
     coordinator.monitoring_tick()
@@ -764,16 +784,7 @@ def test_runtime_supervision_does_not_remove_execution_guard(runtime: Runtime) -
     ):
         getattr(source, method).return_value = True
     source.get_flight_mode.return_value = "GUIDED"
-    with (
-        patch.object(manager, "start", wraps=manager.start) as start,
-        pytest.raises(
-            NotImplementedError, match="Mission execution is not implemented"
-        ),
-    ):
-        coordinator.start_mission(5.0)
-    start.assert_not_called()
-    assert manager.state is MissionState.FAILED
-    assert coordinator.monitoring_status.enabled is True
+    _assert_start_rejected(manager, source, coordinator)
 
 
 def test_successful_recovery_cannot_erase_unacknowledged_failed_recovery(

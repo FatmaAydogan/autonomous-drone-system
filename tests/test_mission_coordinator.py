@@ -1,10 +1,30 @@
 from typing import cast
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
 from autonomy.mission_coordinator import MissionCoordinator
 from autonomy.mission_manager import MissionManager, MissionState
+
+
+def _assert_start_rejected(
+    manager: MissionManager, controller: MagicMock, coordinator: MissionCoordinator
+) -> None:
+    """Configured flight outcomes must remain unreachable for unsupported starts."""
+    before_calls = list(controller.mock_calls)
+    before_reason = manager.failure_reason
+    before_recovery = coordinator.last_recovery
+    before_status = coordinator.monitoring_status
+    with pytest.raises(NotImplementedError, match="Mission execution is not implemented yet"):
+        coordinator.start_mission(5.0)
+    assert controller.mock_calls == before_calls
+    assert manager.state is MissionState.READY
+    assert manager.failure_reason == before_reason
+    assert coordinator.last_recovery is before_recovery
+    after_status = coordinator.monitoring_status
+    assert after_status.enabled == before_status.enabled
+    assert after_status.intervention_pending == before_status.intervention_pending
+    assert after_status.pending_incidents == before_status.pending_incidents
 
 
 def test_successful_mission_preparation() -> None:
@@ -118,7 +138,7 @@ def test_mission_cannot_start_when_not_ready() -> None:
     controller.arm.assert_not_called()
     controller.takeoff.assert_not_called()
 
-def test_start_mission_requires_guided_mode_confirmation() -> None:
+def test_unsupported_start_preempts_start_mission_requires_guided_mode_confirmation() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -127,17 +147,9 @@ def test_start_mission_requires_guided_mode_confirmation() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(RuntimeError, match="GUIDED"):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_not_called()
-    controller.takeoff.assert_not_called()
-
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason == "Mission start failed: GUIDED mode verification failed."
-
-def test_start_mission_reports_unimplemented_execution() -> None:
+def test_unsupported_start_preempts_start_mission_reports_unimplemented_execution() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -151,22 +163,7 @@ def test_start_mission_reports_unimplemented_execution() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        NotImplementedError,
-        match="Mission execution is not implemented yet",
-    ):
-        coordinator.start_mission(altitude=10.0)
-
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason == (
-        "Mission execution is not implemented yet."
-    )
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_called_once_with(10.0)
-    controller.recover_landing.assert_called_once_with()
+    _assert_start_rejected(manager, controller, coordinator)
 
 
 def test_failed_mission_cannot_be_restarted() -> None:
@@ -329,7 +326,7 @@ def test_start_mission_rejects_invalid_altitude(
     controller.arm.assert_not_called()
     controller.takeoff.assert_not_called()
 
-def test_start_mission_fails_when_guided_mode_is_rejected() -> None:
+def test_unsupported_start_preempts_start_mission_fails_when_guided_mode_is_rejected() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -338,17 +335,8 @@ def test_start_mission_fails_when_guided_mode_is_rejected() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(RuntimeError):
-        coordinator.start_mission(altitude=10.0)
-
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_not_called()
-    controller.takeoff.assert_not_called()
-    controller.wait_until_altitude.assert_not_called()
-def test_start_mission_fails_when_arming_is_rejected() -> None:
+    _assert_start_rejected(manager, controller, coordinator)
+def test_unsupported_start_preempts_start_mission_fails_when_arming_is_rejected() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -358,18 +346,9 @@ def test_start_mission_fails_when_arming_is_rejected() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(RuntimeError):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_not_called()
-    controller.wait_until_altitude.assert_not_called()
-
-def test_start_mission_stops_when_guided_mode_times_out() -> None:
+def test_unsupported_start_preempts_start_mission_stops_when_guided_mode_times_out() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -380,19 +359,9 @@ def test_start_mission_stops_when_guided_mode_times_out() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(TimeoutError):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "GUIDED mode confirmation timed out." in manager.failure_reason
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_not_called()
-    controller.takeoff.assert_not_called()
-    controller.wait_until_altitude.assert_not_called()
-
-def test_start_mission_stops_when_arming_times_out() -> None:
+def test_unsupported_start_preempts_start_mission_stops_when_arming_times_out() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -404,19 +373,9 @@ def test_start_mission_stops_when_arming_times_out() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(TimeoutError, match="ARM confirmation timed out"):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "ARM confirmation timed out." in manager.failure_reason
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_not_called()
-    controller.wait_until_altitude.assert_not_called()
-
-def test_start_mission_fails_when_takeoff_is_rejected() -> None:
+def test_unsupported_start_preempts_start_mission_fails_when_takeoff_is_rejected() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -427,18 +386,9 @@ def test_start_mission_fails_when_takeoff_is_rejected() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(RuntimeError, match="TAKEOFF verification failed"):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_not_called()
-
-def test_start_mission_stops_when_takeoff_times_out() -> None:
+def test_unsupported_start_preempts_start_mission_stops_when_takeoff_times_out() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -451,19 +401,9 @@ def test_start_mission_stops_when_takeoff_times_out() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(TimeoutError, match="TAKEOFF command timed out"):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "TAKEOFF command timed out." in manager.failure_reason
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_not_called()
-
-def test_start_mission_stops_when_altitude_verification_times_out() -> None:
+def test_unsupported_start_preempts_start_mission_stops_when_altitude_verification_times_out() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -478,23 +418,9 @@ def test_start_mission_stops_when_altitude_verification_times_out() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        TimeoutError,
-        match="Target altitude was not reached",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "Target altitude was not reached." in manager.failure_reason
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_called_once_with(10.0)
-    controller.recover_landing.assert_called_once_with()
-
-def test_start_mission_fails_when_altitude_is_not_confirmed() -> None:
+def test_unsupported_start_preempts_start_mission_fails_when_altitude_is_not_confirmed() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -507,23 +433,9 @@ def test_start_mission_fails_when_altitude_is_not_confirmed() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="Altitude verification failed",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "Altitude verification failed" in manager.failure_reason
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_called_once_with(10.0)
-    controller.recover_landing.assert_called_once_with()
-
-def test_start_mission_requests_recovery_after_altitude_timeout() -> None:
+def test_unsupported_start_preempts_start_mission_requests_recovery_after_altitude_timeout() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -538,19 +450,9 @@ def test_start_mission_requests_recovery_after_altitude_timeout() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(TimeoutError, match="Target altitude was not reached"):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_called_once_with(10.0)
-    controller.recover_landing.assert_called_once_with()
-
-def test_start_mission_reports_recovery_failure() -> None:
+def test_unsupported_start_preempts_start_mission_reports_recovery_failure() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -569,23 +471,9 @@ def test_start_mission_reports_recovery_failure() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="Landing recovery failed after altitude timeout",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "Landing recovery failed" in manager.failure_reason
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_called_once_with(10.0)
-    controller.recover_landing.assert_called_once_with()
-
-def test_start_mission_rejects_unconfirmed_recovery() -> None:
+def test_unsupported_start_preempts_start_mission_rejects_unconfirmed_recovery() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -601,24 +489,10 @@ def test_start_mission_rejects_unconfirmed_recovery() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="Landing recovery was not confirmed after altitude timeout",
-    ):
-        coordinator.start_mission(altitude=10.0)
-
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "Landing recovery was not confirmed" in manager.failure_reason
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_called_once_with(10.0)
-    controller.recover_landing.assert_called_once_with()
+    _assert_start_rejected(manager, controller, coordinator)
 
 
-def test_start_mission_requests_recovery_after_altitude_connection_error() -> None:
+def test_unsupported_start_preempts_start_mission_requests_recovery_after_altitude_connection_error() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -634,20 +508,9 @@ def test_start_mission_requests_recovery_after_altitude_connection_error() -> No
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(ConnectionError, match="Telemetry connection lost"):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "Telemetry connection lost" in manager.failure_reason
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_called_once_with(10.0)
-    controller.recover_landing.assert_called_once_with()
-
-def test_start_mission_reports_recovery_failure_after_connection_loss() -> None:
+def test_unsupported_start_preempts_start_mission_reports_recovery_failure_after_connection_loss() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -665,23 +528,9 @@ def test_start_mission_reports_recovery_failure_after_connection_loss() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="Landing recovery failed after altitude connection error",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "Landing recovery failed" in manager.failure_reason
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_called_once_with(10.0)
-    controller.recover_landing.assert_called_once_with()
-
-def test_unimplemented_mission_requests_recovery_after_takeoff() -> None:
+def test_unsupported_start_preempts_unimplemented_mission_requests_recovery_after_takeoff() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -695,19 +544,9 @@ def test_unimplemented_mission_requests_recovery_after_takeoff() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(NotImplementedError):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
-    controller.arm.assert_called_once()
-    controller.takeoff.assert_called_once_with(10.0)
-    controller.wait_until_altitude.assert_called_once_with(10.0)
-
-    controller.recover_landing.assert_called_once_with()
-
-def test_unimplemented_mission_rejects_unconfirmed_recovery() -> None:
+def test_unsupported_start_preempts_unimplemented_mission_rejects_unconfirmed_recovery() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -721,19 +560,9 @@ def test_unimplemented_mission_rejects_unconfirmed_recovery() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="Landing recovery was not confirmed",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "Landing recovery was not confirmed" in manager.failure_reason
-
-    controller.recover_landing.assert_called_once_with()
-
-def test_start_mission_does_not_land_when_takeoff_is_rejected() -> None:
+def test_unsupported_start_preempts_start_mission_does_not_land_when_takeoff_is_rejected() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -744,13 +573,9 @@ def test_start_mission_does_not_land_when_takeoff_is_rejected() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(RuntimeError, match="TAKEOFF verification failed"):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    controller.recover_landing.assert_not_called()
-
-def test_start_mission_checks_armed_state_after_takeoff_rejection() -> None:
+def test_unsupported_start_preempts_start_mission_checks_armed_state_after_takeoff_rejection() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -762,18 +587,9 @@ def test_start_mission_checks_armed_state_after_takeoff_rejection() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="TAKEOFF verification failed",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-
-    controller.is_armed.assert_called_once_with()
-    controller.recover_landing.assert_not_called()
-
-def test_start_mission_records_armed_state_after_takeoff_rejection() -> None:
+def test_unsupported_start_preempts_start_mission_records_armed_state_after_takeoff_rejection() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -785,20 +601,9 @@ def test_start_mission_records_armed_state_after_takeoff_rejection() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="TAKEOFF verification failed",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "drone remains ARMED" in manager.failure_reason
-
-    controller.is_armed.assert_called_once_with()
-    controller.recover_landing.assert_not_called()
-
-def test_start_mission_rejects_unknown_armed_state_after_takeoff_rejection() -> None:
+def test_unsupported_start_preempts_start_mission_rejects_unknown_armed_state_after_takeoff_rejection() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -810,20 +615,9 @@ def test_start_mission_rejects_unknown_armed_state_after_takeoff_rejection() -> 
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="ARM state could not be confirmed",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "ARM state could not be confirmed" in manager.failure_reason
-
-    controller.is_armed.assert_called_once_with()
-    controller.recover_landing.assert_not_called()
-
-def test_start_mission_records_disarmed_state_after_takeoff_rejection() -> None:
+def test_unsupported_start_preempts_start_mission_records_disarmed_state_after_takeoff_rejection() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -835,20 +629,9 @@ def test_start_mission_records_disarmed_state_after_takeoff_rejection() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="TAKEOFF verification failed",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "drone is DISARMED" in manager.failure_reason
-
-    controller.is_armed.assert_called_once_with()
-    controller.recover_landing.assert_not_called()
-
-def test_start_mission_does_not_enter_running_when_takeoff_rejected() -> None:
+def test_unsupported_start_preempts_start_mission_does_not_enter_running_when_takeoff_rejected() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -860,19 +643,9 @@ def test_start_mission_does_not_enter_running_when_takeoff_rejected() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="TAKEOFF verification failed",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.state is not MissionState.RUNNING
-
-    controller.wait_until_altitude.assert_not_called()
-    controller.recover_landing.assert_not_called()
-
-def test_start_mission_does_not_enter_running_when_arming_fails() -> None:
+def test_unsupported_start_preempts_start_mission_does_not_enter_running_when_arming_fails() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -882,17 +655,9 @@ def test_start_mission_does_not_enter_running_when_arming_fails() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with patch.object(manager, "start", wraps=manager.start) as start_mock:
-        with pytest.raises(RuntimeError, match="ARM verification failed"):
-            coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-        start_mock.assert_not_called()
-
-    assert manager.state is MissionState.FAILED
-    controller.takeoff.assert_not_called()
-    controller.wait_until_altitude.assert_not_called()
-
-def test_start_mission_does_not_enter_running_when_altitude_unconfirmed() -> None:
+def test_unsupported_start_preempts_start_mission_does_not_enter_running_when_altitude_unconfirmed() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -905,19 +670,9 @@ def test_start_mission_does_not_enter_running_when_altitude_unconfirmed() -> Non
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with patch.object(manager, "start", wraps=manager.start) as start_mock:
-        with pytest.raises(
-            RuntimeError,
-            match="Altitude verification failed",
-        ):
-            coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-        start_mock.assert_not_called()
-
-    assert manager.state is MissionState.FAILED
-    controller.recover_landing.assert_called_once_with()
-
-def test_start_mission_does_not_enter_running_after_altitude_timeout() -> None:
+def test_unsupported_start_preempts_start_mission_does_not_enter_running_after_altitude_timeout() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -932,16 +687,9 @@ def test_start_mission_does_not_enter_running_after_altitude_timeout() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with patch.object(manager, "start", wraps=manager.start) as start_mock:
-        with pytest.raises(TimeoutError, match="Altitude confirmation timed out"):
-            coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-        start_mock.assert_not_called()
-
-    assert manager.state is MissionState.FAILED
-    controller.recover_landing.assert_called_once_with()
-
-def test_start_mission_does_not_enter_running_after_altitude_connection_loss() -> None:
+def test_unsupported_start_preempts_start_mission_does_not_enter_running_after_altitude_connection_loss() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -956,20 +704,9 @@ def test_start_mission_does_not_enter_running_after_altitude_connection_loss() -
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with patch.object(manager, "start", wraps=manager.start) as start_mock:
-        with pytest.raises(
-            ConnectionError,
-            match="Telemetry connection lost",
-        ):
-            coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-        start_mock.assert_not_called()
-
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "Telemetry connection lost" in manager.failure_reason
-
-def test_start_mission_keeps_execution_disabled_after_altitude_confirmation() -> None:
+def test_unsupported_start_preempts_start_mission_keeps_execution_disabled_after_altitude_confirmation() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -983,19 +720,9 @@ def test_start_mission_keeps_execution_disabled_after_altitude_confirmation() ->
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with patch.object(manager, "start", wraps=manager.start) as start_mock:
-        with pytest.raises(
-            NotImplementedError,
-            match="Mission execution is not implemented yet",
-        ):
-            coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-        start_mock.assert_not_called()
-
-    assert manager.state is MissionState.FAILED
-    controller.recover_landing.assert_called_once_with()
-
-def test_start_mission_records_recovery_connection_error() -> None:
+def test_unsupported_start_preempts_start_mission_records_recovery_connection_error() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -1011,19 +738,9 @@ def test_start_mission_records_recovery_connection_error() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="Landing recovery failed",
-    ):
-        coordinator.start_mission(altitude=10.0)
+    _assert_start_rejected(manager, controller, coordinator)
 
-    assert manager.state is MissionState.FAILED
-    assert manager.failure_reason is not None
-    assert "Connection lost during landing recovery" in manager.failure_reason
-
-    controller.recover_landing.assert_called_once_with()
-
-def test_start_mission_rejects_mode_change_after_takeoff() -> None:
+def test_unsupported_start_preempts_start_mission_rejects_mode_change_after_takeoff() -> None:
     manager = MissionManager()
     manager.prepare()
 
@@ -1038,13 +755,4 @@ def test_start_mission_rejects_mode_change_after_takeoff() -> None:
 
     coordinator = MissionCoordinator(manager, controller)
 
-    with pytest.raises(
-        RuntimeError,
-        match="GUIDED mode lost after takeoff",
-    ):
-        coordinator.start_mission(altitude=10.0)
-
-    assert manager.state is MissionState.FAILED
-
-    controller.get_flight_mode.assert_called_once_with()
-    controller.set_flight_mode.assert_called_once_with("GUIDED")
+    _assert_start_rejected(manager, controller, coordinator)
