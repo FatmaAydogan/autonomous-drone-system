@@ -1,7 +1,11 @@
 # Step 9 — Geliştirme ve devir raporu
 
-> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step9-validation.json). Operational flight was not tested.
+> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step13-validation.json). Operational flight was not tested.
 
+
+> 22.12.2026 Batch A–E devamı: observation consistency, passive arrival integration
+> ve Step 13 hazırlığı için güncel [batch geliştirme raporu](step9-step13-batch-development-report.md).
+> Aşağıdaki sonuçlar önceki oturumun tarihsel kanıtıdır; Step 9/13 tamamlanmış değildir.
 
 
 > 22.12.2026 lifecycle contract eki: Saf eligibility/event değerlendirmesi ve

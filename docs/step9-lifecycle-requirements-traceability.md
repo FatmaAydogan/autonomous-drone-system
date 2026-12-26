@@ -1,6 +1,6 @@
 # Step 9 — Lifecycle Requirements-to-Tests Traceability
 
-> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step9-validation.json). Operational flight was not tested.
+> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step13-validation.json). Operational flight was not tested.
 
 
 22.12.2026. S9-LC kimlikleri bu talebin **yerel çalışma maddeleridir**; Space'teki
@@ -37,3 +37,29 @@ operasyonel Verified anlamına gelmez. Son çıktılar
 beklentisi unsupported execution sözleşmesiyle çeliştiğinden bilinen failure
 olarak raporlanır. Skip, xfail veya test zayıflatma yapılmadı. Mevcut Step 9,
 Step 10/11/12 ve Tuğçe-owned test/kod dosyaları bu turda değiştirilmedi.
+
+## Batch A–E checklist ve test izlenebilirliği — 22.12.2026
+
+Aşağıdaki kimlikler yalnız yerel batch maddeleridir. FR-001 ve SR-001–SR-004
+Proposed kalır; software PASS operasyonel Verified değildir.
+
+| Madde | İstenen iş / uygulanan kanıt | Test / doğrulama |
+|---|---|---|
+| S9B-A01 | Lifecycle eligibility gap tutarlılığı ve early unsupported guard | test_direct_eligibility_cannot_hide_existing_startup_gaps; mevcut test_mission_start_boundary.py ve protected RUNNING test |
+| S9B-A02 | Bilinen/unknown/malformed observation ayrımı | test_observation_consistency.py: counters, time, snapshot consistency, clock ve healthy-label rejection |
+| S9B-B01 | Altı Proposed politikanın trigger/evidence/current/proposed/owner/implication/approval/test/SITL alanları | step9-proposed-safety-policy-register.md Batch B matrisi; event/state tests mevcut |
+| S9B-C01 | Route availability/validity/index/membership/order/mutation | test_navigation_review.py: test_route_mutation_is_detected_without_mutating_original, missing/empty/invalid/index cases |
+| S9B-C02 | Position receipt/source/clock/frame/provenance | test_receipt_source_and_position_consistency_are_checked; configuration, missing/mismatched provenance ve monitoring cases |
+| S9B-C03 | Proximity uncertainty ve explicit timeout evidence | test_positive_proximity_is_never_confirmed_arrival_or_execution; deadline boundary ve no-deadline cases |
+| S9B-D01 | Preparation sırasında shutdown; later commands engellenir | test_shutdown_during_each_preparation_phase_stops_later_calls, üç faz |
+| S9B-D02 | Cancel sırasında monitoring continuity ve duplicate stops | test_cancellation_keeps_monitoring_and_duplicate_cancel_is_non_destructive; test_duplicate_stop_and_shutdown_do_not_clear_intervention_or_close_transport |
+| S9B-D03 | Ownership / latching / recovery / repeated start | test_data_availability_never_overrides_system_safety_context; test_existing_recovery_cannot_be_reentered_or_advanced_by_passive_review; external-owner/guard integration |
+| S13P-E01 | Step 11/12 data interfaces + mission/navigation compatibility | test_all_passive_interfaces_preserve_transport_owner_and_start_guard; passive-integration group |
+| S13P-E02 | U/M/N/F/H integration matrix ve kabul kapıları | step13-integration-readiness-plan.md; N/F/H çalıştırılmadı |
+| S9B-Q01 | Full regression/statik kalite/format/whitespace ve koruma | step9-evidence/batch-step13/checks.json ve preservation.json |
+
+Yeni testler: observation consistency **32**, navigation review **78**, passive
+system integration **16**; toplam **126**. Son Step 9 targeted **953 PASS / 1 FAIL**,
+full **2168 PASS / 1 FAIL / 127 subtest PASS**. Tek failure protected RUNNING testidir.
+Exact commands/CWD/outputs/exit [checks.json](step9-evidence/batch-step13/checks.json)
+içindedir. Existing Step 11/12, Tuğçe-owned kod ve bütün mevcut testler korunur.

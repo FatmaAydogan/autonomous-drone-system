@@ -1,6 +1,6 @@
 # Step 9 — Mission Execution Lifecycle Contract
 
-> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step9-validation.json). Operational flight was not tested.
+> Publication copy: historical development context is retained; local audit paths/attachments are omitted. Current PR-tree validation: [publication evidence](publication/step13-validation.json). Operational flight was not tested.
 
 
 22.12.2026. Bu sözleşme mevcut davranışı ve gelecek için önerilen davranışı
@@ -133,3 +133,28 @@ kanıtları ve formal kabul açık. Politika ayrıntıları
 [Proposed Safety Policy Register](step9-proposed-safety-policy-register.md), test
 eşlemesi [traceability](step9-lifecycle-requirements-traceability.md), son test
 sonuçları [completion report](step9-lifecycle-safety-contract-report.md) içindedir.
+
+## Batch A/C/D eki — 22.12.2026
+
+Mevcut state machine ve mission-start guard korunmuştur. Ortak
+`telemetry.observation_validation.observation_issues` counter/time/position
+consistency'yi kontrol eder; healthy report kabulünde known mode/armed shape'i
+ister, GUIDED/ARM gibi fiziksel policy seçmez. Supervisor geçersiz veriyi
+INVALID_TELEMETRY sayar; Coordinator sağlıklı label altında bozuk snapshot'ı
+INVALID_REPORT olarak saklar. Pending intervention mekanizması korunur.
+`LifecycleEligibility.software_preconditions_met` hem startup review hem gaps
+sonucunu kullanır; direct construction mevcut startup gap'ini gizleyemez.
+
+Passive arrival/route/time/provenance integration üst katmanda
+`integration/navigation_review.py` içindedir; autonomy Step 12'ye bağımlı hale
+getirilmedi. READY passive preview veya supplied RUNNING state label veriyi
+incelemeye yarar; live RUNNING/COMPLETED uygulanmaz. Unknown frame/clock/baseline,
+stale telemetry, recovery/intervention ve timeout explicit blocker/uncertainty
+üretir. Yakınlık arrival confirmation değildir. Ayrıntılar
+[Navigation Integration Boundaries](passive-navigation-integration-contract.md).
+
+Cancellation monitoring'i kendiliğinden durdurmaz. Duplicate cancel mevcut terminal
+contract ile hata verir; duplicate monitoring stop/shutdown yeni flight action
+veya transport close üretmez. Her preparation fazında shutdown ve recovery
+reentry senaryoları mock integration ile doğrulandı. Yeni automatic policy yoktur.
+Güncel sonuçlar [batch raporunda](step9-step13-batch-development-report.md).
